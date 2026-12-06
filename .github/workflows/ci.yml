@@ -1,0 +1,101 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2025 Luma Contributors
+#
+# Integración continua: compila Luma y ejecuta los tests en cada push y pull
+# request, en las mismas distros que se empaquetan (Fedora y Debian trixie).
+# Además pasa clang-tidy sobre el motor y qmllint sobre la interfaz.
+
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build and test (${{ matrix.id }})
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: fedora-44
+            image: fedora:44
+            deps: >-
+              dnf install -y gcc-c++ cmake ninja-build pkgconf-pkg-config
+              qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools
+              qt6-qtsvg qt6-linguist portaudio-devel libsndfile-devel
+              mpg123-devel soundtouch-devel mesa-libEGL
+          - id: debian-trixie
+            image: debian:trixie
+            deps: >-
+              apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y
+              --no-install-recommends build-essential cmake ninja-build pkg-config
+              qt6-base-dev qt6-declarative-dev qt6-l10n-tools qt6-tools-dev-tools
+              qml6-module-qtqml-models qml6-module-qtqml-workerscript
+              qml6-module-qtquick-controls qml6-module-qtquick-dialogs
+              qml6-module-qtquick-layouts qml6-module-qtquick-templates
+              qml6-module-qtquick-window qml6-module-qttest qt6-svg-plugins
+              portaudio19-dev libsndfile1-dev libmpg123-dev libsoundtouch-dev
+              libegl1
+    steps:
+      - name: Install dependencies
+        run: ${{ matrix.deps }}
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Engine benchmark
+        # Informativo: muestra el coste del render por bloque. No falla la CI
+        # porque las máquinas de GitHub no son estables en tiempo real.
+        run: ./build/tests/bench_engine --voices 40 --seconds 20 || true
+
+  lint:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    container: fedora:44
+    steps:
+      - name: Install dependencies
+        run: >-
+          dnf install -y gcc-c++ cmake ninja-build pkgconf-pkg-config
+          clang-tools-extra qt6-qtbase-devel qt6-qtdeclarative-devel
+          qt6-qtshadertools qt6-qtsvg qt6-linguist portaudio-devel
+          libsndfile-devel mpg123-devel soundtouch-devel
+
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+
+      - name: Generate sources (moc, qml cache)
+        run: cmake --build build --parallel
+
+      - name: clang-tidy
+        run: >-
+          find src/engine -name '*.cpp' -print0 |
+          xargs -0 -n 4 -P "$(nproc)" clang-tidy -p build --quiet
+
+      - name: qmllint
+        run: |
+          QMLLINT=$(command -v qmllint || echo /usr/lib64/qt6/bin/qmllint)
+          find src/qml -name '*.qml' -print0 |
+          xargs -0 "${QMLLINT}" -I build -I build/Luma --max-warnings -1
