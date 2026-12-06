@@ -41,6 +41,9 @@ private slots:
     void should_returnFalse_when_noSessionFile();
     void should_emitError_when_sessionCorrupt();
     void should_writeExpectedTopLevelKeys();
+    void should_writeSchemaVersion();
+    void should_loadLegacyProject_withoutSchemaVersion();
+    void should_refuseProject_fromNewerSchema();
 };
 
 void TstSession::should_roundTripFullSessionState()
@@ -200,6 +203,84 @@ void TstSession::should_writeExpectedTopLevelKeys()
     QVERIFY(scene0.contains(QStringLiteral("channelMasterVolume")));
     QCOMPARE(scene0[QStringLiteral("channels")].toArray().size(),
              AudioEngine::k_DefaultChannelCount);
+}
+
+void TstSession::should_writeSchemaVersion()
+{
+    const QString path = m_dir.filePath(QStringLiteral("schema.json"));
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+    SessionManager session(&lib, &presets, path);
+    QVERIFY(session.save());
+
+    QFile f(path);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
+    QCOMPARE(root.value(QStringLiteral("schemaVersion")).toInt(), SessionManager::k_SchemaVersion);
+}
+
+void TstSession::should_loadLegacyProject_withoutSchemaVersion()
+{
+    // Un proyecto de Luma 1.0 no tiene "schemaVersion": debe abrirse igual.
+    const QString path = m_dir.filePath(QStringLiteral("legacy.json"));
+    {
+        MockAudioBackend backend;
+        MasterBus master(&backend);
+        TrackLibrary lib;
+        AudioEngine engine(&backend, &master, &lib);
+        PresetManager presets(&engine, &master);
+        SessionManager session(&lib, &presets, path);
+        engine.channelAt(2)->setName(QStringLiteral("Legado"));
+        QVERIFY(session.save());
+    }
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QJsonObject root = QJsonDocument::fromJson(f.readAll()).object();
+        f.close();
+        root.remove(QStringLiteral("schemaVersion"));
+        QVERIFY(f.open(QIODevice::WriteOnly | QIODevice::Truncate));
+        f.write(QJsonDocument(root).toJson());
+    }
+
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+    SessionManager session(&lib, &presets, path);
+    QSignalSpy spy(&session, &SessionManager::errorOccurred);
+    QVERIFY(session.load());
+    QCOMPARE(spy.count(), 0);
+    QCOMPARE(engine.channelAt(2)->name(), QStringLiteral("Legado"));
+}
+
+void TstSession::should_refuseProject_fromNewerSchema()
+{
+    QJsonObject root;
+    root[QStringLiteral("schemaVersion")] = SessionManager::k_SchemaVersion + 1;
+    QString error;
+    QVERIFY(!SessionManager::migrateToCurrent(root, &error));
+    QVERIFY(!error.isEmpty());
+
+    const QString path = m_dir.filePath(QStringLiteral("future.json"));
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+        f.write(QJsonDocument(root).toJson());
+    }
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+    SessionManager session(&lib, &presets, path);
+    QSignalSpy spy(&session, &SessionManager::errorOccurred);
+    QCOMPARE(session.load(), false);
+    QCOMPARE(spy.count(), 1);
 }
 
 QTEST_MAIN(TstSession)

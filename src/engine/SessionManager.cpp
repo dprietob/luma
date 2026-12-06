@@ -214,6 +214,7 @@ bool SessionManager::save()
     }
 
     QJsonObject root = toJson();
+    root[QStringLiteral("schemaVersion")] = k_SchemaVersion;
     relativizeRoot(root);
     const QJsonDocument doc(root);
     file.write(doc.toJson(QJsonDocument::Indented));
@@ -254,9 +255,41 @@ bool SessionManager::load()
     }
 
     QJsonObject root = doc.object();
+    QString migrateError;
+    if (!migrateToCurrent(root, &migrateError)) {
+        qCWarning(lcSession).noquote() << migrateError;
+        emit errorOccurred(migrateError);
+        return false;
+    }
     absolutizeRoot(root);
     applyJson(root);
     qCInfo(lcSession).noquote() << "Session loaded from" << m_filePath;
+    return true;
+}
+
+bool SessionManager::migrateToCurrent(QJsonObject& root, QString* errorOut)
+{
+    int version = root.value(QStringLiteral("schemaVersion")).toInt(1);
+    if (version > k_SchemaVersion) {
+        if (errorOut)
+            *errorOut = tr("This project was saved by a newer version of Luma (format %1); "
+                           "this version supports up to format %2.")
+                            .arg(version)
+                            .arg(k_SchemaVersion);
+        return false;
+    }
+    if (version < 1) version = 1;
+
+    // Cada paso lleva el documento de la versión N a la N+1. Al subir
+    // k_SchemaVersion se añade aquí el paso correspondiente.
+    while (version < k_SchemaVersion) {
+        switch (version) {
+        default: break;
+        }
+        ++version;
+    }
+
+    root[QStringLiteral("schemaVersion")] = k_SchemaVersion;
     return true;
 }
 

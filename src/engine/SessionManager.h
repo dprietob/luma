@@ -19,6 +19,10 @@ class SessionManager final : public QObject
     Q_PROPERTY(qreal loadProgress READ loadProgress NOTIFY loadProgressChanged FINAL)
 
 public:
+    // Versión del formato del proyecto que escribe esta build. Los archivos sin
+    // el campo "schemaVersion" son de Luma 1.0 (esquema 1).
+    static constexpr int k_SchemaVersion = 1;
+
     explicit SessionManager(TrackLibrary* trackLibrary, PresetManager* presetManager,
                             QString sessionFilePath = {}, QObject* parent = nullptr);
     ~SessionManager() override = default;
@@ -36,6 +40,11 @@ public:
     Q_INVOKABLE bool load();
 
     [[nodiscard]] QString sessionFilePath() const;
+
+    // Lleva un documento de cualquier esquema anterior al actual, paso a paso.
+    // Devuelve false (y rellena errorOut) si el archivo es de un esquema más
+    // nuevo que el que entiende esta build.
+    [[nodiscard]] static bool migrateToCurrent(QJsonObject& root, QString* errorOut = nullptr);
 
 signals:
     void errorOccurred(const QString& message);
