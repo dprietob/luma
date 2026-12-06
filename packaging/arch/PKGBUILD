@@ -9,7 +9,7 @@ arch=('x86_64')
 url="https://github.com/dprietob/luma"
 license=('GPL-3.0-or-later')
 depends=('qt6-base' 'qt6-declarative' 'qt6-svg' 'portaudio' 'libsndfile' 'mpg123'
-         'soundtouch' 'hicolor-icon-theme')
+         'soundtouch' 'libsoxr' 'hicolor-icon-theme')
 makedepends=('cmake' 'ninja' 'qt6-tools' 'qt6-shadertools')
 optdepends=('pipewire-pulse: audio output through PipeWire'
             'pulseaudio: audio output through PulseAudio')

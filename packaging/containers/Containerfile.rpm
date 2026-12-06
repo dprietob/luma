@@ -26,4 +26,5 @@ RUN dnf install -y \
         libsndfile-devel \
         mpg123-devel \
         soundtouch-devel \
+        soxr-devel \
     && dnf clean all

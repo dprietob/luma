@@ -6,6 +6,7 @@
 #include "interfaces/IAudioBackend.h"
 
 #include <QHash>
+#include <QTimer>
 
 class MockAudioBackend final : public IAudioBackend
 {
@@ -38,7 +39,31 @@ public:
 
     void setVoiceVolume(int voiceId, float volume) override
     {
-        Q_UNUSED(voiceId) lastVolume = volume;
+        lastVolume = volume;
+        ++m_rampGen[voiceId]; // un volumen fijo interrumpe el fundido
+    }
+
+    // Simula el fundido del motor: al cabo de `seconds` publica el volumen
+    // final y la señal de fin, salvo que se haya interrumpido antes.
+    void rampVoiceVolume(int voiceId, float target, double seconds, int curve) override
+    {
+        lastRampVoice = voiceId;
+        lastRampTarget = target;
+        lastRampSeconds = seconds;
+        lastRampCurve = curve;
+        ++rampCount;
+        const int gen = ++m_rampGen[voiceId];
+        QTimer::singleShot(static_cast<int>(seconds * 1000.0 * rampTimeScale), this,
+                           [this, voiceId, target, gen]() {
+                               if (m_rampGen.value(voiceId) != gen) return;
+                               emit voiceVolumeReady(voiceId, target);
+                               emit voiceRampFinished(voiceId);
+                           });
+    }
+    void cancelVoiceRamp(int voiceId) override
+    {
+        ++m_rampGen[voiceId];
+        ++cancelRampCount;
     }
     void setVoicePan(int voiceId, float pan) override { Q_UNUSED(voiceId) lastPan = pan; }
     void setVoiceLooping(int, bool looping) override { lastLooping = looping; }
@@ -89,8 +114,17 @@ public:
     double lastRegionEnd { 1.0 };
     double lastPlayhead { -1.0 };
     QString lastPreload;
+    int lastRampVoice { k_InvalidVoice };
+    float lastRampTarget { -1.0f };
+    double lastRampSeconds { -1.0 };
+    int lastRampCurve { -1 };
+    int rampCount { 0 };
+    int cancelRampCount { 0 };
+    // Escala del tiempo de los fundidos simulados (0 = inmediatos).
+    double rampTimeScale { 1.0 };
 
 private:
     int m_nextVoiceId { 0 };
     QHash<int, QString> m_loaded;
+    QHash<int, int> m_rampGen;
 };

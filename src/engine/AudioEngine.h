@@ -85,10 +85,13 @@ private slots:
     void onBackendVuLevel(int voiceId, float left, float right);
     void onBackendVoicePosition(int voiceId, float position);
     void onBackendVoiceFinished(int voiceId);
+    void onBackendVoiceVolume(int voiceId, float volume);
+    void onBackendVoiceRampFinished(int voiceId);
     void onWarmTick();
 
 private:
     [[nodiscard]] bool isValidChannel(int id) const;
+    [[nodiscard]] AudioChannel* channelForVoice(int voiceId) const;
     void normalizeChannelOrder();
 
     static qsizetype channelListCount(QQmlListProperty<AudioChannel>* list);

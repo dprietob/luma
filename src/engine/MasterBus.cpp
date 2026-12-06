@@ -20,6 +20,15 @@ MasterBus::MasterBus(IAudioBackend* backend, QObject* parent)
 float MasterBus::channelMasterVolume() const { return m_channelMasterVolume; }
 float MasterBus::masterVuLeft() const { return m_masterVuLeft; }
 float MasterBus::masterVuRight() const { return m_masterVuRight; }
+float MasterBus::limiterReductionDb() const { return m_limiterReductionDb; }
+
+void MasterBus::updateLimiterReduction(float reductionDb)
+{
+    const float v = std::min(0.0f, reductionDb);
+    if (qFuzzyCompare(1.0f + m_limiterReductionDb, 1.0f + v)) return;
+    m_limiterReductionDb = v;
+    emit limiterReductionChanged();
+}
 
 void MasterBus::setChannelMasterVolume(float volume)
 {

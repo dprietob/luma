@@ -30,6 +30,7 @@ pkg_check_modules(PORTAUDIO  REQUIRED IMPORTED_TARGET GLOBAL portaudio-2.0)
 pkg_check_modules(SNDFILE    REQUIRED IMPORTED_TARGET GLOBAL sndfile)
 pkg_check_modules(MPG123     REQUIRED IMPORTED_TARGET GLOBAL libmpg123)
 pkg_check_modules(SOUNDTOUCH REQUIRED IMPORTED_TARGET GLOBAL soundtouch)
+pkg_check_modules(SOXR       REQUIRED IMPORTED_TARGET GLOBAL soxr)
 
 # --- Biblioteca del motor/negocio (reutilizada por app y tests) ---
 add_library(mixer_engine STATIC
@@ -54,6 +55,7 @@ add_library(mixer_engine STATIC
     src/engine/dsp/Delay.cpp
     src/engine/dsp/Distortion.cpp
     src/engine/dsp/Eq.cpp
+    src/engine/dsp/Limiter.cpp
     src/engine/dsp/VoiceEffects.cpp
 )
 set_target_properties(mixer_engine PROPERTIES AUTOMOC ON)
@@ -61,6 +63,7 @@ target_include_directories(mixer_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/e
 target_link_libraries(mixer_engine
     PUBLIC  Qt6::Core Qt6::Gui Qt6::Qml
     PRIVATE PkgConfig::PORTAUDIO PkgConfig::SNDFILE PkgConfig::MPG123 PkgConfig::SOUNDTOUCH
+            PkgConfig::SOXR
 )
 target_compile_options(mixer_engine PRIVATE -Wall -Wextra -Wpedantic)
 

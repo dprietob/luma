@@ -160,6 +160,47 @@ Popup {
 
                 Text {
                     Layout.fillWidth: true
+                    text: qsTr("Pan law")
+                    color: Theme.textSecondary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeBase
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Constant power keeps the level when panning. Balance is how Luma 1.0 panned.")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            CButton {
+                symbol: qsTr("Constant power")
+                fontSmall: true
+                highlighted: appSettings.panLaw === 0
+                onClicked: appSettings.panLaw = 0
+            }
+
+            CButton {
+                symbol: qsTr("Balance (1.0)")
+                fontSmall: true
+                highlighted: appSettings.panLaw === 1
+                onClicked: appSettings.panLaw = 1
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingM
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+                spacing: 0
+
+                Text {
+                    Layout.fillWidth: true
                     text: qsTr("Rewarm current project cache")
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily

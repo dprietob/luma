@@ -24,6 +24,15 @@ AudioChannel::AudioChannel(int id, IAudioBackend* backend, QObject* parent)
     m_name = defaultName(m_id);
     m_effects = new ChannelEffects(m_backend, this);
     m_timeline = new TrackTimeline(m_backend, this);
+
+    m_fadeWatchdog.setSingleShot(true);
+    connect(&m_fadeWatchdog, &QTimer::timeout, this, [this]() {
+        if (m_fadeState == FadeNone) return;
+        qCWarning(lcAudioChannel) << "channel" << m_id
+                                  << "fade not confirmed by the audio engine; finishing it";
+        finishFade(true);
+        applyEffectiveVolume();
+    });
 }
 
 QString AudioChannel::defaultName(int id)
@@ -56,6 +65,8 @@ bool AudioChannel::isPlaying() const { return m_isPlaying; }
 bool AudioChannel::isPaused() const { return m_isPaused; }
 int AudioChannel::fadeSeconds() const { return m_fadeSeconds; }
 int AudioChannel::fadeMode() const { return m_fadeMode; }
+int AudioChannel::fadeState() const { return m_fadeState; }
+bool AudioChannel::isFading() const { return m_fadeState != FadeNone; }
 float AudioChannel::fadeMax() const { return m_fadeMax; }
 float AudioChannel::fadeMin() const { return m_fadeMin; }
 float AudioChannel::vuLeft() const { return m_vuLeft; }
@@ -76,7 +87,10 @@ void AudioChannel::setName(const QString& name)
 void AudioChannel::setVolume(float volume)
 {
     const float clamped = std::clamp(volume, 0.0f, k_MaxVolume);
-    if (qFuzzyCompare(m_volume, clamped)) return;
+    // Mover el volumen a mano interrumpe cualquier fundido en curso.
+    const bool wasFading = m_fadeState != FadeNone;
+    if (wasFading) finishFade(false);
+    if (qFuzzyCompare(m_volume, clamped) && !wasFading) return;
     m_volume = clamped;
     applyEffectiveVolume();
     qCDebug(lcAudioChannel) << "channel" << m_id << "volume ->" << m_volume;
@@ -192,6 +206,7 @@ bool AudioChannel::bindTrack(const QString& filePath)
 
 void AudioChannel::reset()
 {
+    dropFade();
     resetTransport();
     m_effects->resetAll();
     m_timeline->reset();
@@ -213,6 +228,7 @@ void AudioChannel::releaseAudio()
         m_backend->releaseSource(m_voiceId);
         m_voiceId = IAudioBackend::k_InvalidVoice;
     }
+    dropFade();
     m_filePath.clear();
     m_effects->setVoiceId(IAudioBackend::k_InvalidVoice);
     m_timeline->unbindVoice();
@@ -286,6 +302,7 @@ void AudioChannel::play()
 
 void AudioChannel::stop()
 {
+    dropFade();
     if (m_voiceId != IAudioBackend::k_InvalidVoice) {
         m_backend->stopVoice(m_voiceId);
     }
@@ -332,6 +349,93 @@ void AudioChannel::resetTransport()
     updateVuLevel(0.0f, 0.0f);
     m_progress = 0.0f;
     emit progressChanged();
+}
+
+// --- Fundidos ---
+
+void AudioChannel::fadeIn()
+{
+    if (!hasTrack()) return;
+    if (!m_isPlaying) play();
+    fadeTo(m_fadeMax, m_fadeSeconds, m_fadeMode, false, FadeIn);
+}
+
+void AudioChannel::fadeOut()
+{
+    if (!hasTrack()) return;
+    fadeTo(m_fadeMin, m_fadeSeconds, m_fadeMode, m_fadeMin <= 0.0001f, FadeOut);
+}
+
+void AudioChannel::fadeTo(float target, double seconds, int mode, bool pauseAtEnd, FadeState state)
+{
+    const float clamped = std::clamp(target, 0.0f, k_MaxVolume);
+    if (m_fadeState != FadeNone) finishFade(false);
+
+    m_fadeTarget = clamped;
+    m_fadePauseAtEnd = pauseAtEnd;
+    if (m_voiceId == IAudioBackend::k_InvalidVoice) {
+        // Sin pista no hay nada que fundir: se aplica el destino directamente.
+        m_volume = clamped;
+        emit volumeChanged();
+        setFadeState(state == FadeNone ? FadeIn : state);
+        finishFade(true);
+        return;
+    }
+
+    setFadeState(state == FadeNone ? FadeIn : state);
+    m_backend->rampVoiceVolume(m_voiceId, clamped, std::max(0.0, seconds), mode);
+    m_fadeWatchdog.start(static_cast<int>(std::max(0.0, seconds) * 1000.0) +
+                         k_FadeWatchdogMarginMs);
+}
+
+void AudioChannel::cancelFade()
+{
+    if (m_fadeState == FadeNone) return;
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) m_backend->cancelVoiceRamp(m_voiceId);
+    finishFade(false);
+}
+
+void AudioChannel::updateVolumeFromEngine(float volume)
+{
+    const float clamped = std::clamp(volume, 0.0f, k_MaxVolume);
+    if (qFuzzyCompare(m_volume, clamped)) return;
+    m_volume = clamped;
+    emit volumeChanged();
+}
+
+void AudioChannel::onEngineRampFinished()
+{
+    if (m_fadeState == FadeNone) return;
+    finishFade(true);
+}
+
+void AudioChannel::finishFade(bool completed)
+{
+    if (m_fadeState == FadeNone) return;
+    m_fadeWatchdog.stop();
+    const bool pauseNow = completed && m_fadePauseAtEnd;
+    if (completed && !qFuzzyCompare(m_volume, m_fadeTarget)) {
+        m_volume = m_fadeTarget;
+        emit volumeChanged();
+    }
+    setFadeState(FadeNone);
+    emit fadeFinished(completed);
+    if (pauseNow) pause();
+}
+
+void AudioChannel::dropFade()
+{
+    if (m_fadeState == FadeNone) return;
+    m_fadeWatchdog.stop();
+    setFadeState(FadeNone);
+    emit fadeFinished(false);
+}
+
+void AudioChannel::setFadeState(FadeState state)
+{
+    if (m_fadeState == state) return;
+    m_fadeState = state;
+    emit fadeStateChanged();
 }
 
 // --- Helpers privados ---

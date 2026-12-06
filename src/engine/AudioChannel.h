@@ -7,6 +7,7 @@
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
+#include <QTimer>
 
 #include "ChannelEffects.h"
 #include "TrackTimeline.h"
@@ -34,6 +35,7 @@ class AudioChannel final : public QObject, public IPlayable, public IPannable
     Q_PROPERTY(int fadeMode READ fadeMode WRITE setFadeMode NOTIFY fadeModeChanged FINAL)
     Q_PROPERTY(float fadeMax READ fadeMax WRITE setFadeMax NOTIFY fadeMaxChanged FINAL)
     Q_PROPERTY(float fadeMin READ fadeMin WRITE setFadeMin NOTIFY fadeMinChanged FINAL)
+    Q_PROPERTY(int fadeState READ fadeState NOTIFY fadeStateChanged FINAL)
     Q_PROPERTY(float vuLeft READ vuLeft NOTIFY vuLevelChanged FINAL)
     Q_PROPERTY(float vuRight READ vuRight NOTIFY vuLevelChanged FINAL)
     Q_PROPERTY(float progress READ progress NOTIFY progressChanged FINAL)
@@ -41,6 +43,9 @@ class AudioChannel final : public QObject, public IPlayable, public IPannable
     Q_PROPERTY(TrackTimeline* timeline READ timeline CONSTANT FINAL)
 
 public:
+    enum FadeState : int { FadeNone = 0, FadeIn = 1, FadeOut = 2 };
+    Q_ENUM(FadeState)
+
     explicit AudioChannel(int id, IAudioBackend* backend, QObject* parent = nullptr);
     ~AudioChannel() override;
 
@@ -51,6 +56,18 @@ public:
     [[nodiscard]] bool isPlaying() const override;
 
     void pause();
+
+    // --- Fundidos (los ejecuta el motor de audio, muestra a muestra) ---
+    // Fundido de entrada hasta fadeMax; si el canal no suena, lo arranca.
+    Q_INVOKABLE void fadeIn();
+    // Fundido de salida hasta fadeMin; si fadeMin es 0, pausa al terminar.
+    Q_INVOKABLE void fadeOut();
+    // Detiene el fundido en curso en el volumen que tenga en ese momento.
+    Q_INVOKABLE void cancelFade();
+    // Fundido genérico (lo usan los flows).
+    void fadeTo(float target, double seconds, int mode, bool pauseAtEnd, FadeState state = FadeIn);
+    [[nodiscard]] int fadeState() const;
+    [[nodiscard]] bool isFading() const;
 
     // --- IPannable ---
     void setPan(float pan) override;
@@ -104,6 +121,10 @@ public:
 
     void updateProgress(float progress);
 
+    // Avisos del motor (los encamina AudioEngine por id de voz).
+    void updateVolumeFromEngine(float volume);
+    void onEngineRampFinished();
+
     void resetTransport();
 
 signals:
@@ -123,11 +144,19 @@ signals:
     void isPausedChanged();
     void vuLevelChanged();
     void progressChanged();
+    void fadeStateChanged();
+    // Fin de un fundido: completed es false si se interrumpió (fader, stop,
+    // cambio de preset).
+    void fadeFinished(bool completed);
     void errorOccurred(const QString& message);
 
 private:
     void applyEffectiveVolume();
     void setPlaying(bool playing);
+    void setFadeState(FadeState state);
+    void finishFade(bool completed);
+    // Termina el estado de fundido sin tocar el motor (stop, reset, unbind).
+    void dropFade();
 
     static constexpr float k_MaxVolume = 1.0f;
     static constexpr float k_DefaultVolume = 0.8f;
@@ -155,4 +184,12 @@ private:
     int m_fadeMode { 0 };
     float m_fadeMax { 1.0f };
     float m_fadeMin { 0.0f };
+
+    FadeState m_fadeState { FadeNone };
+    float m_fadeTarget { 0.0f };
+    bool m_fadePauseAtEnd { false };
+    // Red de seguridad: si el motor no confirma el final del fundido (sin
+    // dispositivo de audio, por ejemplo), se da por terminado al expirar.
+    QTimer m_fadeWatchdog;
+    static constexpr int k_FadeWatchdogMarginMs = 1000;
 };

@@ -38,6 +38,15 @@ private:
 
     static constexpr unsigned long kFrames = 128;
 
+    // El master se suaviza en 10 ms y el limitador retrasa 1 ms: se renderiza
+    // un bloque largo para leer el valor ya asentado (su último frame).
+    static std::vector<float> settle(PortAudioBackend& backend, unsigned long frames = 2048)
+    {
+        std::vector<float> out(frames * 2, 0.0f);
+        backend.renderRoute(out.data(), frames, false);
+        return { out[(frames - 1) * 2], out[(frames - 1) * 2 + 1] };
+    }
+
 private slots:
     void should_outputSilence_when_nothingPlaying();
     void should_mixCenteredVoice_atMasterGain();
@@ -68,8 +77,7 @@ void TstMixer::should_mixCenteredVoice_atMasterGain()
     backend.setVoicePan(id, 0.0f);
     backend.playVoice(id, true);
 
-    std::vector<float> out(kFrames * 2, 0.0f);
-    backend.renderRoute(out.data(), kFrames, false);
+    const std::vector<float> out = settle(backend);
     QVERIFY(qAbs(out[0] - 0.5f) < 0.02f);
     QVERIFY(qAbs(out[1] - 0.5f) < 0.02f);
 }
@@ -82,24 +90,25 @@ void TstMixer::should_applyVolume()
     backend.setVoiceVolume(id, 0.5f);
     backend.playVoice(id, true);
 
-    std::vector<float> out(kFrames * 2, 0.0f);
-    backend.renderRoute(out.data(), kFrames, false);
+    const std::vector<float> out = settle(backend);
     QVERIFY(qAbs(out[0] - 0.25f) < 0.02f);
 }
 
 void TstMixer::should_panHardLeft()
 {
+    // Ley de balance de Luma 1.0: a la izquierda del todo, el izquierdo queda
+    // igual y el derecho en silencio.
     PortAudioBackend backend;
+    backend.setPanLaw(IAudioBackend::PanBalance);
     backend.setChannelMasterVolume(1.0f);
     const int id = backend.loadSource(writeConstMonoWav(4096));
     backend.setVoiceVolume(id, 1.0f);
     backend.setVoicePan(id, -1.0f);
     backend.playVoice(id, true);
 
-    std::vector<float> out(kFrames * 2, 0.0f);
-    backend.renderRoute(out.data(), kFrames, false);
+    const std::vector<float> out = settle(backend);
     QVERIFY(qAbs(out[0] - 0.5f) < 0.02f);
-    QCOMPARE(out[1], 0.0f);
+    QVERIFY(qAbs(out[1]) < 1e-6f);
 }
 
 void TstMixer::should_silence_afterStop()
@@ -128,13 +137,15 @@ void TstMixer::should_produceAudio_throughFullEngineStack()
     engine.setVolume(0, 1.0f);
     engine.playChannel(0);
 
+    const std::vector<float> settled = settle(backend);
+    QVERIFY(qAbs(settled[0] - 0.5f) < 0.02f);
+    QVERIFY(qAbs(settled[1] - 0.5f) < 0.02f);
+
+    // Tras parar, el limitador aún suelta su milisegundo de retardo; después,
+    // silencio.
+    engine.stopChannel(0);
     std::vector<float> out(kFrames * 2, 0.0f);
     backend.renderRoute(out.data(), kFrames, false);
-    QVERIFY(qAbs(out[0] - 0.5f) < 0.02f);
-    QVERIFY(qAbs(out[1] - 0.5f) < 0.02f);
-
-    engine.stopChannel(0);
-    std::fill(out.begin(), out.end(), 0.0f);
     backend.renderRoute(out.data(), kFrames, false);
     for (float s : out) QCOMPARE(s, 0.0f);
 }

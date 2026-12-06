@@ -20,6 +20,8 @@ class AppSettings final : public QObject
                    windowMaximizedChanged FINAL)
     Q_PROPERTY(int audioCacheMB READ audioCacheMB WRITE setAudioCacheMB NOTIFY audioCacheMBChanged
                    FINAL)
+    // Ley de panorama: 0 = potencia constante (2.0), 1 = balance (Luma 1.0).
+    Q_PROPERTY(int panLaw READ panLaw WRITE setPanLaw NOTIFY panLawChanged FINAL)
     Q_PROPERTY(bool openLastOnStartup READ openLastOnStartup WRITE setOpenLastOnStartup NOTIFY
                    openLastOnStartupChanged FINAL)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged FINAL)
@@ -33,6 +35,8 @@ public:
     [[nodiscard]] int windowHeight() const;
     [[nodiscard]] bool windowMaximized() const;
     [[nodiscard]] int audioCacheMB() const;
+    [[nodiscard]] int panLaw() const;
+    void setPanLaw(int value);
     [[nodiscard]] bool openLastOnStartup() const;
     [[nodiscard]] QString language() const;
     [[nodiscard]] Q_INVOKABLE QVariantList availableLanguages() const;
@@ -66,6 +70,7 @@ signals:
     void windowHeightChanged();
     void windowMaximizedChanged();
     void audioCacheMBChanged();
+    void panLawChanged();
     void openLastOnStartupChanged();
     void languageChanged();
     void shortcutsChanged();

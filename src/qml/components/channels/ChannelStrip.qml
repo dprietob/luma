@@ -8,12 +8,9 @@ Rectangle {
     border.color: Theme.borderSubtle
     border.width: 1
     implicitWidth: content.implicitWidth + 2 * (Theme.spacingS + border.width)
-    onFadeLevelChanged: if (volumeFade.running)
-        audioEngine.setVolume(strip.channel.id, fadeLevel)
     opacity: strip.channel.hasTrack ? 1 : 0.3
 
     required property var channel
-    property real fadeLevel: 0
     readonly property bool flowActive: flowManager.activeChannels.indexOf(strip.channel.id) >= 0
 
     SequentialAnimation {
@@ -34,35 +31,6 @@ Rectangle {
             to: Theme.borderSubtle
             duration: 500
         }
-    }
-
-    NumberAnimation {
-        id: volumeFade
-        target: strip
-        property: "fadeLevel"
-        easing.type: Easing.Linear
-        onFinished: if (volumeFade.to === 0.0)
-            audioEngine.pauseChannel(strip.channel.id)
-    }
-
-    Connections {
-        target: presetManager
-        function onLoadingChanged() {
-            if (presetManager.loading)
-                volumeFade.stop();
-        }
-    }
-
-    function rampVolumeTo(target) {
-        volumeFade.stop();
-        const mode = FadeModes.modes[strip.channel.fadeMode] || FadeModes.modes[0];
-        volumeFade.easing.type = mode.easingType;
-        if (mode.bezier !== undefined)
-            volumeFade.easing.bezierCurve = mode.bezier;
-        volumeFade.from = strip.channel.volume;
-        volumeFade.to = target;
-        volumeFade.duration = Math.max(1, strip.channel.fadeSeconds * 1000);
-        volumeFade.start();
     }
 
     TapHandler {
@@ -164,14 +132,9 @@ Rectangle {
             rangeHandles: true
             rangeMax: strip.channel.fadeMax
             rangeMin: strip.channel.fadeMin
-            onMoved: value => {
-                volumeFade.stop();
-                audioEngine.setVolume(strip.channel.id, value);
-            }
-            onResetRequested: {
-                volumeFade.stop();
-                audioEngine.setVolume(strip.channel.id, 1.0);
-            }
+            // Mover el fader interrumpe el fundido en curso (lo hace AudioChannel).
+            onMoved: value => audioEngine.setVolume(strip.channel.id, value)
+            onResetRequested: audioEngine.setVolume(strip.channel.id, 1.0)
             onRangeMaxMoved: value => strip.channel.fadeMax = value
             onRangeMinMoved: value => strip.channel.fadeMin = value
         }
@@ -179,25 +142,22 @@ Rectangle {
         HSeparator {}
 
         FadeButtons {
-            isFadingIn: volumeFade.running && volumeFade.to > volumeFade.from
-            isFadingOut: volumeFade.running && volumeFade.to < volumeFade.from
+            // Los fundidos los ejecuta el motor de audio; la tira solo los lanza.
+            isFadingIn: strip.channel.fadeState === 1
+            isFadingOut: strip.channel.fadeState === 2
             fadeSeconds: strip.channel.fadeSeconds
             fadeMode: strip.channel.fadeMode
             onFadeInRequested: {
-                if (volumeFade.running && volumeFade.to > volumeFade.from) {
-                    volumeFade.stop();
-                    return;
-                }
-                if (!strip.channel.isPlaying)
-                    audioEngine.playChannel(strip.channel.id);
-                strip.rampVolumeTo(strip.channel.fadeMax);
+                if (strip.channel.fadeState === 1)
+                    strip.channel.cancelFade();
+                else
+                    strip.channel.fadeIn();
             }
             onFadeOutRequested: {
-                if (volumeFade.running && volumeFade.to < volumeFade.from) {
-                    volumeFade.stop();
-                    return;
-                }
-                strip.rampVolumeTo(strip.channel.fadeMin);
+                if (strip.channel.fadeState === 2)
+                    strip.channel.cancelFade();
+                else
+                    strip.channel.fadeOut();
             }
             onFadeSecondsEdited: seconds => strip.channel.fadeSeconds = seconds
             onFadeModeSelected: mode => strip.channel.fadeMode = mode

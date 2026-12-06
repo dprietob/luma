@@ -10,34 +10,13 @@
 #include "TrackTimeline.h"
 #include "interfaces/IAudioBackend.h"
 
-#include <QEasingCurve>
 #include <QJsonArray>
 #include <QLoggingCategory>
-#include <QPointF>
 #include <QTimer>
-#include <QVariantAnimation>
 
 #include <algorithm>
 
 Q_LOGGING_CATEGORY(lcFlowPlayer, "luma.flows.player")
-
-namespace {
-QEasingCurve curveFor(int mode)
-{
-    switch (mode) {
-    case 1: return QEasingCurve(QEasingCurve::InOutQuad);
-    case 2: return QEasingCurve(QEasingCurve::InQuad);
-    case 3: return QEasingCurve(QEasingCurve::OutQuad);
-    case 4: return QEasingCurve(QEasingCurve::InOutCubic);
-    case 5: {
-        QEasingCurve curve(QEasingCurve::BezierSpline);
-        curve.addCubicBezierSegment(QPointF(0.68, -0.55), QPointF(0.27, 1.55), QPointF(1.0, 1.0));
-        return curve;
-    }
-    default: return QEasingCurve(QEasingCurve::Linear);
-    }
-}
-}
 
 FlowPlayer::FlowPlayer(AudioEngine* engine, PresetManager* presets, IAudioBackend* backend,
                        QObject* parent)
@@ -47,7 +26,8 @@ FlowPlayer::FlowPlayer(AudioEngine* engine, PresetManager* presets, IAudioBacken
     , m_backend(backend)
 {
     Q_ASSERT_X(m_engine && m_presets && m_backend, "FlowPlayer", "dependencies must be injected");
-    connect(m_backend, &IAudioBackend::voiceFinished, this, &FlowPlayer::onVoiceFinished, Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceFinished, this, &FlowPlayer::onVoiceFinished,
+            Qt::QueuedConnection);
 }
 
 bool FlowPlayer::running() const { return m_running; }
@@ -258,32 +238,25 @@ void FlowPlayer::applyConfig(int channelId, const QJsonObject& config)
 void FlowPlayer::startFade(int channelId, float from, float to, int seconds, int mode,
                            std::function<void()> onDone)
 {
-    if (QVariantAnimation* old = m_fades.value(channelId, nullptr)) {
-        old->stop();
-        old->deleteLater();
-        m_fades.remove(channelId);
+    if (const auto old = m_fades.take(channelId)) disconnect(old);
+
+    AudioChannel* ch = m_engine->channelAt(channelId);
+    if (!ch || !ch->hasTrack()) {
+        if (onDone) onDone();
+        return;
     }
 
-    auto* anim = new QVariantAnimation(this);
-    anim->setStartValue(from);
-    anim->setEndValue(to);
-    anim->setDuration(std::max(1, seconds * 1000));
-    anim->setEasingCurve(curveFor(mode));
+    ch->setVolume(from);
     const int gen = m_gen;
-    connect(anim, &QVariantAnimation::valueChanged, this,
-            [this, channelId, gen](const QVariant& v) {
-                if (gen != m_gen) return;
-                if (AudioChannel* ch = m_engine->channelAt(channelId)) ch->setVolume(v.toFloat());
-            });
-    connect(anim, &QVariantAnimation::finished, this, [this, channelId, gen, anim, onDone]() {
-        m_fades.remove(channelId);
-        anim->deleteLater();
-        if (gen != m_gen) return;
-        if (onDone) onDone();
-        checkCompletion();
-    });
-    m_fades.insert(channelId, anim);
-    anim->start();
+    m_fades.insert(channelId, connect(ch, &AudioChannel::fadeFinished, this,
+                                      [this, channelId, gen, onDone](bool /*completed*/) {
+                                          if (const auto conn = m_fades.take(channelId))
+                                              disconnect(conn);
+                                          if (gen != m_gen) return;
+                                          if (onDone) onDone();
+                                          checkCompletion();
+                                      }));
+    ch->fadeTo(to, seconds, mode, false, to >= from ? AudioChannel::FadeIn : AudioChannel::FadeOut);
 }
 
 void FlowPlayer::onVoiceFinished(int voiceId)
@@ -306,8 +279,7 @@ void FlowPlayer::checkCompletion()
 {
     if (!m_running) return;
     if (m_pending > 0) return;
-    for (QVariantAnimation* anim : std::as_const(m_fades))
-        if (anim && anim->state() == QAbstractAnimation::Running) return;
+    if (!m_fades.isEmpty()) return;
     for (const int channelId : std::as_const(m_affected)) {
         const AudioChannel* ch = m_engine->channelAt(channelId);
         if (ch && ch->isPlaying()) return;
@@ -326,12 +298,7 @@ void FlowPlayer::teardown(bool restoreTransport)
     m_timers.clear();
     m_pending = 0;
 
-    for (QVariantAnimation* anim : std::as_const(m_fades)) {
-        if (anim) {
-            anim->stop();
-            anim->deleteLater();
-        }
-    }
+    for (const QMetaObject::Connection& conn : std::as_const(m_fades)) disconnect(conn);
     m_fades.clear();
 
     for (const int channelId : std::as_const(m_affected)) {

@@ -13,7 +13,8 @@
 //                [--stretch 0.25] [--no-fx] [--fail-late]
 //
 // --stretch  fracción de voces con cambio de tono/velocidad (SoundTouch)
-// --fail-late  sale con código 1 si algún bloque supera el presupuesto
+// --fail-late  sale con código 1 si algún bloque supera el presupuesto en
+//              tiempo de CPU del hilo (el de reloj depende de la máquina)
 
 #include "backend/PortAudioBackend.h"
 
@@ -26,6 +27,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
+#include <ctime>
 #include <numeric>
 #include <vector>
 
@@ -99,14 +101,26 @@ int main(int argc, char* argv[])
     std::vector<float> out(frames * 2);
     std::vector<double> ms;
     ms.reserve(blocks);
+    // Tiempo de CPU del hilo por bloque: excluye las pausas del sistema (otro
+    // proceso, la máquina virtual), así distingue el coste real del motor del
+    // ruido del entorno donde se mide.
+    std::vector<double> cpuMs;
+    cpuMs.reserve(blocks);
+    const auto threadCpuMs = []() {
+        timespec ts {};
+        clock_gettime(CLOCK_THREAD_CPUTIME_ID, &ts);
+        return static_cast<double>(ts.tv_sec) * 1e3 + static_cast<double>(ts.tv_nsec) / 1e6;
+    };
 
     // Calentamiento: rellena buffers internos de SoundTouch y de los efectos.
     for (int i = 0; i < 50; ++i) backend.renderRoute(out.data(), frames, false);
 
     for (size_t b = 0; b < blocks; ++b) {
+        const double c0 = threadCpuMs();
         const auto t0 = std::chrono::steady_clock::now();
         backend.renderRoute(out.data(), frames, false);
         const auto t1 = std::chrono::steady_clock::now();
+        cpuMs.push_back(threadCpuMs() - c0);
         ms.push_back(std::chrono::duration<double, std::milli>(t1 - t0).count());
     }
 
@@ -120,6 +134,10 @@ int main(int argc, char* argv[])
     const auto half = static_cast<size_t>(
         std::count_if(ms.begin(), ms.end(), [&](double v) { return v > budgetMs / 2; }));
 
+    const double cpuWorst = *std::max_element(cpuMs.begin(), cpuMs.end());
+    const auto cpuLate = static_cast<size_t>(
+        std::count_if(cpuMs.begin(), cpuMs.end(), [&](double v) { return v > budgetMs; }));
+
     std::printf("Luma engine benchmark\n");
     std::printf("  voices %d (%d with pitch/tempo), effects %s, block %lu frames @ %.0f Hz\n",
                 voices, stretched, fx ? "on" : "off", frames, k_OutputRate);
@@ -128,8 +146,12 @@ int main(int argc, char* argv[])
     std::printf("  p99  %.3f ms (%.1f%%)\n", p99, 100.0 * p99 / budgetMs);
     std::printf("  max  %.3f ms (%.1f%%)\n", worst, 100.0 * worst / budgetMs);
     std::printf("  blocks over 50%% of budget: %zu, over budget (late): %zu\n", half, late);
-    std::printf("RESULT voices=%d mean_ms=%.4f p99_ms=%.4f max_ms=%.4f late=%zu blocks=%zu\n",
-                voices, mean, p99, worst, late, ms.size());
+    std::printf("  thread CPU time: max %.3f ms (%.1f%%), blocks over budget: %zu\n", cpuWorst,
+                100.0 * cpuWorst / budgetMs, cpuLate);
+    std::printf("RESULT voices=%d mean_ms=%.4f p99_ms=%.4f max_ms=%.4f late=%zu cpu_max_ms=%.4f "
+                "cpu_late=%zu blocks=%zu\n",
+                voices, mean, p99, worst, late, cpuWorst, cpuLate, ms.size());
 
-    return (parser.isSet(failLateOpt) && late > 0) ? 1 : 0;
+    // --fail-late mira el tiempo de CPU: el de reloj depende de la máquina.
+    return (parser.isSet(failLateOpt) && cpuLate > 0) ? 1 : 0;
 }

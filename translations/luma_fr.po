@@ -1,10 +1,9 @@
+#
 msgid ""
 msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Language: fr_FR\n"
 "X-Qt-Contexts: true\n"
 
 #: ../src/engine/AppSettings.cpp:23
@@ -101,8 +100,7 @@ msgctxt "AudioOutputDialog|"
 msgid "Aux"
 msgstr "Auxiliaire"
 
-#: ../src/qml/components/options/AudioOutputDialog.qml:68
-#: ../src/qml/components/options/AudioOutputDialog.qml:75
+#: ../src/qml/components/options/AudioOutputDialog.qml:68 ../src/qml/components/options/AudioOutputDialog.qml:75
 msgctxt "AudioOutputDialog|"
 msgid "System default"
 msgstr "Par défaut du système"
@@ -117,15 +115,15 @@ msgctxt "ChannelCountDialog|"
 msgid "Between 1 and 40 · applies to every preset"
 msgstr "Entre 1 et 40 · s'applique à tous les presets"
 
-#: ../src/qml/components/options/ChannelCountDialog.qml:118
-msgctxt "ChannelCountDialog|"
-msgid "Cancel"
-msgstr "Annuler"
-
 #: ../src/qml/components/options/ChannelCountDialog.qml:112
 msgctxt "ChannelCountDialog|"
 msgid "Apply"
 msgstr "Appliquer"
+
+#: ../src/qml/components/options/ChannelCountDialog.qml:118
+msgctxt "ChannelCountDialog|"
+msgid "Cancel"
+msgstr "Annuler"
 
 #: ../src/qml/components/options/ChannelCountDialog.qml:127
 msgctxt "ChannelCountDialog|"
@@ -135,12 +133,8 @@ msgstr "Réduire les canaux"
 #: ../src/qml/components/options/ChannelCountDialog.qml:128
 #, qt-format
 msgctxt "ChannelCountDialog|"
-msgid ""
-"The last %1 channel(s) will be removed and their configuration and track "
-"binding will be lost. Continue?"
-msgstr ""
-"Les %1 derniers canaux seront supprimés et leur configuration ainsi que leur "
-"liaison de piste seront perdues. Continuer ?"
+msgid "The last %1 channel(s) will be removed and their configuration and track binding will be lost. Continue?"
+msgstr "Les %1 derniers canaux seront supprimés et leur configuration ainsi que leur liaison de piste seront perdues. Continuer ?"
 
 #: ../src/qml/components/channels/ChannelStrip.qml:274
 #, qt-format
@@ -260,10 +254,20 @@ msgctxt "FlowEdgeConfigDialog|"
 msgid "On finish"
 msgstr "À la fin"
 
+#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:115
+msgctxt "FlowEdgeConfigDialog|"
+msgid "After"
+msgstr "Après"
+
 #: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:138
 msgctxt "FlowEdgeConfigDialog|"
 msgid "seconds after the source starts."
 msgstr "secondes après le démarrage de la source."
+
+#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:147
+msgctxt "FlowEdgeConfigDialog|"
+msgid "Action on origin"
+msgstr "Action sur l'origine"
 
 #: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:159
 msgctxt "FlowEdgeConfigDialog|"
@@ -280,6 +284,11 @@ msgctxt "FlowEdgeConfigDialog|"
 msgid "Stop"
 msgstr "Arrêter"
 
+#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:176
+msgctxt "FlowEdgeConfigDialog|"
+msgid "Action on target"
+msgstr "Action sur la cible"
+
 #: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:187
 msgctxt "FlowEdgeConfigDialog|"
 msgid "Play"
@@ -294,21 +303,6 @@ msgstr "Fade in"
 msgctxt "FlowEdgeConfigDialog|"
 msgid "Delete"
 msgstr "Supprimer"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:115
-msgctxt "FlowEdgeConfigDialog|"
-msgid "After"
-msgstr "Après"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:147
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Action on origin"
-msgstr "Action sur l'origine"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:176
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Action on target"
-msgstr "Action sur la cible"
 
 #: ../src/qml/components/flows/FlowEditorDialog.qml:362
 #, qt-format
@@ -353,6 +347,11 @@ msgctxt "FlowEditorDialog|"
 msgid "Scroll or drag the canvas to pan."
 msgstr "Faites défiler ou glissez le canevas pour vous déplacer."
 
+#: ../src/qml/components/flows/FlowEditorDialog.qml:589
+msgctxt "FlowEditorDialog|"
+msgid "START"
+msgstr "DÉBUT"
+
 #: ../src/qml/components/flows/FlowEditorDialog.qml:682
 msgctxt "FlowEditorDialog|"
 msgid ""
@@ -361,11 +360,6 @@ msgid ""
 msgstr ""
 "Glissez des canaux ici et reliez-les\n"
 "depuis le point de départ."
-
-#: ../src/qml/components/flows/FlowEditorDialog.qml:589
-msgctxt "FlowEditorDialog|"
-msgid "START"
-msgstr "DÉBUT"
 
 #: ../src/qml/components/FlowList.qml:33
 msgctxt "FlowList|"
@@ -385,6 +379,12 @@ msgid ""
 msgstr ""
 "Aucun flux pour l’instant.\n"
 "Cliquez sur « Nouveau flux » pour en créer un."
+
+#: ../src/qml/components/FlowList.qml:166
+#, qt-format
+msgctxt "FlowList|"
+msgid "P%1"
+msgstr ""
 
 #: ../src/qml/components/FlowList.qml:174
 msgctxt "FlowList|"
@@ -416,12 +416,6 @@ msgstr "Supprimer le flux"
 msgctxt "FlowList|"
 msgid "Delete the flow “%1”? This cannot be undone."
 msgstr "Supprimer le flux « %1 » ? Cette action est irréversible."
-
-#: ../src/qml/components/FlowList.qml:166
-#, qt-format
-msgctxt "FlowList|"
-msgid "P%1"
-msgstr ""
 
 #: ../src/qml/components/flows/FlowNodeConfigDialog.qml:85
 #, qt-format
@@ -459,17 +453,6 @@ msgctxt "FlowNodeConfigDialog|"
 msgid "seconds"
 msgstr "secondes"
 
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:294
-msgctxt "FlowNodeConfigDialog|"
-msgid "Save"
-msgstr "Enregistrer"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:301
-#, fuzzy
-msgctxt "FlowNodeConfigDialog|"
-msgid "Cancel"
-msgstr "Annuler"
-
 #: ../src/qml/components/flows/FlowNodeConfigDialog.qml:175
 msgctxt "FlowNodeConfigDialog|"
 msgid "Fade mode"
@@ -484,6 +467,17 @@ msgstr "Position de départ"
 msgctxt "FlowNodeConfigDialog|"
 msgid "min:sec"
 msgstr "min:sec"
+
+#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:294
+msgctxt "FlowNodeConfigDialog|"
+msgid "Save"
+msgstr "Enregistrer"
+
+#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:301
+#, fuzzy
+msgctxt "FlowNodeConfigDialog|"
+msgid "Cancel"
+msgstr "Annuler"
 
 #: ../src/qml/components/channels/FxDialog.qml:32
 #, qt-format
@@ -506,9 +500,7 @@ msgctxt "FxDialog|"
 msgid "Damping"
 msgstr "Amortissement"
 
-#: ../src/qml/components/channels/FxDialog.qml:67
-#: ../src/qml/components/channels/FxDialog.qml:106
-#: ../src/qml/components/channels/FxDialog.qml:137
+#: ../src/qml/components/channels/FxDialog.qml:67 ../src/qml/components/channels/FxDialog.qml:106 ../src/qml/components/channels/FxDialog.qml:137
 msgctxt "FxDialog|"
 msgid "Mix"
 msgstr ""
@@ -641,6 +633,29 @@ msgctxt "PortAudioBackend|"
 msgid "Could not open audio stream: %1"
 msgstr "Impossible d'ouvrir le flux audio : %1"
 
+#: ../src/engine/backend/PortAudioBackend.cpp:167
+#, qt-format
+msgctxt "PortAudioBackend|"
+msgid "Could not start audio stream: %1"
+msgstr "Impossible de démarrer le flux audio : %1"
+
+#: ../src/engine/backend/PortAudioBackend.cpp:1111
+msgctxt "PortAudioBackend|"
+msgid "unknown device"
+msgstr "périphérique inconnu"
+
+#: ../src/engine/backend/PortAudioBackend.cpp:1114
+#, qt-format
+msgctxt "PortAudioBackend|"
+msgid "The AUX audio output stopped responding (%1). Check that the device is still connected."
+msgstr "La sortie audio AUX ne répond plus (%1). Vérifiez que le périphérique est toujours connecté."
+
+#: ../src/engine/backend/PortAudioBackend.cpp:1117
+#, qt-format
+msgctxt "PortAudioBackend|"
+msgid "The audio output stopped responding (%1). Check that the device is still connected."
+msgstr "La sortie audio ne répond plus (%1). Vérifiez que le périphérique est toujours connecté."
+
 #: ../src/qml/components/options/PreferencesDialog.qml:33
 msgctxt "PreferencesDialog|"
 msgid "Preferences"
@@ -666,20 +681,25 @@ msgctxt "PreferencesDialog|"
 msgid "Audio cache size"
 msgstr "Taille du cache audio"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:186
+#: ../src/qml/components/options/PreferencesDialog.qml:163
 msgctxt "PreferencesDialog|"
-msgid "Warming..."
-msgstr "Réchauffement..."
+msgid "Pan law"
+msgstr "Loi de panoramique"
+
+#: ../src/qml/components/options/PreferencesDialog.qml:170
+msgctxt "PreferencesDialog|"
+msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
+msgstr "La puissance constante conserve le niveau lors du panoramique. Balance correspond au panoramique de Luma 1.0."
+
+#: ../src/qml/components/options/PreferencesDialog.qml:179
+msgctxt "PreferencesDialog|"
+msgid "Constant power"
+msgstr "Puissance constante"
 
 #: ../src/qml/components/options/PreferencesDialog.qml:186
 msgctxt "PreferencesDialog|"
-msgid "Rewarm"
-msgstr "Réchauffer"
-
-#: ../src/qml/components/options/PreferencesDialog.qml:249
-msgctxt "PreferencesDialog|"
-msgid "Press keys…"
-msgstr "Appuyez sur des touches…"
+msgid "Balance (1.0)"
+msgstr "Balance (1.0)"
 
 #: ../src/qml/components/options/PreferencesDialog.qml:163
 msgctxt "PreferencesDialog|"
@@ -691,10 +711,25 @@ msgctxt "PreferencesDialog|"
 msgid "Decodes all project tracks into memory now."
 msgstr "Décode maintenant toutes les pistes du projet en mémoire."
 
+#: ../src/qml/components/options/PreferencesDialog.qml:186
+msgctxt "PreferencesDialog|"
+msgid "Warming..."
+msgstr "Réchauffement..."
+
+#: ../src/qml/components/options/PreferencesDialog.qml:186
+msgctxt "PreferencesDialog|"
+msgid "Rewarm"
+msgstr "Réchauffer"
+
 #: ../src/qml/components/options/PreferencesDialog.qml:200
 msgctxt "PreferencesDialog|"
 msgid "Keyboard shortcuts"
 msgstr "Raccourcis clavier"
+
+#: ../src/qml/components/options/PreferencesDialog.qml:249
+msgctxt "PreferencesDialog|"
+msgid "Press keys…"
+msgstr "Appuyez sur des touches…"
 
 #: ../src/qml/components/presets/PresetButton.qml:11
 #, qt-format
@@ -816,6 +851,12 @@ msgctxt "SessionManager|"
 msgid "Corrupt session (%1); ignoring it."
 msgstr "Session corrompue (%1) ; ignorée."
 
+#: ../src/engine/SessionManager.cpp:275
+#, qt-format
+msgctxt "SessionManager|"
+msgid "This project was saved by a newer version of Luma (format %1); this version supports up to format %2."
+msgstr "Ce projet a été enregistré avec une version plus récente de Luma (format %1) ; cette version prend en charge jusqu’au format %2."
+
 #: ../src/qml/components/SplashScreen.qml:34
 msgctxt "SplashScreen|"
 msgid "Starting up… loading your project."
@@ -860,6 +901,12 @@ msgctxt "TrackLibrary|"
 msgid "Only local files are supported: %1"
 msgstr "Seuls les fichiers locaux sont pris en charge : %1"
 
+#: ../src/engine/TrackLibrary.cpp:186
+#, qt-format
+msgctxt "TrackLibrary|"
+msgid "Could not delete the track file: %1"
+msgstr ""
+
 #: ../src/qml/components/TrackList.qml:51
 msgctxt "TrackList|"
 msgid "Add audio files"
@@ -883,12 +930,8 @@ msgstr "Retirer la piste"
 #: ../src/qml/components/TrackList.qml:64
 #, qt-format
 msgctxt "TrackList|"
-msgid ""
-"Remove “%1” from the library? It will be unbound from every channel in every "
-"preset."
-msgstr ""
-"Retirer « %1 » de la bibliothèque ? Il sera dissocié de tous les canaux dans "
-"tous les presets."
+msgid "Remove “%1” from the library? It will be unbound from every channel in every preset."
+msgstr "Retirer « %1 » de la bibliothèque ? Il sera dissocié de tous les canaux dans tous les presets."
 
 #: ../src/qml/components/TrackList.qml:85
 msgctxt "TrackList|"
@@ -951,6 +994,17 @@ msgstr "Aucun projet récent pour l'instant."
 #: ../src/qml/components/WelcomeScreen.qml:178
 msgctxt "WelcomeScreen|"
 msgid "About"
+msgstr ""
+
+#: ../src/qml/components/WelcomeScreen.qml:193
+msgctxt "WelcomeScreen|"
+msgid "Remove from recent"
+msgstr ""
+
+#: ../src/qml/components/WelcomeScreen.qml:194
+#, qt-format
+msgctxt "WelcomeScreen|"
+msgid "Remove “%1” from the recent projects list? The project files will not be deleted."
 msgstr ""
 
 #: ../src/qml/components/WelcomeScreen.qml:228

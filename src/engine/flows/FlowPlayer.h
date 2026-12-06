@@ -15,7 +15,6 @@ class AudioEngine;
 class PresetManager;
 class IAudioBackend;
 class QTimer;
-class QVariantAnimation;
 
 class FlowPlayer final : public QObject
 {
@@ -87,5 +86,7 @@ private:
     QHash<int, QJsonObject> m_snapshot;
 
     QList<QTimer*> m_timers;
-    QHash<int, QVariantAnimation*> m_fades;
+    // Fundidos en curso por canal: los ejecuta el motor; aquí solo se espera
+    // la señal AudioChannel::fadeFinished.
+    QHash<int, QMetaObject::Connection> m_fades;
 };

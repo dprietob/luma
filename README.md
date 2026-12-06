@@ -35,8 +35,9 @@ Dutch, with a dense dark interface designed for low-light stage and studio use.
 
 Luma is built with C++17 and Qt 6 (Qt Quick / QML) and talks to the audio
 hardware through PortAudio, so it runs on any ALSA / PulseAudio / PipeWire
-setup. Audio decoding uses libsndfile (WAV/OGG/FLAC) and libmpg123 (MP3), and
-independent pitch/tempo shifting uses SoundTouch.
+setup. Audio decoding uses libsndfile (WAV/OGG/FLAC) and libmpg123 (MP3),
+sample-rate conversion uses libsoxr and independent pitch/tempo shifting uses
+SoundTouch.
 
 ## Your data stays on your device
 
@@ -116,8 +117,8 @@ flatpak run io.github.dprietob.luma
 ## Building from source
 
 Luma needs a C++17 compiler, CMake >= 3.21, Ninja, **Qt >= 6.8** (Qt Quick and
-Qt SVG) and the development files of PortAudio, libsndfile, libmpg123 and
-SoundTouch.
+Qt SVG) and the development files of PortAudio, libsndfile, libmpg123,
+SoundTouch and libsoxr.
 
 Install the dependencies for your distribution:
 
@@ -128,20 +129,20 @@ sudo apt install build-essential cmake ninja-build pkg-config \
     qt6-svg-plugins qml6-module-qtquick-controls qml6-module-qtquick-dialogs \
     qml6-module-qtquick-layouts qml6-module-qtqml-models \
     qml6-module-qtquick-window qml6-module-qttest \
-    portaudio19-dev libsndfile1-dev libmpg123-dev libsoundtouch-dev
+    portaudio19-dev libsndfile1-dev libmpg123-dev libsoundtouch-dev libsoxr-dev
 ```
 
 ```shell
 # Fedora 42+
 sudo dnf install gcc-c++ cmake ninja-build pkgconf-pkg-config \
     qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools qt6-qtsvg \
-    qt6-linguist portaudio-devel libsndfile-devel mpg123-devel soundtouch-devel
+    qt6-linguist portaudio-devel libsndfile-devel mpg123-devel soundtouch-devel soxr-devel
 ```
 
 ```shell
 # Arch Linux
 sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative \
-    qt6-svg qt6-shadertools qt6-tools portaudio libsndfile mpg123 soundtouch
+    qt6-svg qt6-shadertools qt6-tools portaudio libsndfile mpg123 soundtouch libsoxr
 ```
 
 Then configure, build and run:

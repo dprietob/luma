@@ -61,6 +61,13 @@ private:
     std::atomic<bool> m_speedEnabled { false };
     std::atomic<float> m_speedTempo { 1.0f };
 
+    // Estado anterior de cada efecto, visto desde el hilo de audio: al pasar de
+    // apagado a encendido se vacían sus buffers para no soltar una cola vieja.
+    bool m_reverbWasOn { false };
+    bool m_delayWasOn { false };
+    bool m_distortionWasOn { false };
+    bool m_eqWasOn { false };
+
     std::atomic<bool> m_eqEnabled { false };
     std::array<std::atomic<float>, fx::k_EqBandCount> m_eqGains {};
 };

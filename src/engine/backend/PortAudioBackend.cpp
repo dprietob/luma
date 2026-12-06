@@ -3,6 +3,7 @@
 
 #include "PortAudioBackend.h"
 
+#include "dsp/FadeCurves.h"
 #include "dsp/VoiceEffects.h"
 
 #include <QLoggingCategory>
@@ -11,6 +12,9 @@
 
 #include <algorithm>
 #include <chrono>
+#if defined(__SSE__) || defined(__x86_64__)
+#include <xmmintrin.h>
+#endif
 #include <cmath>
 #include <cstring>
 
@@ -18,21 +22,57 @@ Q_LOGGING_CATEGORY(lcPortAudio, "luma.audio.backend.portaudio")
 
 namespace {
 constexpr auto k_Relaxed = std::memory_order_relaxed;
+
+// Activa flush-to-zero y denormals-are-zero mientras se renderiza: las colas
+// de la reverb y el delay decaen a valores diminutos (denormales) que en x86
+// son decenas de veces más lentos de calcular. Se restaura al salir porque los
+// tests llaman a renderRoute() desde el hilo principal.
+struct DenormalGuard
+{
+#if defined(__SSE__) || defined(__x86_64__)
+    DenormalGuard()
+        : m_saved(_mm_getcsr())
+    {
+        _mm_setcsr(m_saved | 0x8040u);
+    }
+    ~DenormalGuard() { _mm_setcsr(m_saved); }
+    DenormalGuard(const DenormalGuard&) = delete;
+    DenormalGuard& operator=(const DenormalGuard&) = delete;
+
+private:
+    unsigned int m_saved;
+#endif
+};
+constexpr double k_Pi = 3.14159265358979323846;
+constexpr float k_Sqrt2 = 1.41421356f;
 }
 
 PortAudioBackend::PortAudioBackend(QObject* parent)
     : IAudioBackend(parent)
 {
-    m_voiceScratch.resize(static_cast<size_t>(k_MaxBlockFrames) * k_Channels);
-    m_stFeed.resize(static_cast<size_t>(k_FramesPerBuffer) * k_Channels);
-    m_voiceScratchAux.resize(static_cast<size_t>(k_MaxBlockFrames) * k_Channels);
-    m_stFeedAux.resize(static_cast<size_t>(k_FramesPerBuffer) * k_Channels);
+    for (RouteState& route : m_route) {
+        route.scratch.resize(static_cast<size_t>(k_MaxBlockFrames) * k_Channels);
+        route.feed.resize(static_cast<size_t>(k_FramesPerBuffer) * k_Channels);
+        route.limiter.prepare(k_SampleRate);
+        route.master.reset(m_channelMasterVolume.load(k_Relaxed));
+    }
+    m_rtList.store(new VoiceList(), std::memory_order_seq_cst);
+
     m_vuTimer = new QTimer(this);
     m_vuTimer->setInterval(k_VuIntervalMs);
     connect(m_vuTimer, &QTimer::timeout, this, &PortAudioBackend::onVuTimerTick);
 }
 
-PortAudioBackend::~PortAudioBackend() { shutdown(); }
+PortAudioBackend::~PortAudioBackend()
+{
+    shutdown();
+    // Sin streams abiertos ningún hilo de audio puede estar leyendo la lista.
+    delete m_rtList.exchange(nullptr, std::memory_order_seq_cst);
+    for (Retired& retired : m_retired) delete retired.list;
+    m_retired.clear();
+    QMutexLocker lock(&m_voiceMutex);
+    m_voices.clear();
+}
 
 bool PortAudioBackend::initialize()
 {
@@ -96,8 +136,8 @@ bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* 
     out.suggestedLatency = di->defaultLowOutputLatency;
     out.hostApiSpecificStreamInfo = nullptr;
 
-    const PaError err = Pa_OpenStream(stream, nullptr, &out, k_SampleRate, k_FramesPerBuffer,
-                                      paClipOff, &PortAudioBackend::paCallback, userData);
+    PaError err = Pa_OpenStream(stream, nullptr, &out, k_SampleRate, k_FramesPerBuffer, paClipOff,
+                                &PortAudioBackend::paCallback, userData);
     if (err != paNoError) {
         qCWarning(lcPortAudio) << "Pa_OpenStream failed on device" << dev << ":"
                                << Pa_GetErrorText(err);
@@ -107,14 +147,31 @@ bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* 
         return false;
     }
 
-    if (outSampleRate) {
-        if (const PaStreamInfo* si = Pa_GetStreamInfo(*stream))
-            if (si->sampleRate > 0.0) *outSampleRate = si->sampleRate;
-    }
+    double rate = static_cast<double>(k_SampleRate);
+    if (const PaStreamInfo* si = Pa_GetStreamInfo(*stream))
+        if (si->sampleRate > 0.0) rate = si->sampleRate;
+    if (outSampleRate) *outSampleRate = rate;
 
-    Pa_StartStream(*stream);
+    // El estado de la ruta se prepara antes de arrancar: después solo lo toca
+    // su propio callback.
+    const auto* ctx = static_cast<const StreamContext*>(userData);
+    RouteState& route = m_route[ctx->aux ? 1 : 0];
+    route.limiter.prepare(static_cast<int>(rate));
+    route.master.reset(m_channelMasterVolume.load(k_Relaxed));
+
+    err = Pa_StartStream(*stream);
+    if (err != paNoError) {
+        qCWarning(lcPortAudio) << "Pa_StartStream failed on device" << dev << ":"
+                               << Pa_GetErrorText(err);
+        emit errorOccurred(
+            tr("Could not start audio stream: %1").arg(QString::fromUtf8(Pa_GetErrorText(err))));
+        Pa_CloseStream(*stream);
+        *stream = nullptr;
+        return false;
+    }
     const PaHostApiInfo* hi = Pa_GetHostApiInfo(di->hostApi);
-    qCInfo(lcPortAudio) << "output stream on:" << di->name << "via" << (hi ? hi->name : "?");
+    qCInfo(lcPortAudio) << "output stream on:" << di->name << "via" << (hi ? hi->name : "?") << "at"
+                        << rate << "Hz";
     return true;
 }
 
@@ -147,12 +204,21 @@ void PortAudioBackend::reconfigureStreams()
             m_auxDeviceIndex = openStreamOn(auxDev, &m_streamAux, &m_auxCtx, &m_auxSampleRate)
                                    ? auxDev
                                    : paNoDevice;
+            if (m_streamAux && m_auxSampleRate != m_outputSampleRate)
+                qCWarning(lcPortAudio) << "AUX output runs at" << m_auxSampleRate
+                                       << "Hz but main output at" << m_outputSampleRate
+                                       << "Hz; AUX effects and fades are timed for the main rate";
         }
     } else {
         closeStream(&m_streamAux);
         m_auxDeviceIndex = paNoDevice;
     }
-    m_auxStreamActive = (m_streamAux != nullptr);
+    m_auxStreamActive.store(m_streamAux != nullptr, std::memory_order_release);
+    for (int r = 0; r < 2; ++r) {
+        m_healthStalledTicks[r] = 0;
+        m_healthReported[r] = false;
+        m_healthEpoch[r] = m_routeSync[r].epoch.load(k_Relaxed);
+    }
 }
 
 void PortAudioBackend::refreshDevices()
@@ -166,7 +232,7 @@ void PortAudioBackend::refreshDevices()
     m_vuTimer->stop();
     closeStream(&m_streamMain);
     closeStream(&m_streamAux);
-    m_auxStreamActive = false;
+    m_auxStreamActive.store(false, std::memory_order_release);
     m_mainDeviceIndex = paNoDevice;
     m_auxDeviceIndex = paNoDevice;
 
@@ -177,14 +243,13 @@ void PortAudioBackend::refreshDevices()
         return;
     }
 
-    const PaDeviceIndex def = preferredDefaultDevice();
-    if (openStreamOn(def, &m_streamMain, &m_mainCtx, &m_outputSampleRate)) {
-        m_mainDeviceIndex = def;
-        m_initialized = true;
-        if (wasRunning) m_vuTimer->start();
-    } else {
-        m_initialized = false;
-    }
+    // Los índices cambian al reiniciar PortAudio: los guardados ya no valen.
+    // AudioDeviceManager vuelve a fijar las salidas por nombre justo después.
+    m_reqMainIndex = -1;
+    m_reqAuxIndex = -1;
+    reconfigureStreams();
+    m_initialized = m_streamMain != nullptr;
+    if (m_initialized && wasRunning) m_vuTimer->start();
 }
 
 QList<AudioDeviceInfo> PortAudioBackend::outputDevices() const
@@ -218,16 +283,14 @@ void PortAudioBackend::shutdown()
     m_vuTimer->stop();
     closeStream(&m_streamMain);
     closeStream(&m_streamAux);
-    m_auxStreamActive = false;
+    m_auxStreamActive.store(false, std::memory_order_release);
     Pa_Terminate();
     m_paReady = false;
-    {
-        QMutexLocker lock(&m_voiceMutex);
-        m_voices.clear();
-    }
     m_initialized = false;
     qCInfo(lcPortAudio) << "audio stream stopped";
 }
+
+// --- Voces, lista publicada y liberación diferida (hilo de control) ---
 
 std::shared_ptr<PortAudioBackend::Voice> PortAudioBackend::voiceFor(int voiceId) const
 {
@@ -235,27 +298,89 @@ std::shared_ptr<PortAudioBackend::Voice> PortAudioBackend::voiceFor(int voiceId)
     return m_voices.value(voiceId, nullptr);
 }
 
-std::shared_ptr<const DecodedAudio> PortAudioBackend::cachedDecode(const QString& filePath)
+void PortAudioBackend::sendCommand(Voice& voice, const VoiceCommand& command)
 {
-    const auto it = m_decodeCache.constFind(filePath);
+    if (voice.commands.push(command)) return;
+    if (!voice.queueFullWarned) {
+        voice.queueFullWarned = true;
+        qCWarning(lcPortAudio) << "command queue full for voice" << voice.id
+                               << "(is the audio output running?)";
+    }
+}
+
+void PortAudioBackend::publishVoiceList(std::shared_ptr<Voice> removed)
+{
+    auto* list = new VoiceList();
+    {
+        QMutexLocker lock(&m_voiceMutex);
+        list->voices.reserve(static_cast<size_t>(m_voices.size()));
+        for (const auto& voice : std::as_const(m_voices)) list->voices.push_back(voice.get());
+    }
+
+    Retired retired;
+    retired.list = m_rtList.exchange(list, std::memory_order_seq_cst);
+    if (removed) retired.voices.push_back(std::move(removed));
+    for (int r = 0; r < 2; ++r) {
+        retired.epoch[r] = m_routeSync[r].epoch.load(std::memory_order_seq_cst);
+        retired.busy[r] = m_routeSync[r].inRender.load(std::memory_order_seq_cst);
+    }
+    m_retired.push_back(std::move(retired));
+    reclaim();
+}
+
+void PortAudioBackend::reclaim()
+{
+    auto it = m_retired.begin();
+    while (it != m_retired.end()) {
+        bool safe = true;
+        for (int r = 0; r < 2; ++r) {
+            if (it->busy[r] &&
+                m_routeSync[r].epoch.load(std::memory_order_acquire) == it->epoch[r]) {
+                safe = false;
+                break;
+            }
+        }
+        if (!safe) {
+            ++it;
+            continue;
+        }
+        delete it->list;
+        it = m_retired.erase(it); // libera aquí las voces retiradas y su audio
+    }
+}
+
+int PortAudioBackend::pendingReclaims() const { return static_cast<int>(m_retired.size()); }
+
+int PortAudioBackend::nextVoiceId() { return m_nextVoiceId++; }
+
+// --- Caché de decodificación (hilo de control) ---
+
+QString PortAudioBackend::cacheKey(const QString& filePath) const
+{
+    return filePath + QLatin1Char('@') + QString::number(static_cast<int>(m_outputSampleRate));
+}
+
+std::shared_ptr<const DecodedAudio> PortAudioBackend::cachedDecode(const QString& key)
+{
+    const auto it = m_decodeCache.constFind(key);
     if (it == m_decodeCache.constEnd()) return nullptr;
-    m_decodeCacheOrder.removeOne(filePath);
-    m_decodeCacheOrder.prepend(filePath);
+    m_decodeCacheOrder.removeOne(key);
+    m_decodeCacheOrder.prepend(key);
     return it.value();
 }
 
-void PortAudioBackend::cacheStore(const QString& filePath,
+void PortAudioBackend::cacheStore(const QString& key,
                                   const std::shared_ptr<const DecodedAudio>& audio)
 {
     const qint64 bytes = static_cast<qint64>(audio->samples.size() * sizeof(float));
 
-    if (m_decodeCache.contains(filePath)) {
+    if (m_decodeCache.contains(key)) {
         m_decodeCacheBytes -=
-            static_cast<qint64>(m_decodeCache.value(filePath)->samples.size() * sizeof(float));
-        m_decodeCacheOrder.removeOne(filePath);
+            static_cast<qint64>(m_decodeCache.value(key)->samples.size() * sizeof(float));
+        m_decodeCacheOrder.removeOne(key);
     }
-    m_decodeCache.insert(filePath, audio);
-    m_decodeCacheOrder.prepend(filePath);
+    m_decodeCache.insert(key, audio);
+    m_decodeCacheOrder.prepend(key);
     m_decodeCacheBytes += bytes;
 
     while (m_decodeCacheBytes > m_decodeCacheMaxBytes && !m_decodeCacheOrder.isEmpty()) {
@@ -277,86 +402,154 @@ void PortAudioBackend::setDecodeCacheBytes(qint64 bytes)
     }
 }
 
+std::shared_ptr<const DecodedAudio> PortAudioBackend::decodeForOutput(const QString& filePath,
+                                                                      QString* error)
+{
+    const QString key = cacheKey(filePath);
+    if (auto cached = cachedDecode(key)) return cached;
+    std::optional<DecodedAudio> decoded =
+        AudioFileDecoder::decode(filePath, static_cast<int>(m_outputSampleRate), error);
+    if (!decoded) return nullptr;
+    auto audio = std::make_shared<const DecodedAudio>(std::move(*decoded));
+    cacheStore(key, audio);
+    return audio;
+}
+
 void PortAudioBackend::preloadDecode(const QString& filePath)
 {
-    if (filePath.isEmpty() || cachedDecode(filePath)) return;
+    if (filePath.isEmpty()) return;
     QString error;
-    std::optional<DecodedAudio> decoded = AudioFileDecoder::decode(filePath, &error);
-    if (!decoded) {
+    if (!decodeForOutput(filePath, &error))
         qCWarning(lcPortAudio) << "preload decode failed for" << filePath << ":" << error;
-        return;
-    }
-    cacheStore(filePath, std::make_shared<const DecodedAudio>(std::move(*decoded)));
 }
 
 int PortAudioBackend::loadSource(const QString& filePath)
 {
-    std::shared_ptr<const DecodedAudio> audio = cachedDecode(filePath);
+    QString error;
+    std::shared_ptr<const DecodedAudio> audio = decodeForOutput(filePath, &error);
     if (!audio) {
-        QString error;
-        std::optional<DecodedAudio> decoded = AudioFileDecoder::decode(filePath, &error);
-        if (!decoded) {
-            qCWarning(lcPortAudio) << "decode failed for" << filePath << ":" << error;
-            return k_InvalidVoice;
-        }
-        audio = std::make_shared<const DecodedAudio>(std::move(*decoded));
-        cacheStore(filePath, audio);
+        qCWarning(lcPortAudio) << "decode failed for" << filePath << ":" << error;
+        return k_InvalidVoice;
     }
 
     auto voice = std::make_shared<Voice>();
     voice->filePath = filePath;
     voice->audio = audio;
     voice->fx = std::make_unique<VoiceEffects>(static_cast<int>(m_outputSampleRate));
+    voice->seenPanic = m_panicSeq.load(k_Relaxed);
 
-    QMutexLocker lock(&m_voiceMutex);
-    voice->id = nextVoiceId();
-    m_voices.insert(voice->id, voice);
-    qCInfo(lcPortAudio) << "loaded voice" << voice->id << ":" << filePath << "source"
-                        << voice->audio->sampleRate << "Hz," << voice->audio->frameCount()
-                        << "frames, output" << m_outputSampleRate << "Hz (ratio"
-                        << (voice->audio->sampleRate / m_outputSampleRate) << ")";
-    return voice->id;
+    int id = k_InvalidVoice;
+    {
+        QMutexLocker lock(&m_voiceMutex);
+        id = nextVoiceId();
+        voice->id = id;
+        m_voices.insert(id, voice);
+    }
+    publishVoiceList();
+    qCInfo(lcPortAudio) << "loaded voice" << id << ":" << filePath << "at" << audio->sampleRate
+                        << "Hz," << audio->frameCount() << "frames";
+    return id;
 }
 
 void PortAudioBackend::releaseSource(int voiceId)
 {
-    QMutexLocker lock(&m_voiceMutex);
-    m_voices.remove(voiceId);
+    std::shared_ptr<Voice> removed;
+    {
+        QMutexLocker lock(&m_voiceMutex);
+        removed = m_voices.take(voiceId);
+    }
+    if (removed) publishVoiceList(std::move(removed));
 }
+
+// --- Órdenes de transporte y volumen ---
 
 void PortAudioBackend::playVoice(int voiceId, bool restart)
 {
     const auto voice = voiceFor(voiceId);
     if (!voice) return;
-    if (restart) voice->resetRequested.store(true, k_Relaxed);
     voice->finished.store(false, k_Relaxed);
-    voice->playing.store(true, k_Relaxed);
+    VoiceCommand c;
+    c.type = VoiceCommand::Play;
+    c.restart = restart;
+    sendCommand(*voice, c);
 }
 
 void PortAudioBackend::stopVoice(int voiceId)
 {
     const auto voice = voiceFor(voiceId);
     if (!voice) return;
-    voice->playing.store(false, k_Relaxed);
-    voice->resetRequested.store(true, k_Relaxed);
     voice->positionFrames.store(0.0, k_Relaxed);
+    VoiceCommand c;
+    c.type = VoiceCommand::Stop;
+    sendCommand(*voice, c);
 }
 
 void PortAudioBackend::pauseVoice(int voiceId)
 {
     const auto voice = voiceFor(voiceId);
     if (!voice) return;
-    voice->playing.store(false, k_Relaxed);
+    VoiceCommand c;
+    c.type = VoiceCommand::Pause;
+    sendCommand(*voice, c);
 }
 
 void PortAudioBackend::setVoiceVolume(int voiceId, float volume)
 {
-    if (const auto voice = voiceFor(voiceId)) voice->volume.store(volume, k_Relaxed);
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return;
+    const float v = std::clamp(volume, 0.0f, 1.0f);
+    voice->currentVolume.store(v, k_Relaxed);
+    VoiceCommand c;
+    c.type = VoiceCommand::SetVolume;
+    c.value = v;
+    sendCommand(*voice, c);
 }
+
+void PortAudioBackend::rampVoiceVolume(int voiceId, float target, double seconds, int curve)
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return;
+    voice->rampActive.store(true, k_Relaxed);
+    VoiceCommand c;
+    c.type = VoiceCommand::Ramp;
+    c.value = std::clamp(target, 0.0f, 1.0f);
+    c.amount = std::max(0.0, seconds);
+    c.curve = curve;
+    sendCommand(*voice, c);
+}
+
+void PortAudioBackend::cancelVoiceRamp(int voiceId)
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return;
+    VoiceCommand c;
+    c.type = VoiceCommand::CancelRamp;
+    sendCommand(*voice, c);
+}
+
+void PortAudioBackend::setVoicePlayhead(int voiceId, double seconds)
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice || !voice->audio || voice->audio->sampleRate <= 0) return;
+    const double frames = static_cast<double>(voice->audio->frameCount());
+    VoiceCommand c;
+    c.type = VoiceCommand::Seek;
+    c.amount = std::clamp(seconds * voice->audio->sampleRate, 0.0, frames);
+    sendCommand(*voice, c);
+}
+
+float PortAudioBackend::voiceCurrentVolume(int voiceId) const
+{
+    const auto voice = voiceFor(voiceId);
+    return voice ? voice->currentVolume.load(k_Relaxed) : 0.0f;
+}
+
+// --- Parámetros continuos ---
 
 void PortAudioBackend::setVoicePan(int voiceId, float pan)
 {
-    if (const auto voice = voiceFor(voiceId)) voice->pan.store(pan, k_Relaxed);
+    if (const auto voice = voiceFor(voiceId))
+        voice->pan.store(std::clamp(pan, -1.0f, 1.0f), k_Relaxed);
 }
 
 void PortAudioBackend::setVoiceLooping(int voiceId, bool looping)
@@ -415,15 +608,6 @@ void PortAudioBackend::setVoiceRegion(int voiceId, double startFrac, double endF
     }
 }
 
-void PortAudioBackend::setVoicePlayhead(int voiceId, double seconds)
-{
-    const auto voice = voiceFor(voiceId);
-    if (!voice || !voice->audio || voice->audio->sampleRate <= 0) return;
-    const double frames = static_cast<double>(voice->audio->frameCount());
-    const double target = std::clamp(seconds * voice->audio->sampleRate, 0.0, frames);
-    voice->seekFrames.store(target, k_Relaxed);
-}
-
 double PortAudioBackend::voiceDurationSeconds(int voiceId) const
 {
     const auto voice = voiceFor(voiceId);
@@ -456,19 +640,19 @@ QList<float> PortAudioBackend::voiceWaveform(int voiceId, int buckets) const
 
 void PortAudioBackend::setChannelMasterVolume(float volume)
 {
-    m_channelMasterVolume.store(volume, k_Relaxed);
+    m_channelMasterVolume.store(std::clamp(volume, 0.0f, 1.0f), k_Relaxed);
 }
 
-void PortAudioBackend::panic()
+void PortAudioBackend::setPanLaw(int law)
 {
-    QMutexLocker lock(&m_voiceMutex);
-    for (const auto& voice : std::as_const(m_voices)) {
-        voice->playing.store(false, k_Relaxed);
-        voice->resetRequested.store(true, k_Relaxed);
-    }
+    m_panLaw.store(law == PanBalance ? PanBalance : PanConstantPower, k_Relaxed);
 }
+
+void PortAudioBackend::panic() { m_panicSeq.fetch_add(1, std::memory_order_release); }
 
 // --- Hilo de audio de tiempo real ---
+//
+// Nada de lo que hay a partir de aquí toma locks, reserva o libera memoria.
 
 int PortAudioBackend::paCallback(const void*, void* output, unsigned long frameCount,
                                  const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags statusFlags,
@@ -514,174 +698,324 @@ PortAudioBackend::RenderStats PortAudioBackend::renderStats() const
 
 void PortAudioBackend::renderRoute(float* output, unsigned long frameCount, bool auxRoute)
 {
-    const size_t sampleCount = static_cast<size_t>(frameCount) * k_Channels;
-    std::fill(output, output + sampleCount, 0.0f);
+    const DenormalGuard denormals;
+    RouteSync& sync = m_routeSync[auxRoute ? 1 : 0];
+    sync.inRender.store(true, std::memory_order_seq_cst);
+    const VoiceList* list = m_rtList.load(std::memory_order_seq_cst);
 
-    const unsigned long block = std::min<unsigned long>(frameCount, k_MaxBlockFrames);
-
-    QVarLengthArray<std::shared_ptr<Voice>, 64> active;
-    {
-        QMutexLocker lock(&m_voiceMutex);
-        for (const auto& voice : std::as_const(m_voices)) active.append(voice);
+    if (!list) {
+        std::fill(output, output + static_cast<size_t>(frameCount) * k_Channels, 0.0f);
+    } else {
+        // Bloques de como mucho k_MaxBlockFrames: los buffers de trabajo tienen
+        // ese tamaño fijo.
+        unsigned long done = 0;
+        while (done < frameCount) {
+            const unsigned long n = std::min<unsigned long>(
+                frameCount - done, static_cast<unsigned long>(k_MaxBlockFrames));
+            renderBlock(*list, output + static_cast<size_t>(done) * k_Channels, n, auxRoute);
+            done += n;
+        }
     }
 
-    const float channelMasterVol = m_channelMasterVolume.load(k_Relaxed);
-    const double outRate = auxRoute ? m_auxSampleRate : m_outputSampleRate;
-    float* scratch = auxRoute ? m_voiceScratchAux.data() : m_voiceScratch.data();
-    float* feed = auxRoute ? m_stFeedAux.data() : m_stFeed.data();
-    const bool auxActive = m_auxStreamActive;
+    sync.epoch.fetch_add(1, std::memory_order_release);
+    sync.inRender.store(false, std::memory_order_release);
+}
 
-    for (const auto& voice : active) {
-        if (!voice->playing.load(k_Relaxed)) continue;
-        const std::shared_ptr<const DecodedAudio> audio = voice->audio;
-        if (!audio || audio->isEmpty()) continue;
+void PortAudioBackend::computePanGains(float volume, float pan, float& left, float& right) const
+{
+    if (m_panLaw.load(k_Relaxed) == PanBalance) {
+        left = volume * (pan <= 0.0f ? 1.0f : 1.0f - pan);
+        right = volume * (pan >= 0.0f ? 1.0f : 1.0f + pan);
+        return;
+    }
+    // Potencia constante normalizada a 0 dB en el centro: un canal centrado
+    // suena igual que en Luma 1.0 y no pierde potencia al moverse.
+    const double theta = (static_cast<double>(pan) + 1.0) * k_Pi / 4.0;
+    left = volume * k_Sqrt2 * static_cast<float>(std::cos(theta));
+    right = volume * k_Sqrt2 * static_cast<float>(std::sin(theta));
+}
 
-        const bool isAux = voice->aux.load(k_Relaxed);
+void PortAudioBackend::applyCommands(Voice& voice)
+{
+    const std::int64_t frames = voice.audio ? voice.audio->frameCount() : 0;
+    const auto regionStartFrames = [&]() {
+        return std::clamp(voice.regionStart.load(k_Relaxed), 0.0, 1.0) *
+               static_cast<double>(frames);
+    };
+    const auto finishRamp = [&](float value) {
+        voice.rampRunning = false;
+        voice.volume = voice.volumeTarget = value;
+        voice.currentVolume.store(value, k_Relaxed);
+        voice.rampActive.store(false, k_Relaxed);
+    };
 
-        if (auxRoute) {
-            if (!isAux) continue;
-        } else if (isAux && auxActive) {
-            continue;
-        }
-
-        if (voice->rendering.exchange(true, std::memory_order_acquire)) continue;
-
-        const float vol = voice->volume.load(k_Relaxed);
-        const float pan = voice->pan.load(k_Relaxed);
-        const float gainLeft = vol * (pan <= 0.0f ? 1.0f : 1.0f - pan);
-        const float gainRight = vol * (pan >= 0.0f ? 1.0f : 1.0f + pan);
-        const bool looping = voice->looping.load(k_Relaxed);
-
-        const std::int64_t frames = audio->frameCount();
-        const float* src = audio->samples.data();
-        const double ratio = static_cast<double>(audio->sampleRate) / outRate;
-
-        const double framesD = static_cast<double>(frames);
-        const double startPos = std::clamp(voice->regionStart.load(k_Relaxed), 0.0, 1.0) * framesD;
-        double endPos = std::clamp(voice->regionEnd.load(k_Relaxed), 0.0, 1.0) * framesD;
-        if (endPos <= startPos) endPos = framesD;
-        const double regionLen = endPos - startPos;
-
-        const double pendingSeek = voice->seekFrames.exchange(-1.0, k_Relaxed);
-        const bool resetting = voice->resetRequested.exchange(false, k_Relaxed);
-        if (pendingSeek >= 0.0)
-            voice->readPos = std::clamp(pendingSeek, 0.0, framesD);
-        else if (resetting)
-            voice->readPos = startPos;
-
-        double pos = voice->readPos;
-        bool ended = false;
-
-        const auto readFrames = [&](float* dst, unsigned long want) -> unsigned long {
-            unsigned long n = 0;
-            for (; n < want; ++n) {
-                if (pos >= endPos) {
-                    if (looping && regionLen > 0.0) {
-                        pos = startPos + std::fmod(pos - startPos, regionLen);
-                    } else {
-                        ended = true;
-                        break;
-                    }
-                }
-                const std::int64_t i0 = static_cast<std::int64_t>(pos);
-                const std::int64_t i1 = std::min(i0 + 1, frames - 1);
-                const float frac = static_cast<float>(pos - static_cast<double>(i0));
-                dst[n * 2] = src[i0 * 2] + (src[i1 * 2] - src[i0 * 2]) * frac;
-                dst[n * 2 + 1] = src[i0 * 2 + 1] + (src[i1 * 2 + 1] - src[i0 * 2 + 1]) * frac;
-                pos += ratio;
+    VoiceCommand c;
+    while (voice.commands.pop(c)) {
+        switch (c.type) {
+        case VoiceCommand::Play:
+            if (c.restart) voice.readPos = regionStartFrames();
+            voice.playing = true;
+            break;
+        case VoiceCommand::Pause: voice.playing = false; break;
+        case VoiceCommand::Stop:
+            voice.playing = false;
+            voice.readPos = regionStartFrames();
+            voice.positionFrames.store(voice.readPos, k_Relaxed);
+            if (voice.rampRunning) finishRamp(voice.volume);
+            break;
+        case VoiceCommand::Seek:
+            voice.readPos = std::clamp(c.amount, 0.0, static_cast<double>(frames));
+            voice.positionFrames.store(voice.readPos, k_Relaxed);
+            break;
+        case VoiceCommand::SetVolume: finishRamp(c.value); break;
+        case VoiceCommand::Ramp:
+            voice.rampFrom = voice.volume;
+            voice.rampTo = c.value;
+            voice.rampSeconds = c.amount;
+            voice.rampTotalFrames = 0.0; // se calcula con la frecuencia de la ruta
+            voice.rampDoneFrames = 0.0;
+            voice.rampCurve = c.curve;
+            voice.rampRunning = true;
+            voice.rampActive.store(true, k_Relaxed);
+            break;
+        case VoiceCommand::CancelRamp:
+            if (voice.rampRunning) {
+                finishRamp(voice.volume);
+                voice.volumeDirty.store(true, k_Relaxed);
             }
-            return n;
-        };
-
-        VoiceEffects* fx = voice->fx.get();
-        const bool stActive = fx && fx->timeStretchActive();
-        unsigned long produced = 0;
-
-        if (stActive) {
-            soundtouch::SoundTouch& st = fx->stretcher();
-            if (!voice->stActive) {
-                st.clear();
-                voice->stActive = true;
-            }
-            fx->syncStretchParams();
-            bool flushed = false;
-            while (produced < block) {
-                const unsigned int got = st.receiveSamples(
-                    scratch + produced * 2, static_cast<unsigned int>(block - produced));
-                produced += got;
-                if (produced >= block) break;
-                if (ended) {
-                    if (!flushed) {
-                        st.flush();
-                        flushed = true;
-                        continue;
-                    }
-                    break;
-                }
-                const unsigned long n =
-                    readFrames(feed, static_cast<unsigned long>(k_FramesPerBuffer));
-                if (n > 0) st.putSamples(feed, static_cast<unsigned int>(n));
-            }
-        } else {
-            if (voice->stActive && fx) {
-                fx->stretcher().clear();
-                voice->stActive = false;
-            }
-            produced = readFrames(scratch, block);
+            break;
         }
-
-        for (unsigned long i = produced * 2; i < block * 2; ++i) scratch[i] = 0.0f;
-
-        if (fx) fx->processChain(scratch, static_cast<int>(block));
-
-        float peakLeft = 0.0f;
-        float peakRight = 0.0f;
-        for (unsigned long i = 0; i < block; ++i) {
-            const float outLeft = scratch[i * 2] * gainLeft;
-            const float outRight = scratch[i * 2 + 1] * gainRight;
-            output[i * 2] += outLeft * channelMasterVol;
-            output[i * 2 + 1] += outRight * channelMasterVol;
-            peakLeft = std::max(peakLeft, std::fabs(outLeft));
-            peakRight = std::max(peakRight, std::fabs(outRight));
-        }
-
-        voice->readPos = pos;
-        voice->positionFrames.store(pos, k_Relaxed);
-        voice->peakLeft.store(std::max(voice->peakLeft.load(k_Relaxed), peakLeft), k_Relaxed);
-        voice->peakRight.store(std::max(voice->peakRight.load(k_Relaxed), peakRight), k_Relaxed);
-
-        if (ended) {
-            voice->playing.store(false, k_Relaxed);
-            voice->readPos = startPos;
-            voice->positionFrames.store(startPos, k_Relaxed);
-            voice->finished.store(true, k_Relaxed);
-            if (fx) fx->stretcher().clear();
-            voice->stActive = false;
-        }
-
-        voice->rendering.store(false, std::memory_order_release);
     }
 
-    float channelBusPeakLeft = 0.0f;
-    float channelBusPeakRight = 0.0f;
-    for (unsigned long i = 0; i < frameCount; ++i) {
-        channelBusPeakLeft = std::max(channelBusPeakLeft, std::fabs(output[i * 2]));
-        channelBusPeakRight = std::max(channelBusPeakRight, std::fabs(output[i * 2 + 1]));
-    }
-
-    if (!auxRoute) {
-        m_channelBusPeakLeft.store(
-            std::max(m_channelBusPeakLeft.load(k_Relaxed), channelBusPeakLeft), k_Relaxed);
-        m_channelBusPeakRight.store(
-            std::max(m_channelBusPeakRight.load(k_Relaxed), channelBusPeakRight), k_Relaxed);
-    }
-
-    for (size_t i = 0; i < sampleCount; ++i) {
-        output[i] = std::clamp(output[i], -1.0f, 1.0f);
+    const std::uint32_t panic = m_panicSeq.load(std::memory_order_acquire);
+    if (voice.seenPanic != panic) {
+        voice.seenPanic = panic;
+        voice.playing = false;
+        voice.readPos = regionStartFrames();
+        if (voice.rampRunning) finishRamp(voice.volume);
     }
 }
 
-// --- Publicación de VU / fin de voz al hilo de UI ---
+void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigned long frameCount,
+                                   bool auxRoute)
+{
+    const size_t sampleCount = static_cast<size_t>(frameCount) * k_Channels;
+    std::fill(output, output + sampleCount, 0.0f);
+
+    RouteState& route = m_route[auxRoute ? 1 : 0];
+    const double outRate = auxRoute ? m_auxSampleRate : m_outputSampleRate;
+    const bool auxActive = m_auxStreamActive.load(std::memory_order_acquire);
+
+    for (Voice* voice : list.voices) {
+        if (voice->rendering.exchange(true, std::memory_order_acquire)) continue;
+
+        applyCommands(*voice);
+
+        const bool isAux = voice->aux.load(k_Relaxed);
+        const bool mine = auxRoute ? isAux : !(isAux && auxActive);
+        if (!mine || !voice->audio || voice->audio->isEmpty()) {
+            voice->rendering.store(false, std::memory_order_release);
+            continue;
+        }
+
+        if (!voice->playing) {
+            // Una voz parada no avanza: un fundido pendiente se completa ya.
+            if (voice->rampRunning) {
+                voice->rampRunning = false;
+                voice->volume = voice->volumeTarget = voice->rampTo;
+                voice->currentVolume.store(voice->volume, k_Relaxed);
+                voice->rampActive.store(false, k_Relaxed);
+                voice->rampFinished.store(true, std::memory_order_release);
+            }
+            voice->gainsPrimed = false;
+            voice->rendering.store(false, std::memory_order_release);
+            continue;
+        }
+
+        renderVoice(*voice, output, frameCount, outRate, route.scratch.data(), route.feed.data());
+        voice->rendering.store(false, std::memory_order_release);
+    }
+
+    // --- Bus: master suavizado, medidor, limitador ---
+    route.master.setTarget(m_channelMasterVolume.load(k_Relaxed), k_SmoothingFrames);
+    float busPeakLeft = 0.0f;
+    float busPeakRight = 0.0f;
+    for (unsigned long i = 0; i < frameCount; ++i) {
+        const float m = route.master.next();
+        output[i * 2] *= m;
+        output[i * 2 + 1] *= m;
+        busPeakLeft = std::max(busPeakLeft, std::fabs(output[i * 2]));
+        busPeakRight = std::max(busPeakRight, std::fabs(output[i * 2 + 1]));
+    }
+    if (!auxRoute) {
+        m_channelBusPeakLeft.store(std::max(m_channelBusPeakLeft.load(k_Relaxed), busPeakLeft),
+                                   k_Relaxed);
+        m_channelBusPeakRight.store(std::max(m_channelBusPeakRight.load(k_Relaxed), busPeakRight),
+                                    k_Relaxed);
+    }
+
+    route.limiter.process(output, static_cast<int>(frameCount));
+    route.reductionDb.store(route.limiter.lastReductionDb(), k_Relaxed);
+
+    for (size_t i = 0; i < sampleCount; ++i) output[i] = std::clamp(output[i], -1.0f, 1.0f);
+}
+
+void PortAudioBackend::renderVoice(Voice& voice, float* output, unsigned long block, double outRate,
+                                   float* scratch, float* feed)
+{
+    const std::shared_ptr<const DecodedAudio>& audio = voice.audio;
+    const bool looping = voice.looping.load(k_Relaxed);
+    const float pan = voice.pan.load(k_Relaxed);
+
+    const std::int64_t frames = audio->frameCount();
+    const float* src = audio->samples.data();
+    const double ratio = static_cast<double>(audio->sampleRate) / outRate;
+
+    const double framesD = static_cast<double>(frames);
+    const double startPos = std::clamp(voice.regionStart.load(k_Relaxed), 0.0, 1.0) * framesD;
+    double endPos = std::clamp(voice.regionEnd.load(k_Relaxed), 0.0, 1.0) * framesD;
+    if (endPos <= startPos) endPos = framesD;
+    const double regionLen = endPos - startPos;
+
+    double pos = voice.readPos;
+    bool ended = false;
+
+    // Con el audio ya remuestreado a la frecuencia de salida, ratio vale 1 y la
+    // interpolación lineal solo actúa si la salida cambia de frecuencia.
+    const auto readFrames = [&](float* dst, unsigned long want) -> unsigned long {
+        unsigned long n = 0;
+        for (; n < want; ++n) {
+            if (pos >= endPos) {
+                if (looping && regionLen > 0.0) {
+                    pos = startPos + std::fmod(pos - startPos, regionLen);
+                } else {
+                    ended = true;
+                    break;
+                }
+            }
+            const std::int64_t i0 = static_cast<std::int64_t>(pos);
+            const std::int64_t i1 = std::min(i0 + 1, frames - 1);
+            const float frac = static_cast<float>(pos - static_cast<double>(i0));
+            dst[n * 2] = src[i0 * 2] + (src[i1 * 2] - src[i0 * 2]) * frac;
+            dst[n * 2 + 1] = src[i0 * 2 + 1] + (src[i1 * 2 + 1] - src[i0 * 2 + 1]) * frac;
+            pos += ratio;
+        }
+        return n;
+    };
+
+    VoiceEffects* fx = voice.fx.get();
+    const bool stActive = fx && fx->timeStretchActive();
+    unsigned long produced = 0;
+
+    if (stActive) {
+        soundtouch::SoundTouch& st = fx->stretcher();
+        if (!voice.stActive) {
+            st.clear();
+            voice.stActive = true;
+        }
+        fx->syncStretchParams();
+        bool flushed = false;
+        while (produced < block) {
+            const unsigned int got = st.receiveSamples(scratch + produced * 2,
+                                                       static_cast<unsigned int>(block - produced));
+            produced += got;
+            if (produced >= block) break;
+            if (ended) {
+                if (!flushed) {
+                    st.flush();
+                    flushed = true;
+                    continue;
+                }
+                break;
+            }
+            const unsigned long n = readFrames(feed, static_cast<unsigned long>(k_FramesPerBuffer));
+            if (n > 0) st.putSamples(feed, static_cast<unsigned int>(n));
+        }
+    } else {
+        if (voice.stActive && fx) {
+            fx->stretcher().clear();
+            voice.stActive = false;
+        }
+        produced = readFrames(scratch, block);
+    }
+
+    for (unsigned long i = produced * 2; i < block * 2; ++i) scratch[i] = 0.0f;
+
+    if (fx) fx->processChain(scratch, static_cast<int>(block));
+
+    // --- Ganancia: fundido del motor o volumen suavizado ---
+    float targetLeft = 0.0f;
+    float targetRight = 0.0f;
+    if (!voice.gainsPrimed) {
+        computePanGains(voice.volume, pan, targetLeft, targetRight);
+        voice.gainLeft.reset(targetLeft);
+        voice.gainRight.reset(targetRight);
+        voice.gainsPrimed = true;
+    }
+
+    if (voice.rampRunning) {
+        if (voice.rampTotalFrames <= 0.0)
+            voice.rampTotalFrames = std::max(1.0, voice.rampSeconds * outRate);
+        voice.rampDoneFrames =
+            std::min(voice.rampTotalFrames, voice.rampDoneFrames + static_cast<double>(block));
+        const double t = voice.rampDoneFrames / voice.rampTotalFrames;
+        const double shape = fade::sample(voice.rampCurve, t);
+        voice.volume =
+            std::clamp(static_cast<float>(voice.rampFrom + (voice.rampTo - voice.rampFrom) * shape),
+                       0.0f, 1.0f);
+        computePanGains(voice.volume, pan, targetLeft, targetRight);
+        // Interpolación lineal dentro del bloque entre los puntos de la curva.
+        voice.gainLeft.setTarget(targetLeft, static_cast<int>(block));
+        voice.gainRight.setTarget(targetRight, static_cast<int>(block));
+        if (voice.rampDoneFrames >= voice.rampTotalFrames) {
+            voice.rampRunning = false;
+            voice.volume = voice.volumeTarget = voice.rampTo;
+            voice.rampActive.store(false, k_Relaxed);
+            voice.rampFinished.store(true, std::memory_order_release);
+        }
+        voice.currentVolume.store(voice.volume, k_Relaxed);
+    } else {
+        voice.volume = voice.volumeTarget;
+        computePanGains(voice.volume, pan, targetLeft, targetRight);
+        voice.gainLeft.setTarget(targetLeft, k_SmoothingFrames);
+        voice.gainRight.setTarget(targetRight, k_SmoothingFrames);
+    }
+
+    float peakLeft = 0.0f;
+    float peakRight = 0.0f;
+    for (unsigned long i = 0; i < block; ++i) {
+        const float outLeft = scratch[i * 2] * voice.gainLeft.next();
+        const float outRight = scratch[i * 2 + 1] * voice.gainRight.next();
+        output[i * 2] += outLeft;
+        output[i * 2 + 1] += outRight;
+        peakLeft = std::max(peakLeft, std::fabs(outLeft));
+        peakRight = std::max(peakRight, std::fabs(outRight));
+    }
+
+    voice.readPos = pos;
+    voice.positionFrames.store(pos, k_Relaxed);
+    voice.peakLeft.store(std::max(voice.peakLeft.load(k_Relaxed), peakLeft), k_Relaxed);
+    voice.peakRight.store(std::max(voice.peakRight.load(k_Relaxed), peakRight), k_Relaxed);
+
+    if (ended) {
+        voice.playing = false;
+        voice.readPos = startPos;
+        voice.positionFrames.store(startPos, k_Relaxed);
+        voice.finished.store(true, std::memory_order_release);
+        voice.gainsPrimed = false;
+        if (fx) fx->stretcher().clear();
+        voice.stActive = false;
+        if (voice.rampRunning) {
+            voice.rampRunning = false;
+            voice.volume = voice.volumeTarget = voice.rampTo;
+            voice.currentVolume.store(voice.volume, k_Relaxed);
+            voice.rampActive.store(false, k_Relaxed);
+            voice.rampFinished.store(true, std::memory_order_release);
+        }
+    }
+}
+
+// --- Publicación al hilo de UI ---
 
 void PortAudioBackend::onVuTimerTick()
 {
@@ -692,6 +1026,9 @@ void PortAudioBackend::onVuTimerTick()
         float right;
         float position;
         bool finished;
+        bool reportVolume;
+        float volume;
+        bool rampFinished;
     };
     QVarLengthArray<Report, 64> reports;
     {
@@ -703,18 +1040,31 @@ void PortAudioBackend::onVuTimerTick()
                 frames > 0 ? static_cast<float>(
                                  std::clamp(posFrames / static_cast<double>(frames), 0.0, 1.0))
                            : 0.0f;
+            const bool rampDone = voice->rampFinished.exchange(false, std::memory_order_acquire);
+            const bool dirty = voice->volumeDirty.exchange(false, k_Relaxed);
+            const bool active = voice->rampActive.load(k_Relaxed);
             reports.append({ voice->id, voice->peakLeft.exchange(0.0f, k_Relaxed),
                              voice->peakRight.exchange(0.0f, k_Relaxed), position,
-                             voice->finished.exchange(false, k_Relaxed) });
+                             voice->finished.exchange(false, k_Relaxed),
+                             rampDone || dirty || active, voice->currentVolume.load(k_Relaxed),
+                             rampDone });
         }
     }
     for (const Report& r : reports) {
         emit vuLevelReady(r.id, r.left, r.right);
         emit voicePositionReady(r.id, r.position);
+        if (r.reportVolume) emit voiceVolumeReady(r.id, r.volume);
+        if (r.rampFinished) emit voiceRampFinished(r.id);
         if (r.finished) emit voiceFinished(r.id);
     }
     emit channelBusVuReady(m_channelBusPeakLeft.exchange(0.0f, k_Relaxed),
                            m_channelBusPeakRight.exchange(0.0f, k_Relaxed));
+
+    const float reduction = m_route[0].reductionDb.load(k_Relaxed);
+    if (std::fabs(reduction - m_lastReportedReduction) > 0.05f) {
+        m_lastReportedReduction = reduction;
+        emit limiterReductionReady(reduction);
+    }
 
     if (++m_statsReportTicks >= k_StatsReportEveryTicks) {
         m_statsReportTicks = 0;
@@ -730,6 +1080,42 @@ void PortAudioBackend::onVuTimerTick()
             m_reportedUnderflows = stats.underflows;
         }
     }
+
+    checkStreamHealth();
+    reclaim();
 }
 
-int PortAudioBackend::nextVoiceId() { return m_nextVoiceId++; }
+void PortAudioBackend::checkStreamHealth()
+{
+    PaStream* streams[2] = { m_streamMain, m_streamAux };
+    const PaDeviceIndex devices[2] = { m_mainDeviceIndex, m_auxDeviceIndex };
+    for (int r = 0; r < 2; ++r) {
+        if (!streams[r]) {
+            m_healthStalledTicks[r] = 0;
+            m_healthReported[r] = false;
+            continue;
+        }
+        const std::uint64_t epoch = m_routeSync[r].epoch.load(k_Relaxed);
+        if (epoch != m_healthEpoch[r]) {
+            m_healthEpoch[r] = epoch;
+            m_healthStalledTicks[r] = 0;
+            if (m_healthReported[r]) {
+                m_healthReported[r] = false;
+                qCInfo(lcPortAudio) << (r ? "AUX" : "main") << "audio output recovered";
+            }
+            continue;
+        }
+        if (++m_healthStalledTicks[r] < k_StallTicks || m_healthReported[r]) continue;
+        m_healthReported[r] = true;
+        const PaDeviceInfo* di = devices[r] != paNoDevice ? Pa_GetDeviceInfo(devices[r]) : nullptr;
+        const QString name = di ? QString::fromUtf8(di->name) : tr("unknown device");
+        qCWarning(lcPortAudio) << (r ? "AUX" : "main")
+                               << "audio output stopped responding:" << name;
+        emit errorOccurred(r ? tr("The AUX audio output stopped responding (%1). Check that the "
+                                  "device is still connected.")
+                                   .arg(name)
+                             : tr("The audio output stopped responding (%1). Check that the "
+                                  "device is still connected.")
+                                   .arg(name));
+    }
+}

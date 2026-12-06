@@ -39,8 +39,14 @@ AudioEngine::AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibr
             &AudioEngine::onBackendVoicePosition, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::voiceFinished, this, &AudioEngine::onBackendVoiceFinished,
             Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceVolumeReady, this, &AudioEngine::onBackendVoiceVolume,
+            Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceRampFinished, this,
+            &AudioEngine::onBackendVoiceRampFinished, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::errorOccurred, this, &AudioEngine::errorOccurred,
             Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::limiterReductionReady, m_masterBus,
+            &MasterBus::updateLimiterReduction, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::channelBusVuReady, m_masterBus, &MasterBus::updateMasterVu,
             Qt::QueuedConnection);
 }
@@ -275,7 +281,25 @@ void AudioEngine::onBackendVoiceFinished(int voiceId)
     }
 }
 
+void AudioEngine::onBackendVoiceVolume(int voiceId, float volume)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->updateVolumeFromEngine(volume);
+}
+
+void AudioEngine::onBackendVoiceRampFinished(int voiceId)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onEngineRampFinished();
+}
+
 // --- Helpers privados ---
+
+AudioChannel* AudioEngine::channelForVoice(int voiceId) const
+{
+    if (voiceId == IAudioBackend::k_InvalidVoice) return nullptr;
+    for (AudioChannel* ch : m_channels)
+        if (ch->voiceId() == voiceId) return ch;
+    return nullptr;
+}
 
 bool AudioEngine::isValidChannel(int id) const { return id >= 0 && id < m_channelCount; }
 

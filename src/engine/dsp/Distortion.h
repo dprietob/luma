@@ -12,4 +12,8 @@ public:
 private:
     float m_drive { 1.0f };
     float m_mix { 0.0f };
+    float m_mixApplied { 0.0f };
+
+public:
+    void reset() { m_mixApplied = m_mix; }
 };

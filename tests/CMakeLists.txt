@@ -62,3 +62,9 @@ qt_add_executable(bench_engine bench_engine.cpp TestAudio.h)
 target_include_directories(bench_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(bench_engine PRIVATE mixer_engine PkgConfig::SNDFILE)
 add_test(NAME bench_engine_smoke COMMAND bench_engine --voices 4 --seconds 1)
+
+# Motor de tiempo real (Fase 1): fundidos del motor, suavizado, limitador,
+# ley de panorama y liberación diferida de voces con el hilo de audio activo.
+add_mixer_test(tst_engine_rt)
+target_sources(tst_engine_rt PRIVATE TestAudio.h)
+target_link_libraries(tst_engine_rt PRIVATE PkgConfig::SNDFILE)

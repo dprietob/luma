@@ -8,7 +8,9 @@
 
 #include <sndfile.h>
 #include <mpg123.h>
+#include <soxr.h>
 
+#include <cmath>
 #include <cstring>
 #include <mutex>
 
@@ -52,6 +54,7 @@ std::optional<DecodedAudio> decodeWithSndfile(const QString& path, QString* erro
     DecodedAudio out;
     out.sampleRate = info.samplerate;
     const int channels = info.channels;
+    if (info.frames > 0) out.samples.reserve(static_cast<size_t>(info.frames) * 2);
 
     constexpr sf_count_t k_BlockFrames = 8192;
     std::vector<float> block(static_cast<size_t>(k_BlockFrames) * channels);
@@ -153,6 +156,49 @@ std::optional<DecodedAudio> decode(const QString& filePath, QString* errorOut)
         return decodeWithMpg123(filePath, errorOut);
     }
     return decodeWithSndfile(filePath, errorOut);
+}
+
+bool resample(DecodedAudio& audio, int targetSampleRate, QString* errorOut)
+{
+    if (targetSampleRate <= 0 || audio.sampleRate <= 0 || audio.sampleRate == targetSampleRate ||
+        audio.isEmpty())
+        return true;
+
+    const double ratio = static_cast<double>(targetSampleRate) / audio.sampleRate;
+    const size_t inFrames = static_cast<size_t>(audio.frameCount());
+    const size_t outCapacity =
+        static_cast<size_t>(std::ceil(static_cast<double>(inFrames) * ratio)) + 16;
+    std::vector<float> out(outCapacity * 2);
+
+    const soxr_io_spec_t io = soxr_io_spec(SOXR_FLOAT32_I, SOXR_FLOAT32_I);
+    const soxr_quality_spec_t quality = soxr_quality_spec(SOXR_HQ, 0);
+    size_t inDone = 0;
+    size_t outDone = 0;
+    const soxr_error_t err =
+        soxr_oneshot(audio.sampleRate, targetSampleRate, 2, audio.samples.data(), inFrames, &inDone,
+                     out.data(), outCapacity, &outDone, &io, &quality, nullptr);
+    if (err) {
+        if (errorOut)
+            *errorOut = QStringLiteral("resampling failed: %1").arg(QString::fromUtf8(err));
+        return false;
+    }
+    out.resize(outDone * 2);
+    out.shrink_to_fit();
+    audio.samples = std::move(out);
+    audio.sampleRate = targetSampleRate;
+    return true;
+}
+
+std::optional<DecodedAudio> decode(const QString& filePath, int targetSampleRate, QString* errorOut)
+{
+    std::optional<DecodedAudio> audio = decode(filePath, errorOut);
+    if (!audio) return audio;
+    const int sourceRate = audio->sampleRate;
+    if (!resample(*audio, targetSampleRate, errorOut)) return std::nullopt;
+    if (sourceRate != audio->sampleRate)
+        qCDebug(lcDecoder) << "resampled" << filePath << "from" << sourceRate << "to"
+                           << audio->sampleRate << "Hz";
+    return audio;
 }
 
 int durationMs(const QString& filePath)

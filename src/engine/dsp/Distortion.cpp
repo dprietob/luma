@@ -14,12 +14,18 @@ void Distortion::setParams(float drive, float mix)
 
 void Distortion::process(float* interleavedStereo, int frames)
 {
-    if (m_mix <= 0.0f) return;
+    if (frames <= 0 || (m_mix <= 0.0f && m_mixApplied <= 0.0f)) return;
 
     const float norm = 1.0f / std::tanh(m_drive);
-    for (int i = 0; i < frames * 2; ++i) {
-        const float in = interleavedStereo[i];
-        const float wet = std::tanh(m_drive * in) * norm;
-        interleavedStereo[i] = in * (1.0f - m_mix) + wet * m_mix;
+    const float mixStep = (m_mix - m_mixApplied) / static_cast<float>(frames);
+    float mix = m_mixApplied;
+    for (int n = 0; n < frames; ++n) {
+        mix += mixStep;
+        for (int c = 0; c < 2; ++c) {
+            const float in = interleavedStereo[n * 2 + c];
+            const float wet = std::tanh(m_drive * in) * norm;
+            interleavedStereo[n * 2 + c] = in * (1.0f - mix) + wet * mix;
+        }
     }
+    m_mixApplied = m_mix;
 }

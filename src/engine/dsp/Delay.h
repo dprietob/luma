@@ -20,7 +20,13 @@ private:
     int m_write { 0 };
     int m_sampleRate { 48000 };
 
-    int m_delaySamples { 1 };
+    // El tiempo de retardo se desliza hacia el objetivo y se lee con
+    // interpolación lineal: mover el control no produce clics.
+    float m_delayTarget { 1.0f };
+    float m_delayCurrent { 1.0f };
+    bool m_delayPrimed { false };
+    float m_glide { 0.0f };
     float m_feedback { 0.0f };
     float m_mix { 0.0f };
+    float m_mixApplied { 0.0f };
 };

@@ -32,7 +32,7 @@ jobs:
               dnf install -y gcc-c++ cmake ninja-build pkgconf-pkg-config
               qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools
               qt6-qtsvg qt6-linguist portaudio-devel libsndfile-devel
-              mpg123-devel soundtouch-devel mesa-libEGL
+              mpg123-devel soundtouch-devel soxr-devel mesa-libEGL
           - id: debian-trixie
             image: debian:trixie
             deps: >-
@@ -44,7 +44,7 @@ jobs:
               qml6-module-qtquick-layouts qml6-module-qtquick-templates
               qml6-module-qtquick-window qml6-module-qttest qt6-svg-plugins
               portaudio19-dev libsndfile1-dev libmpg123-dev libsoundtouch-dev
-              libegl1
+              libsoxr-dev libegl1
     steps:
       - name: Install dependencies
         run: ${{ matrix.deps }}
@@ -77,7 +77,7 @@ jobs:
           dnf install -y gcc-c++ cmake ninja-build pkgconf-pkg-config
           clang-tools-extra qt6-qtbase-devel qt6-qtdeclarative-devel
           qt6-qtshadertools qt6-qtsvg qt6-linguist portaudio-devel
-          libsndfile-devel mpg123-devel soundtouch-devel
+          libsndfile-devel mpg123-devel soundtouch-devel soxr-devel
 
       - uses: actions/checkout@v4
 

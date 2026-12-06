@@ -76,6 +76,10 @@ int main(int argc, char* argv[])
         QCoreApplication::installTranslator(translator.get());
     }
 
+    backend->setPanLaw(appSettings->panLaw());
+    QObject::connect(appSettings.get(), &AppSettings::panLawChanged, &app,
+                     [&]() { backend->setPanLaw(appSettings->panLaw()); });
+
     backend->setDecodeCacheBytes(static_cast<qint64>(appSettings->audioCacheMB()) * 1024 * 1024);
     QObject::connect(appSettings.get(), &AppSettings::audioCacheMBChanged, &app, [&]() {
         backend->setDecodeCacheBytes(static_cast<qint64>(appSettings->audioCacheMB()) * 1024 *
