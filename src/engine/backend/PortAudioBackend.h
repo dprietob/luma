@@ -14,6 +14,7 @@
 #include <portaudio.h>
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 #include <vector>
 
@@ -25,6 +26,17 @@ class PortAudioBackend final : public IAudioBackend
     Q_OBJECT
 
 public:
+    // Métricas del hilo de audio, acumuladas desde el arranque. Las escribe el
+    // callback con atómicos relajados y se leen desde el hilo principal.
+    struct RenderStats
+    {
+        quint64 blocks { 0 };      // bloques renderizados
+        quint64 lateBlocks { 0 };  // bloques que superaron su presupuesto de tiempo
+        quint64 underflows { 0 };  // underflows de salida notificados por PortAudio
+        double maxBlockMs { 0.0 }; // peor tiempo de render de un bloque
+        double budgetMs { 0.0 };   // presupuesto del último bloque (frames / sample rate)
+    };
+
     explicit PortAudioBackend(QObject* parent = nullptr);
     ~PortAudioBackend() override;
 
@@ -68,6 +80,8 @@ public:
     void setDecodeCacheBytes(qint64 bytes);
 
     void renderRoute(float* output, unsigned long frameCount, bool auxRoute);
+
+    [[nodiscard]] RenderStats renderStats() const;
 
 private slots:
     void onVuTimerTick();
@@ -147,6 +161,18 @@ private:
 
     std::atomic<float> m_channelMasterVolume { 0.85f };
 
+    void recordBlock(std::int64_t elapsedNs, unsigned long frameCount, double sampleRate,
+                     bool underflow);
+
+    std::atomic<quint64> m_statBlocks { 0 };
+    std::atomic<quint64> m_statLateBlocks { 0 };
+    std::atomic<quint64> m_statUnderflows { 0 };
+    std::atomic<std::int64_t> m_statMaxBlockNs { 0 };
+    std::atomic<std::int64_t> m_statBudgetNs { 0 };
+    quint64 m_reportedLateBlocks { 0 };
+    quint64 m_reportedUnderflows { 0 };
+    int m_statsReportTicks { 0 };
+
     std::atomic<float> m_channelBusPeakLeft { 0.0f };
     std::atomic<float> m_channelBusPeakRight { 0.0f };
 
@@ -164,4 +190,5 @@ private:
     static constexpr int k_FramesPerBuffer = 256;
     static constexpr int k_VuIntervalMs = 33;
     static constexpr int k_MaxBlockFrames = 8192;
+    static constexpr int k_StatsReportEveryTicks = 150; // ~5 s con k_VuIntervalMs = 33
 };

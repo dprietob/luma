@@ -10,6 +10,7 @@
 #include <QVarLengthArray>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 
@@ -470,12 +471,45 @@ void PortAudioBackend::panic()
 // --- Hilo de audio de tiempo real ---
 
 int PortAudioBackend::paCallback(const void*, void* output, unsigned long frameCount,
-                                 const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags,
+                                 const PaStreamCallbackTimeInfo*, PaStreamCallbackFlags statusFlags,
                                  void* userData)
 {
     auto* ctx = static_cast<StreamContext*>(userData);
-    ctx->backend->renderRoute(static_cast<float*>(output), frameCount, ctx->aux);
+    PortAudioBackend* self = ctx->backend;
+    const auto t0 = std::chrono::steady_clock::now();
+    self->renderRoute(static_cast<float*>(output), frameCount, ctx->aux);
+    const auto elapsed = std::chrono::steady_clock::now() - t0;
+    self->recordBlock(std::chrono::duration_cast<std::chrono::nanoseconds>(elapsed).count(),
+                      frameCount, ctx->aux ? self->m_auxSampleRate : self->m_outputSampleRate,
+                      (statusFlags & paOutputUnderflow) != 0);
     return paContinue;
+}
+
+void PortAudioBackend::recordBlock(std::int64_t elapsedNs, unsigned long frameCount,
+                                   double sampleRate, bool underflow)
+{
+    const std::int64_t budgetNs =
+        sampleRate > 0.0
+            ? static_cast<std::int64_t>(1e9 * static_cast<double>(frameCount) / sampleRate)
+            : 0;
+    m_statBlocks.fetch_add(1, k_Relaxed);
+    m_statBudgetNs.store(budgetNs, k_Relaxed);
+    if (budgetNs > 0 && elapsedNs > budgetNs) m_statLateBlocks.fetch_add(1, k_Relaxed);
+    if (underflow) m_statUnderflows.fetch_add(1, k_Relaxed);
+    std::int64_t prevMax = m_statMaxBlockNs.load(k_Relaxed);
+    while (elapsedNs > prevMax &&
+           !m_statMaxBlockNs.compare_exchange_weak(prevMax, elapsedNs, k_Relaxed)) {}
+}
+
+PortAudioBackend::RenderStats PortAudioBackend::renderStats() const
+{
+    RenderStats s;
+    s.blocks = m_statBlocks.load(k_Relaxed);
+    s.lateBlocks = m_statLateBlocks.load(k_Relaxed);
+    s.underflows = m_statUnderflows.load(k_Relaxed);
+    s.maxBlockMs = static_cast<double>(m_statMaxBlockNs.load(k_Relaxed)) / 1e6;
+    s.budgetMs = static_cast<double>(m_statBudgetNs.load(k_Relaxed)) / 1e6;
+    return s;
 }
 
 void PortAudioBackend::renderRoute(float* output, unsigned long frameCount, bool auxRoute)
@@ -681,6 +715,21 @@ void PortAudioBackend::onVuTimerTick()
     }
     emit channelBusVuReady(m_channelBusPeakLeft.exchange(0.0f, k_Relaxed),
                            m_channelBusPeakRight.exchange(0.0f, k_Relaxed));
+
+    if (++m_statsReportTicks >= k_StatsReportEveryTicks) {
+        m_statsReportTicks = 0;
+        const RenderStats stats = renderStats();
+        if (stats.lateBlocks != m_reportedLateBlocks || stats.underflows != m_reportedUnderflows) {
+            qCWarning(lcPortAudio).nospace()
+                << "audio glitches: +" << (stats.lateBlocks - m_reportedLateBlocks)
+                << " late blocks, +" << (stats.underflows - m_reportedUnderflows)
+                << " underflows (total " << stats.lateBlocks << " / " << stats.underflows << " of "
+                << stats.blocks << " blocks; worst " << stats.maxBlockMs << " ms, budget "
+                << stats.budgetMs << " ms)";
+            m_reportedLateBlocks = stats.lateBlocks;
+            m_reportedUnderflows = stats.underflows;
+        }
+    }
 }
 
 int PortAudioBackend::nextVoiceId() { return m_nextVoiceId++; }
