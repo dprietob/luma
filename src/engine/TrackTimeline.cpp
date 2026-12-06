@@ -109,6 +109,20 @@ void TrackTimeline::bindVoice(int voiceId)
     emit regionChanged();
 }
 
+void TrackTimeline::refreshFromVoice()
+{
+    if (!m_backend || m_voiceId == IAudioBackend::k_InvalidVoice) return;
+    m_durationSeconds = m_backend->voiceDurationSeconds(m_voiceId);
+    m_waveform.clear();
+    const QList<float> peaks = m_backend->voiceWaveform(m_voiceId, k_WaveformBuckets);
+    m_waveform.reserve(peaks.size());
+    for (const float p : peaks) m_waveform.append(p);
+    pushRegion();
+    emit durationChanged();
+    emit waveformChanged();
+    emit regionChanged();
+}
+
 void TrackTimeline::unbindVoice()
 {
     m_voiceId = IAudioBackend::k_InvalidVoice;

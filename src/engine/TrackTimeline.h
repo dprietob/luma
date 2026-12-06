@@ -43,6 +43,9 @@ public:
     Q_INVOKABLE void reset();
 
     void bindVoice(int voiceId);
+    // Vuelve a leer duración y forma de onda (cuando la carga asíncrona
+    // termina) sin tocar la región configurada.
+    void refreshFromVoice();
     void unbindVoice();
 
     [[nodiscard]] QJsonObject toJson() const;

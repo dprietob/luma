@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QAbstractListModel>
+#include <QHash>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
@@ -21,6 +22,7 @@ public:
         FileNameRole,
         DurationMsRole,
         FormatRole,
+        MissingRole,
     };
     Q_ENUM(Roles)
 
@@ -44,6 +46,20 @@ public:
 
     Q_INVOKABLE bool addFileFromUrl(const QUrl& url);
 
+    // Restaura una pista de un proyecto guardado. Si el archivo falta, la
+    // conserva marcada como `missing` (para recolocarla y no perderla al
+    // guardar). Con durationMs >= 0 no vuelve a medir la duración.
+    bool restoreTrack(const QString& filePath, int durationMs = -1);
+
+    // Sustituye una pista que falta por `newFile` (copiándolo a la carpeta de
+    // pistas del proyecto). Devuelve la ruta nueva o vacío si falla.
+    QString relocateTrack(const QString& oldPath, const QString& newFile);
+
+    [[nodiscard]] QStringList missingTracks() const;
+    // Duración conocida de cada pista (ms), para guardarla en el proyecto.
+    [[nodiscard]] QHash<QString, int> trackDurations() const;
+    [[nodiscard]] int durationOf(const QString& filePath) const;
+
     Q_INVOKABLE bool removeTrack(const QString& filePath);
 
     [[nodiscard]] QStringList libraryPaths() const;
@@ -52,6 +68,7 @@ public:
 
 signals:
     void countChanged();
+    void durationsChanged();
     void errorOccurred(const QString& message);
 
 private:
@@ -61,6 +78,8 @@ private:
         QString fileName;
         int durationMs { 0 };
         QString format;
+        bool missing { false };
+        bool durationKnown { false };
     };
 
     [[nodiscard]] static bool isSupportedFormat(const QString& suffix);
@@ -69,6 +88,12 @@ private:
     [[nodiscard]] int sortedInsertIndex(const QString& fileName) const;
     [[nodiscard]] QString importIntoTrackDir(const QString& filePath);
     void deleteFromTrackDir(const QString& filePath);
+    void insertTrack(Track track);
+    bool addFileImpl(const QString& filePath, bool probe);
+    bool addFileWithoutProbe(const QString& filePath);
+    // Mide la duración en un hilo aparte y actualiza la fila al terminar.
+    void probeDurationAsync(const QString& filePath);
+    void onDurationProbed(const QString& filePath, int durationMs);
 
     QVector<Track> m_tracks;
     QStringList m_libraryPaths;

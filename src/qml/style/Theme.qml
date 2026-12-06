@@ -26,6 +26,8 @@ QtObject {
 
     readonly property color trackLoaded: "#44cc44"
     readonly property color trackEmpty: "#444444"
+    readonly property color trackLoading: "#cccc00"
+    readonly property color trackError: "#cc2200"
 
     readonly property color controlTrack: "#000000"
     readonly property color vuBackground: "#1a1a1a"

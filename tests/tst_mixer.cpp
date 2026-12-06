@@ -134,6 +134,8 @@ void TstMixer::should_produceAudio_throughFullEngineStack()
 
     const QString wav = writeConstMonoWav(4096);
     QVERIFY(engine.bindTrack(0, wav));
+    // La carga es asíncrona: hay que esperar a que el canal esté listo.
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
     engine.setVolume(0, 1.0f);
     engine.playChannel(0);
 

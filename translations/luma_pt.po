@@ -136,6 +136,18 @@ msgctxt "ChannelCountDialog|"
 msgid "The last %1 channel(s) will be removed and their configuration and track binding will be lost. Continue?"
 msgstr "Os últimos %1 canais serão removidos e a sua configuração e vínculo de faixa serão perdidos. Continuar?"
 
+#: ../src/qml/components/channels/ChannelIndicator.qml:59
+#, qt-format
+msgctxt "ChannelIndicator|"
+msgid "Loading %1%: %2"
+msgstr "A carregar %1%: %2"
+
+#: ../src/qml/components/channels/ChannelIndicator.qml:61
+#, qt-format
+msgctxt "ChannelIndicator|"
+msgid "Unavailable: %1"
+msgstr "Indisponível: %1"
+
 #: ../src/qml/components/channels/ChannelStrip.qml:274
 #, qt-format
 msgctxt "ChannelStrip|"
@@ -611,6 +623,60 @@ msgctxt "Main|"
 msgid "Loading preset…"
 msgstr "A carregar preset…"
 
+#: ../src/qml/Main.qml:267
+msgctxt "Main|"
+msgid "Loading tracks…"
+msgstr "A carregar faixas…"
+
+#: ../src/qml/components/MissingTracksDialog.qml:16
+msgctxt "MissingTracksDialog|"
+msgid "Missing tracks"
+msgstr "Faixas em falta"
+
+#: ../src/qml/components/MissingTracksDialog.qml:37
+#, qt-format
+msgctxt "MissingTracksDialog|"
+msgid "Locate %1"
+msgstr "Localizar %1"
+
+#: ../src/qml/components/MissingTracksDialog.qml:38
+msgctxt "MissingTracksDialog|"
+msgid "Audio (*.wav *.mp3 *.ogg *.flac)"
+msgstr "Áudio (*.wav *.mp3 *.ogg *.flac)"
+
+#: ../src/qml/components/MissingTracksDialog.qml:38
+msgctxt "MissingTracksDialog|"
+msgid "All files (*)"
+msgstr "Todos os ficheiros (*)"
+
+#: ../src/qml/components/MissingTracksDialog.qml:44
+msgctxt "MissingTracksDialog|"
+msgid "Search folder"
+msgstr "Procurar na pasta"
+
+#: ../src/qml/components/MissingTracksDialog.qml:75
+#, qt-format
+msgctxt "MissingTracksDialog|"
+msgid "%n track(s) of this project could not be found. Locate them or search a folder; the channels that use them stay silent until then."
+msgid_plural "%n track(s) of this project could not be found. Locate them or search a folder; the channels that use them stay silent until then."
+msgstr[0] "Não foi possível encontrar %n faixa deste projeto. Localize-a ou procure numa pasta; os canais que a usam ficam em silêncio até lá."
+msgstr[1] "Não foi possível encontrar %n faixas deste projeto. Localize-as ou procure numa pasta; os canais que as usam ficam em silêncio até lá."
+
+#: ../src/qml/components/MissingTracksDialog.qml:127
+msgctxt "MissingTracksDialog|"
+msgid "Locate…"
+msgstr "Localizar…"
+
+#: ../src/qml/components/MissingTracksDialog.qml:147
+msgctxt "MissingTracksDialog|"
+msgid "Search folder…"
+msgstr "Procurar na pasta…"
+
+#: ../src/qml/components/MissingTracksDialog.qml:155
+msgctxt "MissingTracksDialog|"
+msgid "Ignore"
+msgstr "Ignorar"
+
 #: ../src/qml/components/toolbar/PanicButton.qml:5
 msgctxt "PanicButton|"
 msgid "PANIC"
@@ -700,6 +766,21 @@ msgstr "Potência constante"
 msgctxt "PreferencesDialog|"
 msgid "Balance (1.0)"
 msgstr "Balanço (1.0)"
+
+#: ../src/qml/components/options/PreferencesDialog.qml:204
+msgctxt "PreferencesDialog|"
+msgid "Preset crossfade"
+msgstr "Transição entre presets"
+
+#: ../src/qml/components/options/PreferencesDialog.qml:211
+msgctxt "PreferencesDialog|"
+msgid "Channels that change track fade out over this time; the ones that keep their track glide to the new volume. Saved with the project."
+msgstr "Os canais que mudam de faixa desvanecem durante este tempo; os que mantêm a sua passam suavemente para o novo volume. Guardado com o projeto."
+
+#: ../src/qml/components/options/PreferencesDialog.qml:246
+msgctxt "PreferencesDialog|"
+msgid "s"
+msgstr "s"
 
 #: ../src/qml/components/options/PreferencesDialog.qml:163
 msgctxt "PreferencesDialog|"
@@ -820,6 +901,12 @@ msgstr "Não foi possível abrir o projeto: %1"
 msgctxt "ProjectManager|"
 msgid "Only local files are supported."
 msgstr "Apenas ficheiros locais são suportados."
+
+#: ../src/engine/ProjectManager.cpp:178
+#, qt-format
+msgctxt "ProjectManager|"
+msgid "Could not use the file: %1"
+msgstr "Não foi possível usar o ficheiro: %1"
 
 #: ../src/engine/SessionManager.cpp:173
 #, qt-format
@@ -953,6 +1040,12 @@ msgstr ""
 "A biblioteca está vazia.\n"
 "Clica em “Adicionar ficheiros” e depois em Vincular\n"
 "para enviar uma faixa para um canal."
+
+#: ../src/qml/components/TrackList.qml:181
+#, qt-format
+msgctxt "TrackList|"
+msgid "%1 (missing)"
+msgstr "%1 (em falta)"
 
 #: ../src/qml/components/TrackList.qml:235
 msgctxt "TrackList|"

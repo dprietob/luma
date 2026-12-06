@@ -36,6 +36,8 @@ class AudioChannel final : public QObject, public IPlayable, public IPannable
     Q_PROPERTY(float fadeMax READ fadeMax WRITE setFadeMax NOTIFY fadeMaxChanged FINAL)
     Q_PROPERTY(float fadeMin READ fadeMin WRITE setFadeMin NOTIFY fadeMinChanged FINAL)
     Q_PROPERTY(int fadeState READ fadeState NOTIFY fadeStateChanged FINAL)
+    Q_PROPERTY(int loadState READ loadState NOTIFY loadStateChanged FINAL)
+    Q_PROPERTY(float loadProgress READ loadProgress NOTIFY loadProgressChanged FINAL)
     Q_PROPERTY(float vuLeft READ vuLeft NOTIFY vuLevelChanged FINAL)
     Q_PROPERTY(float vuRight READ vuRight NOTIFY vuLevelChanged FINAL)
     Q_PROPERTY(float progress READ progress NOTIFY progressChanged FINAL)
@@ -45,6 +47,11 @@ class AudioChannel final : public QObject, public IPlayable, public IPannable
 public:
     enum FadeState : int { FadeNone = 0, FadeIn = 1, FadeOut = 2 };
     Q_ENUM(FadeState)
+    // Estado de la pista: sin pista, cargando en segundo plano, lista o con
+    // error (archivo que falta o que no se puede decodificar). Con error se
+    // conserva la ruta para no perderla al guardar y poder recolocarla.
+    enum LoadState : int { LoadEmpty = 0, LoadLoading = 1, LoadReady = 2, LoadError = 3 };
+    Q_ENUM(LoadState)
 
     explicit AudioChannel(int id, IAudioBackend* backend, QObject* parent = nullptr);
     ~AudioChannel() override;
@@ -107,8 +114,17 @@ public:
 
     [[nodiscard]] int voiceId() const;
 
+    // Asigna la pista y la carga en segundo plano. Devuelve false si el archivo
+    // no existe (el canal queda en LoadError con la ruta conservada).
     [[nodiscard]] bool bindTrack(const QString& filePath);
     void unbindTrack();
+    // Suelta la voz actual fundiéndola a silencio en `fadeSeconds` (cambio de
+    // preset) y deja el canal sin pista.
+    void detachVoice(double fadeSeconds);
+
+    [[nodiscard]] int loadState() const;
+    [[nodiscard]] float loadProgress() const;
+    [[nodiscard]] bool isReady() const;
 
     void reset();
     void releaseAudio();
@@ -124,6 +140,9 @@ public:
     // Avisos del motor (los encamina AudioEngine por id de voz).
     void updateVolumeFromEngine(float volume);
     void onEngineRampFinished();
+    void onVoiceReady();
+    void onVoiceFailed(const QString& error);
+    void onVoiceLoadProgress(float progress);
 
     void resetTransport();
 
@@ -145,6 +164,8 @@ signals:
     void vuLevelChanged();
     void progressChanged();
     void fadeStateChanged();
+    void loadStateChanged();
+    void loadProgressChanged();
     // Fin de un fundido: completed es false si se interrumpió (fader, stop,
     // cambio de preset).
     void fadeFinished(bool completed);
@@ -154,6 +175,9 @@ private:
     void applyEffectiveVolume();
     void setPlaying(bool playing);
     void setFadeState(FadeState state);
+    void setLoadState(LoadState state);
+    void setLoadProgress(float progress);
+    void clearVoice();
     void finishFade(bool completed);
     // Termina el estado de fundido sin tocar el motor (stop, reset, unbind).
     void dropFade();
@@ -185,6 +209,8 @@ private:
     float m_fadeMax { 1.0f };
     float m_fadeMin { 0.0f };
 
+    LoadState m_loadState { LoadEmpty };
+    float m_loadProgress { 0.0f };
     FadeState m_fadeState { FadeNone };
     float m_fadeTarget { 0.0f };
     bool m_fadePauseAtEnd { false };

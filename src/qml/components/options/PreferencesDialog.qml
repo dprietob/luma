@@ -201,6 +201,66 @@ Popup {
 
                 Text {
                     Layout.fillWidth: true
+                    text: qsTr("Preset crossfade")
+                    color: Theme.textSecondary
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeBase
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Channels that change track fade out over this time; the ones that keep their track glide to the new volume. Saved with the project.")
+                    color: Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
+                    wrapMode: Text.WordWrap
+                }
+            }
+
+            Item {
+                Layout.preferredWidth: 80
+                Layout.preferredHeight: 28
+
+                CTextField {
+                    text: presetManager.crossfadeSeconds.toLocaleString(Qt.locale(), "f", 1)
+                    validator: DoubleValidator {
+                        bottom: 0
+                        top: 10
+                        decimals: 1
+                        notation: DoubleValidator.StandardNotation
+                    }
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+                    onEditingFinished: {
+                        let value = 0;
+                        try {
+                            value = Number.fromLocaleString(Qt.locale(), text);
+                        } catch (e) {
+                            value = parseFloat(text.replace(",", ".")) || 0;
+                        }
+                        presetManager.crossfadeSeconds = value;
+                        text = presetManager.crossfadeSeconds.toLocaleString(Qt.locale(), "f", 1);
+                    }
+                }
+            }
+
+            Text {
+                text: qsTr("s")
+                color: Theme.textSecondary
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeBase
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.spacingM
+
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 0
+                spacing: 0
+
+                Text {
+                    Layout.fillWidth: true
                     text: qsTr("Rewarm current project cache")
                     color: Theme.textSecondary
                     font.family: Theme.fontFamily

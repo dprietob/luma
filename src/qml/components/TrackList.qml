@@ -135,6 +135,7 @@ Rectangle {
                 required property int durationMs
                 required property string format
                 required property string filePath
+                required property bool missing
                 width: ListView.view ? ListView.view.width : 0
                 spacing: Theme.spacingM
 
@@ -177,8 +178,8 @@ Rectangle {
                 }
                 Text {
                     Layout.fillWidth: true
-                    text: fileName
-                    color: Theme.textPrimary
+                    text: missing ? qsTr("%1 (missing)").arg(fileName) : fileName
+                    color: missing ? Theme.trackError : Theme.textPrimary
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeBase
                     elide: Text.ElideRight

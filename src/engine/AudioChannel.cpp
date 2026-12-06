@@ -55,7 +55,10 @@ int AudioChannel::id() const { return m_id; }
 int AudioChannel::voiceId() const { return m_voiceId; }
 QString AudioChannel::name() const { return m_name; }
 QString AudioChannel::filePath() const { return m_filePath; }
-bool AudioChannel::hasTrack() const { return !m_filePath.isEmpty(); }
+bool AudioChannel::hasTrack() const { return !m_filePath.isEmpty() && m_loadState != LoadError; }
+int AudioChannel::loadState() const { return m_loadState; }
+float AudioChannel::loadProgress() const { return m_loadProgress; }
+bool AudioChannel::isReady() const { return m_loadState == LoadReady; }
 float AudioChannel::volume() const { return m_volume; }
 float AudioChannel::pan() const { return m_pan; }
 QColor AudioChannel::color() const { return m_color; }
@@ -171,26 +174,25 @@ void AudioChannel::setPan(float pan)
 
 bool AudioChannel::bindTrack(const QString& filePath)
 {
+    const bool hadTrack = hasTrack();
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) m_backend->releaseSource(m_voiceId);
+    clearVoice();
+    m_filePath = filePath;
+
     if (!QFileInfo::exists(filePath)) {
         qCWarning(lcAudioChannel) << "channel" << m_id << "file not found:" << filePath;
+        setLoadState(LoadError);
+        emit filePathChanged();
+        if (hadTrack) emit hasTrackChanged();
         emit errorOccurred(tr("File not found: %1").arg(filePath));
         return false;
     }
 
-    if (m_voiceId != IAudioBackend::k_InvalidVoice) {
-        m_backend->releaseSource(m_voiceId);
-        m_voiceId = IAudioBackend::k_InvalidVoice;
-    }
-
-    const int voice = m_backend->loadSource(filePath);
-    if (voice == IAudioBackend::k_InvalidVoice) {
-        qCWarning(lcAudioChannel) << "channel" << m_id << "backend failed to load:" << filePath;
-        emit errorOccurred(tr("Could not load file: %1").arg(filePath));
-        return false;
-    }
-
-    m_voiceId = voice;
-    m_filePath = filePath;
+    // La carga es asíncrona: la voz existe ya y acumula las órdenes (volumen,
+    // efectos, región, play) hasta que el audio esté decodificado.
+    m_voiceId = m_backend->loadSourceAsync(filePath);
+    setLoadProgress(0.0f);
+    setLoadState(LoadLoading);
     m_backend->setVoicePan(m_voiceId, m_pan);
     m_backend->setVoiceLooping(m_voiceId, m_loop);
     m_backend->setVoiceAux(m_voiceId, m_aux);
@@ -200,8 +202,61 @@ bool AudioChannel::bindTrack(const QString& filePath)
 
     emit filePathChanged();
     emit hasTrackChanged();
-    qCDebug(lcAudioChannel) << "channel" << m_id << "bound:" << filePath;
+    qCDebug(lcAudioChannel) << "channel" << m_id << "loading:" << filePath;
     return true;
+}
+
+void AudioChannel::onVoiceReady()
+{
+    if (m_loadState != LoadLoading) return;
+    setLoadProgress(1.0f);
+    setLoadState(LoadReady);
+    m_timeline->refreshFromVoice();
+    qCDebug(lcAudioChannel) << "channel" << m_id << "ready:" << m_filePath;
+}
+
+void AudioChannel::onVoiceFailed(const QString& error)
+{
+    qCWarning(lcAudioChannel) << "channel" << m_id << "could not load" << m_filePath << ":"
+                              << error;
+    // El backend ya ha retirado la voz.
+    clearVoice();
+    dropFade();
+    if (m_isPaused) {
+        m_isPaused = false;
+        emit isPausedChanged();
+    }
+    setPlaying(false);
+    setLoadState(LoadError);
+    emit hasTrackChanged();
+    emit errorOccurred(tr("Could not load file: %1").arg(m_filePath));
+}
+
+void AudioChannel::onVoiceLoadProgress(float progress)
+{
+    if (m_loadState == LoadLoading) setLoadProgress(progress);
+}
+
+void AudioChannel::clearVoice()
+{
+    m_voiceId = IAudioBackend::k_InvalidVoice;
+    m_effects->setVoiceId(IAudioBackend::k_InvalidVoice);
+    m_timeline->unbindVoice();
+}
+
+void AudioChannel::setLoadState(LoadState state)
+{
+    if (m_loadState == state) return;
+    m_loadState = state;
+    emit loadStateChanged();
+}
+
+void AudioChannel::setLoadProgress(float progress)
+{
+    const float clamped = std::clamp(progress, 0.0f, 1.0f);
+    if (qFuzzyCompare(1.0f + m_loadProgress, 1.0f + clamped)) return;
+    m_loadProgress = clamped;
+    emit loadProgressChanged();
 }
 
 void AudioChannel::reset()
@@ -223,22 +278,44 @@ void AudioChannel::reset()
 
 void AudioChannel::releaseAudio()
 {
-    if (!hasTrack()) return;
-    if (m_voiceId != IAudioBackend::k_InvalidVoice) {
-        m_backend->releaseSource(m_voiceId);
-        m_voiceId = IAudioBackend::k_InvalidVoice;
-    }
+    if (m_filePath.isEmpty()) return;
+    const bool hadTrack = hasTrack();
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) m_backend->releaseSource(m_voiceId);
     dropFade();
+    clearVoice();
     m_filePath.clear();
-    m_effects->setVoiceId(IAudioBackend::k_InvalidVoice);
-    m_timeline->unbindVoice();
+    setLoadProgress(0.0f);
+    setLoadState(LoadEmpty);
     emit filePathChanged();
-    emit hasTrackChanged();
+    if (hadTrack) emit hasTrackChanged();
+}
+
+void AudioChannel::detachVoice(double fadeSeconds)
+{
+    if (m_filePath.isEmpty()) return;
+    const bool hadTrack = hasTrack();
+    if (m_voiceId != IAudioBackend::k_InvalidVoice)
+        m_backend->fadeOutAndRelease(m_voiceId, std::max(0.0, fadeSeconds));
+    dropFade();
+    clearVoice();
+    if (m_isPaused) {
+        m_isPaused = false;
+        emit isPausedChanged();
+    }
+    setPlaying(false);
+    updateVuLevel(0.0f, 0.0f);
+    m_progress = 0.0f;
+    emit progressChanged();
+    m_filePath.clear();
+    setLoadProgress(0.0f);
+    setLoadState(LoadEmpty);
+    emit filePathChanged();
+    if (hadTrack) emit hasTrackChanged();
 }
 
 void AudioChannel::unbindTrack()
 {
-    if (!hasTrack()) return;
+    if (m_filePath.isEmpty()) return;
     reset();
     releaseAudio();
 }

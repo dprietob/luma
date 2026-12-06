@@ -31,6 +31,10 @@ private slots:
     void cancelFade_shouldStopEngineRamp();
     void fadeWithoutTrack_shouldApplyTargetImmediately();
     void fade_shouldFinish_viaWatchdog_whenEngineSilent();
+    void bind_shouldGoLoadingThenReady_asynchronously();
+    void bind_shouldEndInError_when_backendFailsToDecode();
+    void bind_shouldKeepPathInError_when_fileMissing();
+    void rebind_whileLoading_shouldIgnoreStaleVoice();
 };
 
 namespace {
@@ -222,6 +226,70 @@ void TstAudioChannel::should_forwardLoop_toBackend_when_trackBound()
 
     ch.setLoop(true);
     QCOMPARE(spy.count(), 1);
+}
+
+void TstAudioChannel::bind_shouldGoLoadingThenReady_asynchronously()
+{
+    Rig rig(false);
+    rig.backend.asyncLoadDelayMs = 30;
+    rig.file.open();
+    QSignalSpy states(rig.ch, &AudioChannel::loadStateChanged);
+
+    QVERIFY(rig.engine.bindTrack(0, rig.file.fileName()));
+    QCOMPARE(rig.ch->loadState(), int(AudioChannel::LoadLoading));
+    QVERIFY(rig.ch->hasTrack());
+    QVERIFY(!rig.ch->isReady());
+
+    QTRY_COMPARE(rig.ch->loadState(), int(AudioChannel::LoadReady));
+    QVERIFY(rig.ch->isReady());
+    QCOMPARE(states.count(), 2);
+}
+
+void TstAudioChannel::bind_shouldEndInError_when_backendFailsToDecode()
+{
+    Rig rig(false);
+    rig.file.open();
+    rig.backend.failingPaths << rig.file.fileName();
+    QSignalSpy errors(rig.ch, &AudioChannel::errorOccurred);
+
+    QVERIFY(rig.engine.bindTrack(0, rig.file.fileName()));
+    QTRY_COMPARE(rig.ch->loadState(), int(AudioChannel::LoadError));
+    QVERIFY(!rig.ch->hasTrack());
+    QCOMPARE(errors.count(), 1);
+}
+
+void TstAudioChannel::bind_shouldKeepPathInError_when_fileMissing()
+{
+    MockAudioBackend backend;
+    AudioChannel ch(0, &backend);
+    const QString gone = QStringLiteral("/no/such/file.wav");
+    QVERIFY(!ch.bindTrack(gone));
+    // Se conserva la ruta para poder reubicar la pista después.
+    QCOMPARE(ch.filePath(), gone);
+    QCOMPARE(ch.loadState(), int(AudioChannel::LoadError));
+    QCOMPARE(backend.asyncLoads, 0);
+}
+
+void TstAudioChannel::rebind_whileLoading_shouldIgnoreStaleVoice()
+{
+    Rig rig(false);
+    rig.backend.asyncLoadDelayMs = 40;
+    QTemporaryFile first;
+    QTemporaryFile second;
+    QVERIFY(first.open());
+    QVERIFY(second.open());
+
+    QVERIFY(rig.engine.bindTrack(0, first.fileName()));
+    const int staleVoice = rig.ch->voiceId();
+    QVERIFY(rig.engine.bindTrack(0, second.fileName()));
+    QVERIFY(rig.ch->voiceId() != staleVoice);
+
+    QTRY_VERIFY(rig.ch->isReady());
+    QCOMPARE(rig.ch->filePath(), second.fileName());
+    QTest::qWait(60); // el aviso tardío de la primera voz no debe cambiar nada
+    QCOMPARE(rig.ch->filePath(), second.fileName());
+    QVERIFY(rig.ch->isReady());
+    QVERIFY(!rig.backend.isLoaded(staleVoice));
 }
 
 QTEST_MAIN(TstAudioChannel)

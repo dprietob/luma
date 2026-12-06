@@ -108,7 +108,8 @@ Rectangle {
             }
 
             ChannelIndicator {
-                hasTrack: strip.channel.hasTrack
+                loadState: strip.channel.loadState
+                loadProgress: strip.channel.loadProgress
                 trackName: strip.channel.filePath
             }
         }

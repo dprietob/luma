@@ -7,6 +7,7 @@
 #include <QObject>
 #include <QQmlListProperty>
 #include <QString>
+#include <QSet>
 #include <QStringList>
 #include <QUrl>
 #include <QVariant>
@@ -87,7 +88,10 @@ private slots:
     void onBackendVoiceFinished(int voiceId);
     void onBackendVoiceVolume(int voiceId, float volume);
     void onBackendVoiceRampFinished(int voiceId);
-    void onWarmTick();
+    void onBackendVoiceReady(int voiceId);
+    void onBackendVoiceFailed(int voiceId, const QString& error);
+    void onBackendVoiceLoadProgress(int voiceId, float progress);
+    void onBackendPreloadFinished(const QString& filePath, bool ok);
 
 private:
     [[nodiscard]] bool isValidChannel(int id) const;
@@ -106,7 +110,6 @@ private:
     int m_channelCount { k_DefaultChannelCount };
     bool m_gridMode { false };
 
-    QTimer* m_warmTimer { nullptr };
-    QStringList m_warmQueue;
+    QSet<QString> m_warmPending;
     bool m_warming { false };
 };

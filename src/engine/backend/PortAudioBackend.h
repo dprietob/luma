@@ -6,12 +6,14 @@
 #include "interfaces/IAudioBackend.h"
 
 #include "backend/AudioFileDecoder.h"
+#include "backend/DecodeService.h"
 #include "dsp/Limiter.h"
 #include "dsp/SmoothedValue.h"
 #include "rt/SpscQueue.h"
 
 #include <QHash>
 #include <QList>
+#include <QElapsedTimer>
 #include <QMutex>
 
 #include <portaudio.h>
@@ -59,8 +61,10 @@ public:
     void shutdown() override;
 
     [[nodiscard]] int loadSource(const QString& filePath) override;
+    [[nodiscard]] int loadSourceAsync(const QString& filePath) override;
     void preloadDecode(const QString& filePath) override;
     void releaseSource(int voiceId) override;
+    void fadeOutAndRelease(int voiceId, double seconds) override;
 
     void playVoice(int voiceId, bool restart) override;
     void stopVoice(int voiceId) override;
@@ -96,6 +100,7 @@ public:
     void panic() override;
 
     void setDecodeCacheBytes(qint64 bytes);
+    [[nodiscard]] DecodeService* decodeService() const;
 
     // Renderiza `frameCount` frames de la ruta indicada. La llama el callback
     // de PortAudio; los tests y el banco de pruebas la llaman directamente.
@@ -122,7 +127,7 @@ private:
         bool restart { false };
         int curve { 0 };
         float value { 0.0f };  // volumen o destino del fundido
-        double amount { 0.0 }; // frames del salto o segundos del fundido
+        double amount { 0.0 }; // segundos del salto o del fundido
     };
 
     struct Voice
@@ -173,6 +178,7 @@ private:
 
         // --- Solo hilo de control ---
         bool queueFullWarned { false };
+        bool releaseAfterRamp { false };
     };
 
     struct VoiceList
@@ -222,6 +228,9 @@ private:
     void computePanGains(float volume, float pan, float& left, float& right) const;
 
     [[nodiscard]] std::shared_ptr<Voice> voiceFor(int voiceId) const;
+    [[nodiscard]] std::shared_ptr<Voice> createVoice(const QString& filePath);
+    void onVoiceDecoded(int voiceId, const DecodeService::Audio& audio, const QString& error);
+    void releaseExpiredOrphans(const QList<int>& rampDone);
     void sendCommand(Voice& voice, const VoiceCommand& command);
     void publishVoiceList(std::shared_ptr<Voice> removed = nullptr);
     [[nodiscard]] int nextVoiceId();
@@ -236,12 +245,6 @@ private:
                                     double* outSampleRate);
     void closeStream(PaStream** stream);
     void reconfigureStreams();
-
-    [[nodiscard]] std::shared_ptr<const DecodedAudio> cachedDecode(const QString& key);
-    void cacheStore(const QString& key, const std::shared_ptr<const DecodedAudio>& audio);
-    [[nodiscard]] QString cacheKey(const QString& filePath) const;
-    [[nodiscard]] std::shared_ptr<const DecodedAudio> decodeForOutput(const QString& filePath,
-                                                                      QString* error);
 
     PaStream* m_streamMain { nullptr };
     PaStream* m_streamAux { nullptr };
@@ -264,11 +267,12 @@ private:
     RouteSync m_routeSync[2];
     std::vector<Retired> m_retired;
 
-    // --- Caché de audio decodificado (control) ---
-    QHash<QString, std::shared_ptr<const DecodedAudio>> m_decodeCache;
-    QList<QString> m_decodeCacheOrder;
-    qint64 m_decodeCacheBytes { 0 };
-    qint64 m_decodeCacheMaxBytes { k_DecodeCacheMaxBytes };
+    // --- Decodificación en segundo plano y caché ---
+    DecodeService* m_decoder { nullptr };
+
+    // Voces huérfanas fundiéndose antes de liberarse (id → plazo máximo).
+    QHash<int, qint64> m_orphanDeadlines;
+    QElapsedTimer m_clock;
 
     // --- Parámetros globales ---
     std::atomic<float> m_channelMasterVolume { 0.85f };
@@ -297,7 +301,6 @@ private:
     bool m_healthReported[2] { false, false };
     float m_lastReportedReduction { 0.0f };
 
-    static constexpr qint64 k_DecodeCacheMaxBytes = 512LL * 1024 * 1024;
     static constexpr int k_SampleRate = 48000;
     static constexpr int k_Channels = 2;
     static constexpr int k_FramesPerBuffer = 256;

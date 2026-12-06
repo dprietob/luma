@@ -19,9 +19,16 @@ class PresetManager final : public QObject
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged FINAL)
     Q_PROPERTY(qreal loadProgress READ loadProgress NOTIFY loadProgressChanged FINAL)
     Q_PROPERTY(int bindingsRevision READ bindingsRevision NOTIFY bindingsChanged FINAL)
+    // Fundido de salida de los canales que cambian al cambiar de preset (s).
+    // Los canales con la misma pista siguen sonando.
+    Q_PROPERTY(double crossfadeSeconds READ crossfadeSeconds WRITE setCrossfadeSeconds NOTIFY
+                   crossfadeSecondsChanged FINAL)
 
 public:
     static constexpr int k_PresetCount = 10;
+    static constexpr double k_MaxCrossfadeSeconds = 10.0;
+    // Fundido mínimo al soltar una voz que suena, para no oír un clic.
+    static constexpr double k_MinReleaseFadeSeconds = 0.03;
 
     explicit PresetManager(AudioEngine* engine, MasterBus* masterBus, QObject* parent = nullptr);
     ~PresetManager() override = default;
@@ -31,6 +38,15 @@ public:
     [[nodiscard]] int bindingsRevision() const;
     [[nodiscard]] bool loading() const;
     [[nodiscard]] qreal loadProgress() const;
+    [[nodiscard]] double crossfadeSeconds() const;
+    void setCrossfadeSeconds(double seconds);
+
+    // Todas las rutas de pista usadas en algún preset (para detectar las que
+    // faltan al abrir un proyecto).
+    [[nodiscard]] QStringList allTrackPaths() const;
+    // Sustituye una ruta por otra en todos los presets y reasigna los canales
+    // activos que la usaban (recolocar un archivo que faltaba).
+    void replaceTrackPath(const QString& oldPath, const QString& newPath);
 
     Q_INVOKABLE void selectPreset(int index);
 
@@ -49,6 +65,7 @@ signals:
     void bindingsChanged();
     void loadingChanged();
     void loadProgressChanged();
+    void crossfadeSecondsChanged();
 
 private:
     [[nodiscard]] QJsonObject captureScene() const;
@@ -62,6 +79,8 @@ private:
 
     void onChannelCountChanged();
     void wireChannelBindings();
+    void beginLoadTracking();
+    void updateLoadTracking();
 
     AudioEngine* m_engine;
     MasterBus* m_masterBus;
@@ -71,4 +90,8 @@ private:
     int m_bindingsRevision { 0 };
     bool m_loading { false };
     qreal m_loadProgress { 0.0 };
+    double m_crossfadeSeconds { 0.0 };
+    // Canales que estaban cargando al empezar el último cambio de escena.
+    int m_loadTotal { 0 };
+    bool m_tracking { false };
 };

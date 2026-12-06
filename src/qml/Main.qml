@@ -231,36 +231,48 @@ ApplicationWindow {
         visible: root.visibility !== Window.Maximized
     }
 
-    Popup {
-        id: loadingOverlay
-        parent: Overlay.overlay
-        anchors.centerIn: parent
-        modal: true
-        closePolicy: Popup.NoAutoClose
-        visible: presetManager.loading
+    // Carga de pistas en segundo plano (cambio de preset, apertura de
+    // proyecto): aviso discreto que no bloquea la ventana.
+    Rectangle {
+        id: loadingToast
+        z: 10
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: Theme.spacingL * 2
+        width: toastRow.implicitWidth + 2 * Theme.spacingL
+        height: toastRow.implicitHeight + Theme.spacingM
+        radius: Theme.radiusXS
+        color: Theme.bgPanel
+        border.color: Theme.borderBright
+        border.width: 1
+        opacity: presetManager.loading ? 1 : 0
+        visible: opacity > 0
 
-        background: Rectangle {
-            color: Theme.bgPanel
-            border.color: Theme.borderBright
-            border.width: 2
-            radius: Theme.radiusXS
+        Behavior on opacity {
+            NumberAnimation {
+                duration: 150
+            }
         }
 
-        contentItem: ColumnLayout {
+        RowLayout {
+            id: toastRow
+            anchors.centerIn: parent
             spacing: Theme.spacingM
             BusyIndicator {
-                Layout.alignment: Qt.AlignHCenter
-                running: loadingOverlay.visible
+                Layout.preferredWidth: 20
+                Layout.preferredHeight: 20
+                running: loadingToast.visible
             }
             Text {
-                Layout.alignment: Qt.AlignHCenter
-                text: qsTr("Loading preset…")
+                text: qsTr("Loading tracks…")
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeBase
             }
         }
     }
+
+    MissingTracksDialog {}
 
     component ResizeHandle: MouseArea {
         property int handleEdges: 0

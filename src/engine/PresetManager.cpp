@@ -10,8 +10,7 @@
 #include "TrackTimeline.h"
 
 #include <QColor>
-#include <QCoreApplication>
-#include <QEventLoop>
+#include <QFileInfo>
 #include <QHash>
 #include <QJsonArray>
 #include <QLoggingCategory>
@@ -53,9 +52,51 @@ PresetManager::PresetManager(AudioEngine* engine, MasterBus* masterBus, QObject*
 void PresetManager::wireChannelBindings()
 {
     for (int i = 0; i < m_engine->channelCount(); ++i) {
-        if (const AudioChannel* ch = m_engine->channelAt(i))
+        if (const AudioChannel* ch = m_engine->channelAt(i)) {
             connect(ch, &AudioChannel::filePathChanged, this, &PresetManager::bumpBindings,
                     Qt::UniqueConnection);
+            connect(ch, &AudioChannel::loadStateChanged, this, &PresetManager::updateLoadTracking,
+                    Qt::UniqueConnection);
+        }
+    }
+}
+
+double PresetManager::crossfadeSeconds() const { return m_crossfadeSeconds; }
+
+void PresetManager::setCrossfadeSeconds(double seconds)
+{
+    const double clamped = std::clamp(seconds, 0.0, k_MaxCrossfadeSeconds);
+    if (qFuzzyCompare(1.0 + m_crossfadeSeconds, 1.0 + clamped)) return;
+    m_crossfadeSeconds = clamped;
+    emit crossfadeSecondsChanged();
+}
+
+void PresetManager::beginLoadTracking()
+{
+    m_loadTotal = 0;
+    for (int i = 0; i < m_engine->channelCount(); ++i)
+        if (const AudioChannel* ch = m_engine->channelAt(i);
+            ch && ch->loadState() == AudioChannel::LoadLoading)
+            ++m_loadTotal;
+    m_tracking = m_loadTotal > 0;
+    setLoadProgress(m_tracking ? 0.0 : 1.0);
+    setLoading(m_tracking);
+}
+
+void PresetManager::updateLoadTracking()
+{
+    if (!m_tracking) return;
+    int remaining = 0;
+    for (int i = 0; i < m_engine->channelCount(); ++i)
+        if (const AudioChannel* ch = m_engine->channelAt(i);
+            ch && ch->loadState() == AudioChannel::LoadLoading)
+            ++remaining;
+    m_loadTotal = std::max(m_loadTotal, remaining);
+    setLoadProgress(m_loadTotal > 0 ? static_cast<qreal>(m_loadTotal - remaining) / m_loadTotal
+                                    : 1.0);
+    if (remaining == 0) {
+        m_tracking = false;
+        setLoading(false);
     }
 }
 
@@ -169,20 +210,74 @@ void PresetManager::unbindTrackEverywhere(const QString& filePath)
 
 void PresetManager::selectPreset(int index)
 {
-    if (index < 0 || index >= k_PresetCount || index == m_activeIndex || m_loading) return;
+    // Se puede cambiar de preset aunque el anterior siga cargando: las cargas
+    // de los canales que vuelven a cambiar se descartan.
+    if (index < 0 || index >= k_PresetCount || index == m_activeIndex) return;
 
     m_scenes[m_activeIndex] = captureScene();
-    m_engine->stopAll();
-
-    setLoading(true);
-    QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
-
-    applyScene(m_scenes.at(index));
-    setLoading(false);
-
     m_activeIndex = index;
+    applyScene(m_scenes.at(index));
+    beginLoadTracking();
+
     qCInfo(lcPreset) << "active preset:" << m_activeIndex;
     emit activePresetChanged();
+    bumpBindings();
+}
+
+QStringList PresetManager::allTrackPaths() const
+{
+    QStringList paths;
+    for (int p = 0; p < k_PresetCount; ++p) {
+        if (p == m_activeIndex) {
+            for (int c = 0; c < m_engine->channelCount(); ++c)
+                if (const AudioChannel* ch = m_engine->channelAt(c);
+                    ch && !ch->filePath().isEmpty())
+                    paths << ch->filePath();
+            continue;
+        }
+        const QJsonArray channels = m_scenes.at(p).value(QStringLiteral("channels")).toArray();
+        for (const QJsonValue& v : channels) {
+            const QString path = v.toObject().value(QStringLiteral("filePath")).toString();
+            if (!path.isEmpty()) paths << path;
+        }
+    }
+    paths.removeDuplicates();
+    return paths;
+}
+
+void PresetManager::replaceTrackPath(const QString& oldPath, const QString& newPath)
+{
+    if (oldPath.isEmpty() || newPath.isEmpty()) return;
+    // oldPath == newPath es normal: la pista reubicada se copia de nuevo a
+    // tracklist/ con el mismo nombre. Las escenas no cambian, pero los canales
+    // que quedaron en error deben recargarla.
+    for (int p = 0; p < k_PresetCount && oldPath != newPath; ++p) {
+        if (p == m_activeIndex) continue;
+        QJsonObject scene = m_scenes.at(p);
+        QJsonArray channels = scene.value(QStringLiteral("channels")).toArray();
+        bool changed = false;
+        for (qsizetype i = 0; i < channels.size(); ++i) {
+            QJsonObject o = channels.at(i).toObject();
+            if (o.value(QStringLiteral("filePath")).toString() != oldPath) continue;
+            o[QStringLiteral("filePath")] = newPath;
+            channels[i] = o;
+            changed = true;
+        }
+        if (changed) {
+            scene[QStringLiteral("channels")] = channels;
+            m_scenes[p] = scene;
+        }
+    }
+    bool rebound = false;
+    for (int c = 0; c < m_engine->channelCount(); ++c) {
+        AudioChannel* ch = m_engine->channelAt(c);
+        if (!ch || ch->filePath() != oldPath) continue;
+        // Conserva la configuración del canal: solo cambia la pista.
+        const QJsonObject region = ch->timeline()->toJson();
+        if (m_engine->bindTrack(c, newPath)) ch->timeline()->applyJson(region);
+        rebound = true;
+    }
+    if (rebound) beginLoadTracking();
     bumpBindings();
 }
 
@@ -221,31 +316,59 @@ QJsonObject PresetManager::captureScene() const
 
 void PresetManager::applyScene(const QJsonObject& scene)
 {
+    // Sin processEvents ni esperas: las pistas nuevas se cargan en segundo
+    // plano (AudioChannel::bindTrack) y la configuración se aplica ya; las
+    // órdenes se acumulan en la voz hasta que su audio está listo.
     m_masterBus->setChannelMasterVolume(static_cast<float>(
         scene.value(QStringLiteral("channelMasterVolume")).toDouble(k_DefaultChannelMasterVolume)));
 
     const QHash<int, QJsonObject> channels =
         indexById(scene.value(QStringLiteral("channels")).toArray());
     const int total = m_engine->channelCount();
-    setLoadProgress(0.0);
+    const double fade = std::max(m_crossfadeSeconds, k_MinReleaseFadeSeconds);
+    bool anyContinues = false;
+
     for (int id = 0; id < total; ++id) {
-        setLoadProgress(total > 0 ? static_cast<qreal>(id) / total : 0.0);
-        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
         AudioChannel* ch = m_engine->channelAt(id);
         if (!ch) continue;
 
         const auto it = channels.constFind(id);
         const QJsonObject o = it == channels.constEnd() ? QJsonObject() : it.value();
         const QString path = o.value(QStringLiteral("filePath")).toString();
-        const bool sameTrack = !path.isEmpty() && ch->filePath() == path;
+        const bool sameTrack =
+            !path.isEmpty() && ch->filePath() == path && ch->loadState() != AudioChannel::LoadError;
+        const float volume =
+            static_cast<float>(o.value(QStringLiteral("volume")).toDouble(k_DefaultChannelVolume));
 
-        ch->reset();
-        if (!sameTrack) {
-            ch->releaseAudio();
-            if (!path.isEmpty()) {
-                if (!m_engine->bindTrack(id, path))
-                    qCWarning(lcPreset) << "channel" << id << "could not load" << path;
-            }
+        if (sameTrack) {
+            // Misma pista: sigue sonando sin cortes; solo cambia su configuración.
+            const bool sounding = ch->isPlaying();
+            anyContinues = anyContinues || sounding;
+            ch->setPan(static_cast<float>(o.value(QStringLiteral("pan")).toDouble(0.0)));
+            ch->setLoop(o.value(QStringLiteral("loop")).toBool(false));
+            ch->setAux(o.value(QStringLiteral("aux")).toBool(false));
+            ch->effects()->applyJson(o.value(QStringLiteral("effects")).toObject());
+            ch->timeline()->applyJson(o.value(QStringLiteral("region")).toObject());
+            if (sounding && m_crossfadeSeconds > 0.0)
+                ch->fadeTo(volume, m_crossfadeSeconds, 0, false);
+            else
+                ch->setVolume(volume);
+        } else {
+            // Pista distinta (o ninguna): la que suena se funde y se suelta.
+            if (ch->isPlaying() || ch->isPaused())
+                ch->detachVoice(fade);
+            else
+                ch->releaseAudio();
+            ch->updateVuLevel(0.0f, 0.0f);
+            ch->reset();
+            if (!path.isEmpty() && !m_engine->bindTrack(id, path))
+                qCWarning(lcPreset) << "channel" << id << "could not load" << path;
+            ch->setVolume(volume);
+            ch->setPan(static_cast<float>(o.value(QStringLiteral("pan")).toDouble(0.0)));
+            ch->setLoop(o.value(QStringLiteral("loop")).toBool(false));
+            ch->setAux(o.value(QStringLiteral("aux")).toBool(false));
+            ch->effects()->applyJson(o.value(QStringLiteral("effects")).toObject());
+            ch->timeline()->applyJson(o.value(QStringLiteral("region")).toObject());
         }
 
         if (it == channels.constEnd()) {
@@ -258,19 +381,15 @@ void PresetManager::applyScene(const QJsonObject& scene)
         ch->setName(savedName.isEmpty() ? AudioChannel::defaultName(id) : savedName);
         ch->setColor(
             QColor(o.value(QStringLiteral("color")).toString(k_DefaultChannelColor.name())));
-        ch->setVolume(
-            static_cast<float>(o.value(QStringLiteral("volume")).toDouble(k_DefaultChannelVolume)));
-        ch->setPan(static_cast<float>(o.value(QStringLiteral("pan")).toDouble(0.0)));
         ch->setFadeSeconds(o.value(QStringLiteral("fadeSeconds")).toInt(k_DefaultFadeSeconds));
         ch->setFadeMode(o.value(QStringLiteral("fadeMode")).toInt(0));
         ch->setFadeMax(static_cast<float>(o.value(QStringLiteral("fadeMax")).toDouble(1.0)));
         ch->setFadeMin(static_cast<float>(o.value(QStringLiteral("fadeMin")).toDouble(0.0)));
-        ch->setLoop(o.value(QStringLiteral("loop")).toBool(false));
-        ch->setAux(o.value(QStringLiteral("aux")).toBool(false));
-        ch->effects()->applyJson(o.value(QStringLiteral("effects")).toObject());
-        ch->timeline()->applyJson(o.value(QStringLiteral("region")).toObject());
     }
-    setLoadProgress(1.0);
+
+    // Si nada sigue sonando, el VU master no debe quedarse congelado en el
+    // último valor hasta el siguiente tick del backend.
+    if (!anyContinues) m_masterBus->updateMasterVu(0.0f, 0.0f);
 }
 
 // --- Persistencia ---
@@ -291,6 +410,7 @@ QJsonObject PresetManager::toJson() const
     root[QStringLiteral("channelOrder")] = channelOrder;
 
     root[QStringLiteral("gridMode")] = m_engine->gridMode();
+    root[QStringLiteral("presetCrossfadeSeconds")] = m_crossfadeSeconds;
 
     return root;
 }
@@ -304,9 +424,11 @@ void PresetManager::applyJson(const QJsonObject& root)
     for (int i = 0; i < k_PresetCount; ++i)
         m_scenes[i] = i < presets.size() ? presets.at(i).toObject() : QJsonObject();
 
+    setCrossfadeSeconds(root.value(QStringLiteral("presetCrossfadeSeconds")).toDouble(0.0));
     m_activeIndex =
         qBound(0, root.value(QStringLiteral("activePreset")).toInt(0), k_PresetCount - 1);
     applyScene(m_scenes.at(m_activeIndex));
+    beginLoadTracking();
 
     if (root.contains(QStringLiteral("channelOrder"))) {
         QVariantList order;

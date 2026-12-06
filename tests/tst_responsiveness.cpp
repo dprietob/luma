@@ -4,12 +4,11 @@
 // Mide cuánto se bloquea el hilo principal (el de la interfaz) en las
 // operaciones de carga. Un temporizador late cada 5 ms mientras se ejecuta la
 // operación dentro del bucle de eventos; el mayor hueco entre latidos es el
-// tiempo que la ventana habría estado congelada. Funciona igual si la
-// operación es síncrona (hoy) o asíncrona (tras la fase 2).
+// tiempo que la ventana habría estado congelada. Las cargas son asíncronas
+// (fase 2): se mide hasta que el audio está listo, no solo hasta que la llamada
+// vuelve.
 //
-// El objetivo de la fase 2 es no superar k_TargetStallMs. Hasta entonces las
-// comprobaciones están marcadas como fallo esperado (QEXPECT_FAIL): cuando la
-// fase 2 lo cumpla, QtTest avisará con XPASS y habrá que quitar la marca.
+// Objetivo: no superar k_TargetStallMs en ninguna de las dos operaciones.
 
 #include "AudioChannel.h"
 #include "AudioEngine.h"
@@ -43,10 +42,8 @@ private:
 
     // Ejecuta `op` dentro del bucle de eventos y devuelve el peor bloqueo en ms:
     // el mayor hueco entre latidos de 5 ms o, si es mayor, lo que tarda la
-    // propia llamada a `op`. Lo segundo importa porque el cambio de preset
-    // llama a processEvents(ExcludeUserInputEvents): la ventana se repinta,
-    // pero no atiende clics ni teclas hasta que la llamada vuelve. `done`
-    // indica cuándo ha terminado una operación asíncrona.
+    // propia llamada a `op` (mientras dura, la ventana no atiende clics ni
+    // teclas). `done` indica cuándo ha terminado la operación asíncrona.
     static qint64 maxStallMs(const std::function<void()>& op,
                              const std::function<bool()>& done = {}, int timeoutMs = 60000)
     {
@@ -120,11 +117,9 @@ void TstResponsiveness::bindLongTrack_shouldNotFreezeUi()
     AudioEngine engine(&backend, &master, &lib);
 
     const qint64 stall = maxStallMs([&]() { QVERIFY(engine.bindTrack(0, m_longTrack)); },
-                                    [&]() { return engine.channelAt(0)->hasTrack(); });
+                                    [&]() { return engine.channelAt(0)->isReady(); });
     qInfo("bind 10 min track: main thread blocked for %lld ms (target %lld ms)", stall,
           k_TargetStallMs);
-    QEXPECT_FAIL("", "Decodificación síncrona en el hilo principal; se corrige en la fase 2",
-                 Continue);
     QVERIFY2(stall <= k_TargetStallMs, qPrintable(QStringLiteral("%1 ms").arg(stall)));
 }
 
@@ -140,16 +135,21 @@ void TstResponsiveness::presetSwitch_shouldNotFreezeUi()
 
     // Preset 1: juego A; preset 2: juego B.
     for (int i = 0; i < k_PresetChannels; ++i) QVERIFY(engine.bindTrack(i, m_tracksA.at(i)));
+    QTRY_VERIFY_WITH_TIMEOUT(!presets.loading(), 60000);
     presets.selectPreset(1);
     for (int i = 0; i < k_PresetChannels; ++i) QVERIFY(engine.bindTrack(i, m_tracksB.at(i)));
+    const auto allReady = [&]() {
+        for (int i = 0; i < k_PresetChannels; ++i)
+            if (!engine.channelAt(i)->isReady()) return false;
+        return true;
+    };
+    QTRY_VERIFY_WITH_TIMEOUT(allReady(), 60000);
 
     const qint64 stall =
-        maxStallMs([&]() { presets.selectPreset(0); }, [&]() { return !presets.loading(); });
+        maxStallMs([&]() { presets.selectPreset(0); }, [&]() { return allReady(); });
     QCOMPARE(engine.channelAt(0)->filePath(), m_tracksA.at(0));
     qInfo("switch preset with %d new tracks: main thread blocked for %lld ms (target %lld ms)",
           k_PresetChannels, stall, k_TargetStallMs);
-    QEXPECT_FAIL("", "El cambio de preset decodifica en el hilo principal; se corrige en la fase 2",
-                 Continue);
     QVERIFY2(stall <= k_TargetStallMs, qPrintable(QStringLiteral("%1 ms").arg(stall)));
 }
 

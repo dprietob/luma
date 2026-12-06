@@ -50,6 +50,7 @@ add_library(mixer_engine STATIC
     src/engine/flows/FlowNodeConfig.cpp
     src/engine/flows/FlowPlayer.cpp
     src/engine/backend/AudioFileDecoder.cpp
+    src/engine/backend/DecodeService.cpp
     src/engine/backend/PortAudioBackend.cpp
     src/engine/dsp/Reverb.cpp
     src/engine/dsp/Delay.cpp
@@ -85,6 +86,7 @@ qt_add_qml_module(luma
         src/qml/components/FlowList.qml
         src/qml/components/MixerView.qml
         src/qml/components/WelcomeScreen.qml
+        src/qml/components/MissingTracksDialog.qml
         src/qml/components/SplashScreen.qml
         src/qml/components/TrackList.qml
         src/qml/components/WindowButtons.qml

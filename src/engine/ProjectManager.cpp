@@ -3,11 +3,14 @@
 
 #include "ProjectManager.h"
 
+#include "PresetManager.h"
+
 #include "AppSettings.h"
 #include "SessionManager.h"
 #include "TrackLibrary.h"
 
 #include <QDir>
+#include <QDirIterator>
 #include <QFileInfo>
 #include <QLoggingCategory>
 
@@ -130,7 +133,79 @@ bool ProjectManager::openProject(const QString& projectFile)
     m_settings->setLastProject(m_projectPath);
     qCInfo(lcProject) << "opened project" << m_projectPath;
     setLoading(false);
+    refreshMissingTracks();
     return true;
+}
+
+void ProjectManager::setPresetManager(PresetManager* presets) { m_presets = presets; }
+
+QStringList ProjectManager::missingTracks() const { return m_missingTracks; }
+
+void ProjectManager::refreshMissingTracks()
+{
+    QStringList missing = m_trackLibrary->missingTracks();
+    if (m_presets) {
+        const QStringList used = m_presets->allTrackPaths();
+        for (const QString& path : used)
+            if (!QFileInfo::exists(path) && !missing.contains(path)) missing << path;
+    }
+    missing.sort();
+    if (missing == m_missingTracks) return;
+    m_missingTracks = missing;
+    if (!m_missingTracks.isEmpty())
+        qCWarning(lcProject) << m_missingTracks.size() << "track(s) missing in" << m_projectPath;
+    emit missingTracksChanged();
+}
+
+bool ProjectManager::relocatePath(const QString& oldPath, const QString& newFile)
+{
+    // Si la pista solo estaba en algún preset (no en la biblioteca), se
+    // importa igualmente.
+    const QString newPath = m_trackLibrary->relocateTrack(oldPath, newFile);
+    if (newPath.isEmpty()) return false;
+    if (m_presets) m_presets->replaceTrackPath(oldPath, newPath);
+    return true;
+}
+
+bool ProjectManager::relocateTrack(const QString& oldPath, const QUrl& newFile)
+{
+    if (!newFile.isLocalFile()) {
+        emit errorOccurred(tr("Only local files are supported."));
+        return false;
+    }
+    const bool ok = relocatePath(oldPath, newFile.toLocalFile());
+    if (!ok) emit errorOccurred(tr("Could not use the file: %1").arg(newFile.toLocalFile()));
+    refreshMissingTracks();
+    return ok;
+}
+
+int ProjectManager::relocateFromFolder(const QUrl& folder)
+{
+    if (!folder.isLocalFile()) return 0;
+    QHash<QString, QString> byName; // nombre de archivo → ruta que falta
+    for (const QString& missing : std::as_const(m_missingTracks))
+        byName.insert(QFileInfo(missing).fileName(), missing);
+
+    int found = 0;
+    QDirIterator it(folder.toLocalFile(), QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext() && !byName.isEmpty()) {
+        const QString candidate = it.next();
+        const QString name = it.fileName();
+        const auto match = byName.constFind(name);
+        if (match == byName.constEnd()) continue;
+        if (relocatePath(match.value(), candidate)) ++found;
+        byName.remove(name);
+    }
+    refreshMissingTracks();
+    qCInfo(lcProject) << "relocated" << found << "track(s) from" << folder.toLocalFile();
+    return found;
+}
+
+void ProjectManager::dismissMissingTracks()
+{
+    if (m_missingTracks.isEmpty()) return;
+    m_missingTracks.clear();
+    emit missingTracksChanged();
 }
 
 bool ProjectManager::openProjectFromUrl(const QUrl& url)
@@ -146,6 +221,7 @@ void ProjectManager::closeProject()
 {
     if (!hasProject()) return;
     m_session->save();
+    dismissMissingTracks();
     m_projectPath.clear();
     m_projectDir.clear();
     m_projectName.clear();

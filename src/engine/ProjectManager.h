@@ -4,6 +4,7 @@
 #pragma once
 
 #include <QObject>
+#include <QStringList>
 #include <QString>
 #include <QStringList>
 #include <QUrl>
@@ -12,6 +13,7 @@
 class SessionManager;
 class TrackLibrary;
 class AppSettings;
+class PresetManager;
 
 class ProjectManager final : public QObject
 {
@@ -22,6 +24,8 @@ class ProjectManager final : public QObject
     Q_PROPERTY(QString projectPath READ projectPath NOTIFY projectChanged FINAL)
     Q_PROPERTY(QVariantList recentProjects READ recentProjects NOTIFY recentProjectsChanged FINAL)
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged FINAL)
+    // Pistas del proyecto cuyo archivo no está en disco al abrirlo.
+    Q_PROPERTY(QStringList missingTracks READ missingTracks NOTIFY missingTracksChanged FINAL)
 
 public:
     ProjectManager(SessionManager* session, TrackLibrary* trackLibrary, AppSettings* settings,
@@ -34,6 +38,16 @@ public:
     [[nodiscard]] bool loading() const;
 
     void setLoading(bool loading);
+    void setPresetManager(PresetManager* presets);
+
+    [[nodiscard]] QStringList missingTracks() const;
+    // Sustituye una pista que falta por otro archivo (se copia al proyecto).
+    Q_INVOKABLE bool relocateTrack(const QString& oldPath, const QUrl& newFile);
+    // Busca en una carpeta (y subcarpetas) archivos con el mismo nombre que
+    // las pistas que faltan y los recoloca. Devuelve cuántas ha encontrado.
+    Q_INVOKABLE int relocateFromFolder(const QUrl& folder);
+    // Cierra el aviso sin recolocar (las rutas se conservan en el proyecto).
+    Q_INVOKABLE void dismissMissingTracks();
 
     Q_INVOKABLE bool createProject(const QString& location, const QString& name);
     Q_INVOKABLE bool createProjectFromUrl(const QUrl& locationUrl, const QString& name);
@@ -49,15 +63,20 @@ signals:
     void projectChanged();
     void recentProjectsChanged();
     void loadingChanged();
+    void missingTracksChanged();
     void errorOccurred(const QString& message);
 
 private:
     void applyProject(const QString& projectFile);
     void pushRecent(const QString& projectFile);
+    void refreshMissingTracks();
+    bool relocatePath(const QString& oldPath, const QString& newFile);
 
     SessionManager* m_session;
     TrackLibrary* m_trackLibrary;
     AppSettings* m_settings;
+    PresetManager* m_presets { nullptr };
+    QStringList m_missingTracks;
 
     QString m_projectPath;
     QString m_projectDir;

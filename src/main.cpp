@@ -63,6 +63,7 @@ int main(int argc, char* argv[])
     auto projectManager = std::make_unique<ProjectManager>(sessionManager.get(), trackLibrary.get(),
                                                            appSettings.get());
     sessionManager->setAudioDeviceManager(audioDevices.get());
+    projectManager->setPresetManager(presetManager.get());
     sessionManager->setFlowManager(flowManager.get());
 
     auto translator = std::make_unique<QTranslator>();

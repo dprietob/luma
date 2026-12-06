@@ -2,6 +2,7 @@
 // Copyright (C) 2025 Luma Contributors
 
 #include "AppSettings.h"
+#include "AudioChannel.h"
 #include "AudioEngine.h"
 #include "MasterBus.h"
 #include "PresetManager.h"
@@ -14,6 +15,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -39,6 +41,8 @@ private slots:
     void should_copyTrackIntoTracklistWithRelativePath();
     void should_reopenProjectAfterOriginalDeleted();
     void should_listRecentProjects();
+    void should_keepMissingTracks_withSavedDuration();
+    void should_detectAndRelocateMissingTracks_fromFolder();
 };
 
 void TstProject::should_createProjectDirsAndFile()
@@ -158,6 +162,89 @@ void TstProject::should_listRecentProjects()
     QVERIFY(!recent.isEmpty());
     QCOMPARE(recent.first().toMap().value(QStringLiteral("name")).toString(),
              QStringLiteral("Recent1"));
+}
+
+void TstProject::should_keepMissingTracks_withSavedDuration()
+{
+    TrackLibrary lib;
+    const QString gone = QStringLiteral("/no/such/dir/ambient.wav");
+    QVERIFY(lib.restoreTrack(gone, 123456));
+    QCOMPARE(lib.count(), 1);
+    QCOMPARE(lib.durationOf(gone), 123456);
+    QCOMPARE(lib.missingTracks(), QStringList { gone });
+    QVERIFY(lib.data(lib.index(0), TrackLibrary::MissingRole).toBool());
+    QCOMPARE(lib.trackDurations().value(gone), 123456);
+}
+
+void TstProject::should_detectAndRelocateMissingTracks_fromFolder()
+{
+    QTemporaryDir dir;
+    QTemporaryDir external;
+    const QString src = makeWav(external.filePath(QStringLiteral("rain.wav")));
+    const QString projDir = QDir(dir.path()).filePath(QStringLiteral("R"));
+    const QString projectFile = QDir(projDir).filePath(QStringLiteral("R.luma"));
+    QString copied;
+
+    {
+        MockAudioBackend backend;
+        MasterBus master(&backend);
+        TrackLibrary lib;
+        AudioEngine engine(&backend, &master, &lib);
+        PresetManager presets(&engine, &master);
+        SessionManager session(&lib, &presets);
+        AppSettings settings;
+        ProjectManager pm(&session, &lib, &settings);
+        pm.setPresetManager(&presets);
+
+        QVERIFY(pm.createProject(dir.path(), QStringLiteral("R")));
+        QVERIFY(lib.addFile(src));
+        copied = lib.trackPaths().first();
+        QVERIFY(engine.bindTrack(0, copied));
+        QVERIFY(pm.save());
+    }
+
+    // La duración conocida se guarda para no tener que sondear al abrir.
+    {
+        QFile f(projectFile);
+        QVERIFY(f.open(QIODevice::ReadOnly));
+        QVERIFY(QJsonDocument::fromJson(f.readAll())
+                    .object()
+                    .contains(QStringLiteral("trackDurationsMs")));
+    }
+
+    // Se pierde la copia del proyecto; aparece una con el mismo nombre en otra carpeta.
+    QVERIFY(QFile::remove(copied));
+    QTemporaryDir found;
+    QVERIFY(QDir(found.path()).mkpath(QStringLiteral("sub")));
+    makeWav(QDir(found.path()).filePath(QStringLiteral("sub/rain.wav")));
+
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+    SessionManager session(&lib, &presets);
+    AppSettings settings;
+    ProjectManager pm(&session, &lib, &settings);
+    pm.setPresetManager(&presets);
+
+    QVERIFY(pm.openProject(projectFile));
+    QCOMPARE(lib.count(), 1);
+    QCOMPARE(pm.missingTracks(), QStringList { copied });
+    QCOMPARE(engine.channelAt(0)->filePath(), copied);
+    QCOMPARE(engine.channelAt(0)->loadState(), int(AudioChannel::LoadError));
+
+    QSignalSpy spy(&pm, &ProjectManager::missingTracksChanged);
+    QCOMPARE(pm.relocateFromFolder(QUrl::fromLocalFile(found.path())), 1);
+    QVERIFY(pm.missingTracks().isEmpty());
+    QCOMPARE(spy.count(), 1);
+    QVERIFY(lib.missingTracks().isEmpty());
+
+    // La pista vuelve a copiarse dentro del proyecto y el canal la recarga.
+    const QString relocated = engine.channelAt(0)->filePath();
+    QVERIFY(relocated.startsWith(QDir(projDir).filePath(QStringLiteral("tracklist"))));
+    QVERIFY(QFileInfo::exists(relocated));
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
 }
 
 QTEST_MAIN(TstProject)

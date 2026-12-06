@@ -11,6 +11,6 @@ CButton {
     symbol: qsTr("P%1").arg(presetButton.index + 1)
     fontSmall: true
     highlighted: presetButton.active
-    enabled: !presetManager.loading && !flowManager.running
+    enabled: !flowManager.running
     onClicked: presetButton.activationRequested(index)
 }

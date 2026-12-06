@@ -57,6 +57,8 @@ PortAudioBackend::PortAudioBackend(QObject* parent)
         route.master.reset(m_channelMasterVolume.load(k_Relaxed));
     }
     m_rtList.store(new VoiceList(), std::memory_order_seq_cst);
+    m_decoder = new DecodeService(this);
+    m_clock.start();
 
     m_vuTimer = new QTimer(this);
     m_vuTimer->setInterval(k_VuIntervalMs);
@@ -66,6 +68,7 @@ PortAudioBackend::PortAudioBackend(QObject* parent)
 PortAudioBackend::~PortAudioBackend()
 {
     shutdown();
+    m_decoder->waitForIdle();
     // Sin streams abiertos ningún hilo de audio puede estar leyendo la lista.
     delete m_rtList.exchange(nullptr, std::memory_order_seq_cst);
     for (Retired& retired : m_retired) delete retired.list;
@@ -314,7 +317,10 @@ void PortAudioBackend::publishVoiceList(std::shared_ptr<Voice> removed)
     {
         QMutexLocker lock(&m_voiceMutex);
         list->voices.reserve(static_cast<size_t>(m_voices.size()));
-        for (const auto& voice : std::as_const(m_voices)) list->voices.push_back(voice.get());
+        // Solo las voces con audio: las que aún cargan no son visibles para el
+        // hilo de audio hasta que terminan (audio no cambia una vez publicada).
+        for (const auto& voice : std::as_const(m_voices))
+            if (voice->audio) list->voices.push_back(voice.get());
     }
 
     Retired retired;
@@ -353,102 +359,83 @@ int PortAudioBackend::pendingReclaims() const { return static_cast<int>(m_retire
 
 int PortAudioBackend::nextVoiceId() { return m_nextVoiceId++; }
 
-// --- Caché de decodificación (hilo de control) ---
+// --- Carga de voces (hilo de control) ---
 
-QString PortAudioBackend::cacheKey(const QString& filePath) const
+void PortAudioBackend::setDecodeCacheBytes(qint64 bytes) { m_decoder->setCacheBytes(bytes); }
+
+DecodeService* PortAudioBackend::decodeService() const { return m_decoder; }
+
+std::shared_ptr<PortAudioBackend::Voice> PortAudioBackend::createVoice(const QString& filePath)
 {
-    return filePath + QLatin1Char('@') + QString::number(static_cast<int>(m_outputSampleRate));
-}
-
-std::shared_ptr<const DecodedAudio> PortAudioBackend::cachedDecode(const QString& key)
-{
-    const auto it = m_decodeCache.constFind(key);
-    if (it == m_decodeCache.constEnd()) return nullptr;
-    m_decodeCacheOrder.removeOne(key);
-    m_decodeCacheOrder.prepend(key);
-    return it.value();
-}
-
-void PortAudioBackend::cacheStore(const QString& key,
-                                  const std::shared_ptr<const DecodedAudio>& audio)
-{
-    const qint64 bytes = static_cast<qint64>(audio->samples.size() * sizeof(float));
-
-    if (m_decodeCache.contains(key)) {
-        m_decodeCacheBytes -=
-            static_cast<qint64>(m_decodeCache.value(key)->samples.size() * sizeof(float));
-        m_decodeCacheOrder.removeOne(key);
-    }
-    m_decodeCache.insert(key, audio);
-    m_decodeCacheOrder.prepend(key);
-    m_decodeCacheBytes += bytes;
-
-    while (m_decodeCacheBytes > m_decodeCacheMaxBytes && !m_decodeCacheOrder.isEmpty()) {
-        const QString victim = m_decodeCacheOrder.takeLast();
-        m_decodeCacheBytes -=
-            static_cast<qint64>(m_decodeCache.value(victim)->samples.size() * sizeof(float));
-        m_decodeCache.remove(victim);
-    }
-}
-
-void PortAudioBackend::setDecodeCacheBytes(qint64 bytes)
-{
-    m_decodeCacheMaxBytes = std::max<qint64>(0, bytes);
-    while (m_decodeCacheBytes > m_decodeCacheMaxBytes && !m_decodeCacheOrder.isEmpty()) {
-        const QString victim = m_decodeCacheOrder.takeLast();
-        m_decodeCacheBytes -=
-            static_cast<qint64>(m_decodeCache.value(victim)->samples.size() * sizeof(float));
-        m_decodeCache.remove(victim);
-    }
-}
-
-std::shared_ptr<const DecodedAudio> PortAudioBackend::decodeForOutput(const QString& filePath,
-                                                                      QString* error)
-{
-    const QString key = cacheKey(filePath);
-    if (auto cached = cachedDecode(key)) return cached;
-    std::optional<DecodedAudio> decoded =
-        AudioFileDecoder::decode(filePath, static_cast<int>(m_outputSampleRate), error);
-    if (!decoded) return nullptr;
-    auto audio = std::make_shared<const DecodedAudio>(std::move(*decoded));
-    cacheStore(key, audio);
-    return audio;
+    auto voice = std::make_shared<Voice>();
+    voice->filePath = filePath;
+    voice->fx = std::make_unique<VoiceEffects>(static_cast<int>(m_outputSampleRate));
+    voice->seenPanic = m_panicSeq.load(k_Relaxed);
+    QMutexLocker lock(&m_voiceMutex);
+    voice->id = nextVoiceId();
+    m_voices.insert(voice->id, voice);
+    return voice;
 }
 
 void PortAudioBackend::preloadDecode(const QString& filePath)
 {
     if (filePath.isEmpty()) return;
-    QString error;
-    if (!decodeForOutput(filePath, &error))
-        qCWarning(lcPortAudio) << "preload decode failed for" << filePath << ":" << error;
+    m_decoder->decodeAsync(filePath, static_cast<int>(m_outputSampleRate),
+                           [this, filePath](const DecodeService::Audio& audio, const QString&) {
+                               emit preloadFinished(filePath, audio != nullptr);
+                           });
 }
 
 int PortAudioBackend::loadSource(const QString& filePath)
 {
     QString error;
-    std::shared_ptr<const DecodedAudio> audio = decodeForOutput(filePath, &error);
+    const DecodeService::Audio audio =
+        m_decoder->decodeSync(filePath, static_cast<int>(m_outputSampleRate), &error);
     if (!audio) {
         qCWarning(lcPortAudio) << "decode failed for" << filePath << ":" << error;
         return k_InvalidVoice;
     }
-
-    auto voice = std::make_shared<Voice>();
-    voice->filePath = filePath;
+    const auto voice = createVoice(filePath);
     voice->audio = audio;
-    voice->fx = std::make_unique<VoiceEffects>(static_cast<int>(m_outputSampleRate));
-    voice->seenPanic = m_panicSeq.load(k_Relaxed);
-
-    int id = k_InvalidVoice;
-    {
-        QMutexLocker lock(&m_voiceMutex);
-        id = nextVoiceId();
-        voice->id = id;
-        m_voices.insert(id, voice);
-    }
     publishVoiceList();
-    qCInfo(lcPortAudio) << "loaded voice" << id << ":" << filePath << "at" << audio->sampleRate
-                        << "Hz," << audio->frameCount() << "frames";
+    qCInfo(lcPortAudio) << "loaded voice" << voice->id << ":" << filePath << "at"
+                        << audio->sampleRate << "Hz," << audio->frameCount() << "frames";
+    return voice->id;
+}
+
+int PortAudioBackend::loadSourceAsync(const QString& filePath)
+{
+    const auto voice = createVoice(filePath);
+    const int id = voice->id;
+    m_decoder->decodeAsync(
+        filePath, static_cast<int>(m_outputSampleRate),
+        [this, id](const DecodeService::Audio& audio, const QString& error) {
+            onVoiceDecoded(id, audio, error);
+        },
+        [this, id](double progress) {
+            if (voiceFor(id)) emit voiceLoadProgress(id, static_cast<float>(progress));
+        });
     return id;
+}
+
+void PortAudioBackend::onVoiceDecoded(int voiceId, const DecodeService::Audio& audio,
+                                      const QString& error)
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return; // liberada mientras cargaba: el audio queda en caché
+    if (!audio) {
+        {
+            QMutexLocker lock(&m_voiceMutex);
+            m_voices.remove(voiceId);
+        }
+        emit voiceFailed(voiceId, error);
+        return;
+    }
+    voice->audio = audio;
+    publishVoiceList();
+    qCDebug(lcPortAudio) << "voice" << voiceId << "ready:" << voice->filePath << "at"
+                         << audio->sampleRate << "Hz," << audio->frameCount() << "frames";
+    emit voiceReady(voiceId);
 }
 
 void PortAudioBackend::releaseSource(int voiceId)
@@ -458,7 +445,38 @@ void PortAudioBackend::releaseSource(int voiceId)
         QMutexLocker lock(&m_voiceMutex);
         removed = m_voices.take(voiceId);
     }
+    m_orphanDeadlines.remove(voiceId);
     if (removed) publishVoiceList(std::move(removed));
+}
+
+void PortAudioBackend::fadeOutAndRelease(int voiceId, double seconds)
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return;
+    if (!voice->audio) {
+        releaseSource(voiceId); // aún cargando: no hay nada sonando
+        return;
+    }
+    const double s = std::max(0.0, seconds);
+    voice->releaseAfterRamp = true;
+    // Plazo de seguridad por si el audio no corre (sin dispositivo).
+    m_orphanDeadlines.insert(voiceId, m_clock.elapsed() + static_cast<qint64>(s * 1000.0) + 1000);
+    VoiceCommand c;
+    c.type = VoiceCommand::Ramp;
+    c.value = 0.0f;
+    c.amount = s;
+    c.curve = 0;
+    sendCommand(*voice, c);
+}
+
+void PortAudioBackend::releaseExpiredOrphans(const QList<int>& rampDone)
+{
+    if (m_orphanDeadlines.isEmpty()) return;
+    const qint64 now = m_clock.elapsed();
+    QList<int> expired;
+    for (auto it = m_orphanDeadlines.cbegin(); it != m_orphanDeadlines.cend(); ++it)
+        if (rampDone.contains(it.key()) || now >= it.value()) expired.append(it.key());
+    for (const int id : expired) releaseSource(id);
 }
 
 // --- Órdenes de transporte y volumen ---
@@ -529,12 +547,13 @@ void PortAudioBackend::cancelVoiceRamp(int voiceId)
 
 void PortAudioBackend::setVoicePlayhead(int voiceId, double seconds)
 {
+    // En segundos: la voz puede estar aún cargando y no conocer su audio. El
+    // hilo de audio lo convierte a frames al aplicarlo.
     const auto voice = voiceFor(voiceId);
-    if (!voice || !voice->audio || voice->audio->sampleRate <= 0) return;
-    const double frames = static_cast<double>(voice->audio->frameCount());
+    if (!voice) return;
     VoiceCommand c;
     c.type = VoiceCommand::Seek;
-    c.amount = std::clamp(seconds * voice->audio->sampleRate, 0.0, frames);
+    c.amount = std::max(0.0, seconds);
     sendCommand(*voice, c);
 }
 
@@ -620,6 +639,12 @@ QList<float> PortAudioBackend::voiceWaveform(int voiceId, int buckets) const
     QList<float> peaks;
     const auto voice = voiceFor(voiceId);
     if (!voice || !voice->audio || buckets <= 0) return peaks;
+    // La forma de onda por defecto ya viene calculada del hilo de decodificación.
+    if (buckets == DecodedAudio::k_WaveformBuckets && !voice->audio->waveform.empty()) {
+        peaks.reserve(buckets);
+        for (const float p : voice->audio->waveform) peaks.append(p);
+        return peaks;
+    }
 
     const std::vector<float>& s = voice->audio->samples;
     const std::int64_t frames = voice->audio->frameCount();
@@ -764,7 +789,8 @@ void PortAudioBackend::applyCommands(Voice& voice)
             if (voice.rampRunning) finishRamp(voice.volume);
             break;
         case VoiceCommand::Seek:
-            voice.readPos = std::clamp(c.amount, 0.0, static_cast<double>(frames));
+            voice.readPos = std::clamp(c.amount * (voice.audio ? voice.audio->sampleRate : 0), 0.0,
+                                       static_cast<double>(frames));
             voice.positionFrames.store(voice.readPos, k_Relaxed);
             break;
         case VoiceCommand::SetVolume: finishRamp(c.value); break;
@@ -1031,6 +1057,7 @@ void PortAudioBackend::onVuTimerTick()
         bool rampFinished;
     };
     QVarLengthArray<Report, 64> reports;
+    QList<int> orphanRampsDone;
     {
         QMutexLocker lock(&m_voiceMutex);
         for (const auto& voice : std::as_const(m_voices)) {
@@ -1051,6 +1078,10 @@ void PortAudioBackend::onVuTimerTick()
         }
     }
     for (const Report& r : reports) {
+        if (m_orphanDeadlines.contains(r.id)) {
+            if (r.rampFinished) orphanRampsDone.append(r.id);
+            continue; // voz huérfana: ya no es de ningún canal
+        }
         emit vuLevelReady(r.id, r.left, r.right);
         emit voicePositionReady(r.id, r.position);
         if (r.reportVolume) emit voiceVolumeReady(r.id, r.volume);
@@ -1081,6 +1112,7 @@ void PortAudioBackend::onVuTimerTick()
         }
     }
 
+    releaseExpiredOrphans(orphanRampsDone);
     checkStreamHealth();
     reclaim();
 }

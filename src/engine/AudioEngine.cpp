@@ -43,6 +43,14 @@ AudioEngine::AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibr
             Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::voiceRampFinished, this,
             &AudioEngine::onBackendVoiceRampFinished, Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceReady, this, &AudioEngine::onBackendVoiceReady,
+            Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceFailed, this, &AudioEngine::onBackendVoiceFailed,
+            Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceLoadProgress, this,
+            &AudioEngine::onBackendVoiceLoadProgress, Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::preloadFinished, this,
+            &AudioEngine::onBackendPreloadFinished, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::errorOccurred, this, &AudioEngine::errorOccurred,
             Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::limiterReductionReady, m_masterBus,
@@ -212,33 +220,30 @@ bool AudioEngine::warming() const { return m_warming; }
 
 void AudioEngine::warmTrackCache()
 {
-    if (!m_warmTimer) {
-        m_warmTimer = new QTimer(this);
-        m_warmTimer->setInterval(0);
-        connect(m_warmTimer, &QTimer::timeout, this, &AudioEngine::onWarmTick);
+    // Decodifica todas las pistas del proyecto en segundo plano; la interfaz
+    // sigue respondiendo y `warming` indica cuándo termina.
+    const QStringList paths = m_trackLibrary->trackPaths();
+    for (const QString& path : paths) {
+        if (m_warmPending.contains(path)) continue;
+        m_warmPending.insert(path);
+        m_backend->preloadDecode(path);
     }
-    m_warmQueue = m_trackLibrary->trackPaths();
-    if (m_warmQueue.isEmpty()) return;
-
-    if (!m_warming) {
-        m_warming = true;
+    const bool warming = !m_warmPending.isEmpty();
+    if (warming != m_warming) {
+        m_warming = warming;
         emit warmingChanged();
     }
-    m_warmTimer->start();
 }
 
-void AudioEngine::onWarmTick()
+void AudioEngine::onBackendPreloadFinished(const QString& filePath, bool ok)
 {
-    if (m_warmQueue.isEmpty()) {
-        m_warmTimer->stop();
-        if (m_warming) {
-            m_warming = false;
-            emit warmingChanged();
-        }
+    Q_UNUSED(ok)
+    if (!m_warmPending.remove(filePath)) return;
+    if (m_warmPending.isEmpty() && m_warming) {
+        m_warming = false;
         qCInfo(lcAudioEngine) << "decode cache warmed";
-        return;
+        emit warmingChanged();
     }
-    m_backend->preloadDecode(m_warmQueue.takeFirst());
 }
 
 void AudioEngine::stopAll()
@@ -289,6 +294,21 @@ void AudioEngine::onBackendVoiceVolume(int voiceId, float volume)
 void AudioEngine::onBackendVoiceRampFinished(int voiceId)
 {
     if (AudioChannel* ch = channelForVoice(voiceId)) ch->onEngineRampFinished();
+}
+
+void AudioEngine::onBackendVoiceReady(int voiceId)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onVoiceReady();
+}
+
+void AudioEngine::onBackendVoiceFailed(int voiceId, const QString& error)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onVoiceFailed(error);
+}
+
+void AudioEngine::onBackendVoiceLoadProgress(int voiceId, float progress)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onVoiceLoadProgress(progress);
 }
 
 // --- Helpers privados ---

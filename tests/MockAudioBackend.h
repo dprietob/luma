@@ -6,6 +6,7 @@
 #include "interfaces/IAudioBackend.h"
 
 #include <QHash>
+#include <QStringList>
 #include <QTimer>
 
 class MockAudioBackend final : public IAudioBackend
@@ -26,8 +27,39 @@ public:
         m_loaded.insert(id, filePath);
         return id;
     }
-    void preloadDecode(const QString& filePath) override { lastPreload = filePath; }
+    // Carga asíncrona simulada: voiceReady (o voiceFailed si la ruta está en
+    // failingPaths) llega tras asyncLoadDelayMs.
+    int loadSourceAsync(const QString& filePath) override
+    {
+        const int id = m_nextVoiceId++;
+        m_loaded.insert(id, filePath);
+        ++asyncLoads;
+        const bool fail = failingPaths.contains(filePath);
+        QTimer::singleShot(asyncLoadDelayMs, this, [this, id, fail]() {
+            if (!m_loaded.contains(id)) return;
+            if (fail) {
+                m_loaded.remove(id);
+                emit voiceFailed(id, QStringLiteral("simulated decode failure"));
+            } else {
+                emit voiceReady(id);
+            }
+        });
+        return id;
+    }
+    void preloadDecode(const QString& filePath) override
+    {
+        lastPreload = filePath;
+        ++preloadCount;
+        QTimer::singleShot(0, this, [this, filePath]() { emit preloadFinished(filePath, true); });
+    }
     void releaseSource(int voiceId) override { m_loaded.remove(voiceId); }
+    void fadeOutAndRelease(int voiceId, double seconds) override
+    {
+        lastFadeOutRelease = voiceId;
+        lastFadeOutReleaseSeconds = seconds;
+        m_loaded.remove(voiceId);
+    }
+    [[nodiscard]] bool isLoaded(int voiceId) const { return m_loaded.contains(voiceId); }
 
     void playVoice(int voiceId, bool restart) override
     {
@@ -114,6 +146,12 @@ public:
     double lastRegionEnd { 1.0 };
     double lastPlayhead { -1.0 };
     QString lastPreload;
+    int preloadCount { 0 };
+    int asyncLoads { 0 };
+    int asyncLoadDelayMs { 0 };
+    QStringList failingPaths;
+    int lastFadeOutRelease { k_InvalidVoice };
+    double lastFadeOutReleaseSeconds { -1.0 };
     int lastRampVoice { k_InvalidVoice };
     float lastRampTarget { -1.0f };
     double lastRampSeconds { -1.0 };

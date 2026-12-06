@@ -29,11 +29,25 @@ public:
 
     virtual void shutdown() = 0;
 
+    // Carga síncrona: decodifica en el hilo que llama. Solo para tests y
+    // herramientas; la aplicación usa loadSourceAsync().
     [[nodiscard]] virtual int loadSource(const QString& filePath) = 0;
 
+    // Carga en segundo plano: devuelve el id de la voz enseguida y emite
+    // voiceReady() o voiceFailed() al terminar. Las órdenes que reciba la voz
+    // mientras tanto (volumen, play, salto…) se aplican en cuanto esté lista.
+    [[nodiscard]] virtual int loadSourceAsync(const QString& filePath) = 0;
+
+    // Decodifica el archivo en segundo plano para tenerlo en caché; emite
+    // preloadFinished() al terminar.
     virtual void preloadDecode(const QString& filePath) = 0;
 
     virtual void releaseSource(int voiceId) = 0;
+
+    // Funde la voz a silencio en `seconds` y la libera al terminar. La voz
+    // deja de pertenecer a quien la pidió: no se emiten más avisos con su id
+    // que deban atenderse (cambio de preset con fundido).
+    virtual void fadeOutAndRelease(int voiceId, double seconds) = 0;
 
     virtual void playVoice(int voiceId, bool restart) = 0;
     virtual void stopVoice(int voiceId) = 0;
@@ -88,6 +102,12 @@ signals:
     void voicePositionReady(int voiceId, float position);
 
     void voiceFinished(int voiceId);
+
+    // Carga asíncrona.
+    void voiceReady(int voiceId);
+    void voiceFailed(int voiceId, const QString& error);
+    void voiceLoadProgress(int voiceId, float progress);
+    void preloadFinished(const QString& filePath, bool ok);
 
     // Volumen real de una voz mientras el motor la funde (unas 30 veces por
     // segundo), para que la interfaz muestre el fader moviéndose.

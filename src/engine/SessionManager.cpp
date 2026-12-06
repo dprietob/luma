@@ -8,9 +8,7 @@
 #include "TrackLibrary.h"
 #include "flows/FlowManager.h"
 
-#include <QCoreApplication>
 #include <QDir>
-#include <QEventLoop>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -85,6 +83,14 @@ void mapChannelPaths(QJsonObject& root, const std::function<QString(const QStrin
     for (qsizetype i = 0; i < tracks.size(); ++i) tracks[i] = fn(tracks.at(i).toString());
     root[QStringLiteral("tracks")] = tracks;
 
+    if (root.contains(QStringLiteral("trackDurationsMs"))) {
+        const QJsonObject durations = root.value(QStringLiteral("trackDurationsMs")).toObject();
+        QJsonObject mapped;
+        for (auto it = durations.constBegin(); it != durations.constEnd(); ++it)
+            mapped[fn(it.key())] = it.value();
+        root[QStringLiteral("trackDurationsMs")] = mapped;
+    }
+
     QJsonArray presets = root.value(QStringLiteral("presets")).toArray();
     for (qsizetype p = 0; p < presets.size(); ++p) {
         QJsonObject preset = presets.at(p).toObject();
@@ -133,6 +139,13 @@ QJsonObject SessionManager::toJson() const
     for (const QString& p : trackPaths) tracks.append(p);
     root[QStringLiteral("tracks")] = tracks;
 
+    // Duraciones guardadas: al abrir el proyecto no hay que volver a medirlas.
+    QJsonObject durations;
+    const QHash<QString, int> known = m_trackLibrary->trackDurations();
+    for (auto it = known.constBegin(); it != known.constEnd(); ++it)
+        durations[it.key()] = it.value();
+    root[QStringLiteral("trackDurationsMs")] = durations;
+
     const QJsonObject presets = m_presetManager->toJson();
     for (auto it = presets.constBegin(); it != presets.constEnd(); ++it)
         root[it.key()] = it.value();
@@ -158,15 +171,16 @@ void SessionManager::applyJson(const QJsonObject& root)
 
     const QJsonArray libraryPaths = root[QStringLiteral("trackLibraryPaths")].toArray();
     for (const QJsonValue& v : libraryPaths) m_trackLibrary->scanDirectory(v.toString());
+    // Sin processEvents: restaurar pistas ya no decodifica ni mide duraciones
+    // en el hilo principal (las que falten se miden en segundo plano).
     const QJsonArray tracks = root[QStringLiteral("tracks")].toArray();
-    const int trackTotal = tracks.size();
-    int trackDone = 0;
+    const QJsonObject durations = root.value(QStringLiteral("trackDurationsMs")).toObject();
     for (const QJsonValue& v : tracks) {
-        m_trackLibrary->addFile(v.toString());
-        ++trackDone;
-        setLoadProgress(trackTotal > 0 ? 0.5 * trackDone / trackTotal : 0.5);
-        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents);
+        const QString path = v.toString();
+        m_trackLibrary->restoreTrack(
+            path, durations.contains(path) ? durations.value(path).toInt(-1) : -1);
     }
+    setLoadProgress(0.5);
 
     if (m_audioDevices) {
         const QJsonObject outs = root.value(QStringLiteral("audioOutputs")).toObject();
