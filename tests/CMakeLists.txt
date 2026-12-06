@@ -47,3 +47,18 @@ add_mixer_test(tst_flow)
 
 # Proyectos (.luma): creación de carpeta, copia de pistas, rutas relativas y recientes.
 add_mixer_test(tst_project)
+
+# Congelación de la interfaz (Fase 0 del plan 2.0): mide cuánto se bloquea el
+# hilo principal al asignar una pista larga y al cambiar de preset.
+add_mixer_test(tst_responsiveness)
+target_sources(tst_responsiveness PRIVATE TestAudio.h)
+target_link_libraries(tst_responsiveness PRIVATE PkgConfig::SNDFILE)
+set_tests_properties(tst_responsiveness PROPERTIES TIMEOUT 300)
+
+# Banco de pruebas del motor: renderiza N voces con efectos sin dispositivo de
+# audio y mide el tiempo por bloque. Se ejecuta a mano o en la CI; aquí solo se
+# registra una pasada corta para que siga compilando y funcionando.
+qt_add_executable(bench_engine bench_engine.cpp TestAudio.h)
+target_include_directories(bench_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(bench_engine PRIVATE mixer_engine PkgConfig::SNDFILE)
+add_test(NAME bench_engine_smoke COMMAND bench_engine --voices 4 --seconds 1)
