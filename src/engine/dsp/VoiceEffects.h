@@ -13,6 +13,7 @@
 
 #include <array>
 #include <atomic>
+#include <cstdint>
 
 class VoiceEffects
 {
@@ -25,6 +26,8 @@ public:
     void setPitch(bool enabled, float semitones);
     void setSpeed(bool enabled, float tempo);
     void setEq(bool enabled, const float* gainsDb, int count);
+    // Orden de la cadena: permutación de fx::Stage (EQ, distorsión, delay, reverb).
+    void setChainOrder(const int* order, int count);
 
     // --- Hilo de audio ---
     [[nodiscard]] bool timeStretchActive() const;
@@ -70,4 +73,8 @@ private:
 
     std::atomic<bool> m_eqEnabled { false };
     std::array<std::atomic<float>, fx::k_EqBandCount> m_eqGains {};
+    // Cuatro etapas de 4 bits, la primera en los bits bajos.
+    std::atomic<std::uint32_t> m_chainOrder { fx::k_DefaultChainOrder };
+
+    void processStage(int stage, float* interleavedStereo, int frames);
 };

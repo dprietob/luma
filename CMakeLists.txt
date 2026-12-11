@@ -75,106 +75,63 @@ target_compile_options(mixer_engine PRIVATE -Wall -Wextra -Wpedantic)
 # (src/QmlTypes.h, QML_FOREIGN).
 qt_extract_metatypes(mixer_engine)
 
+# --- Interfaz (módulo QML "Luma") ---
+# Biblioteca estática con su plugin: la usan la aplicación y las pruebas QML.
+# Contiene los singletons del motor (QmlTypes.h), los elementos con pintado
+# propio (medidores, fader, forma de onda) y toda la interfaz de src/qml2.
+file(GLOB_RECURSE LUMA_QML_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+    CONFIGURE_DEPENDS src/qml2/*.qml)
+# Singletons QML (pragma Singleton): deben marcarse antes de qt_add_qml_module.
+set_source_files_properties(src/qml2/style/Theme.qml src/qml2/style/Icons.qml
+    src/qml2/style/FadeModes.qml src/qml2/style/Fmt.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_library(luma_qml STATIC)
+qt_add_qml_module(luma_qml
+    URI Luma
+    VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Luma
+    DEPENDENCIES QtQuick
+    SOURCES
+        src/QmlTypes.h
+        src/engine/ui/DbScale.h src/engine/ui/DbScale.cpp
+        src/engine/ui/MeterItem.h src/engine/ui/MeterItem.cpp
+        src/engine/ui/FaderItem.h src/engine/ui/FaderItem.cpp
+        src/engine/ui/WaveformItem.h src/engine/ui/WaveformItem.cpp
+    QML_FILES ${LUMA_QML_FILES}
+)
+target_include_directories(luma_qml PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/src/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/ui)
+target_link_libraries(luma_qml PUBLIC mixer_engine Qt6::Quick Qt6::QuickControls2)
+target_compile_options(luma_qml PRIVATE -Wall -Wextra -Wpedantic)
+
+# Tipografías de la interfaz (Inter y JetBrains Mono, licencia OFL, subconjunto
+# latino) en :/fonts; main.cpp las registra antes de cargar la interfaz.
+qt_add_resources(luma_qml "luma_fonts"
+    PREFIX "/fonts"
+    BASE   "assets/fonts"
+    FILES
+        assets/fonts/inter-400.ttf
+        assets/fonts/inter-500.ttf
+        assets/fonts/inter-600.ttf
+        assets/fonts/inter-700.ttf
+        assets/fonts/inter-800.ttf
+        assets/fonts/jetbrains-mono-500.ttf
+        assets/fonts/jetbrains-mono-700.ttf
+)
+qt_add_resources(luma_qml "luma_images"
+    PREFIX "/icons"
+    BASE   "assets/icons"
+    FILES  assets/icons/luma_128.png
+)
+
 # --- Aplicación ---
 qt_add_executable(luma src/main.cpp)
 target_link_libraries(luma PRIVATE
-    mixer_engine Qt6::Gui Qt6::Quick Qt6::QuickControls2)
+    luma_qmlplugin mixer_engine Qt6::Gui Qt6::Quick Qt6::QuickControls2)
 target_include_directories(luma PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
-
-# Theme.qml y FadeModes.qml son singletons QML (pragma Singleton). Deben
-# marcarse ANTES de qt_add_qml_module para que el qmldir los declare como tales.
-set_source_files_properties(src/qml/style/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-set_source_files_properties(src/qml/style/FadeModes.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-
-qt_add_qml_module(luma
-    URI Luma
-    VERSION 1.0
-    SOURCES
-        src/QmlTypes.h
-    QML_FILES
-        src/qml/Main.qml
-        src/qml/components/FlowList.qml
-        src/qml/components/MixerView.qml
-        src/qml/components/WelcomeScreen.qml
-        src/qml/components/MissingTracksDialog.qml
-        src/qml/components/CueListDialog.qml
-        src/qml/components/SplashScreen.qml
-        src/qml/components/TrackList.qml
-        src/qml/components/WindowButtons.qml
-        src/qml/components/atomic/CButton.qml
-        src/qml/components/atomic/CMenu.qml
-        src/qml/components/atomic/CMenuItem.qml
-        src/qml/components/atomic/CTextField.qml
-        src/qml/components/atomic/ConfirmDialog.qml
-        src/qml/components/atomic/HFader.qml
-        src/qml/components/atomic/HSeparator.qml
-        src/qml/components/atomic/HSlider.qml
-        src/qml/components/atomic/HVuMeter.qml
-        src/qml/components/atomic/PanDial.qml
-        src/qml/components/atomic/VFader.qml
-        src/qml/components/atomic/VSeparator.qml
-        src/qml/components/atomic/VSlider.qml
-        src/qml/components/atomic/VVuMeter.qml
-        src/qml/components/channels/ChannelIndicator.qml
-        src/qml/components/channels/ChannelProgress.qml
-        src/qml/components/channels/ChannelsArea.qml
-        src/qml/components/channels/ChannelStrip.qml
-        src/qml/components/channels/EffectButtons.qml
-        src/qml/components/channels/EqDialog.qml
-        src/qml/components/channels/FadeButtons.qml
-        src/qml/components/channels/FxDialog.qml
-        src/qml/components/channels/ProgressDialog.qml
-        src/qml/components/channels/TransportButtons.qml
-        src/qml/components/flows/FlowEdgeConfigDialog.qml
-        src/qml/components/flows/FlowEditorDialog.qml
-        src/qml/components/flows/FlowNode.qml
-        src/qml/components/flows/FlowNodeConfigDialog.qml
-        src/qml/components/options/AudioOutputDialog.qml
-        src/qml/components/options/ChannelCountDialog.qml
-        src/qml/components/options/OptionsArea.qml
-        src/qml/components/options/PreferencesDialog.qml
-        src/qml/components/presets/PresetButton.qml
-        src/qml/components/presets/PresetDialog.qml
-        src/qml/components/presets/PresetsArea.qml
-        src/qml/components/toolbar/PanicButton.qml
-        src/qml/components/toolbar/Toolbar.qml
-        src/qml/style/Theme.qml
-        src/qml/style/FadeModes.qml
-    RESOURCE_PREFIX /qt/qml
-)
-
-# Recursos de imagen embebidos (iconos usados desde QML). Se compilan en el
-# binario y se referencian con URL qrc estable (qrc:/icons/...), independiente
-# del layout de ficheros, de modo que también funcionan en la app distribuida.
-qt_add_resources(luma "app_images"
-    PREFIX "/icons"
-    BASE   "assets/icons"
-    FILES
-        "assets/icons/thumb.svg"
-        "assets/icons/thumb_h.svg"
-        "assets/icons/devices.svg"
-        "assets/icons/effects.svg"
-        "assets/icons/equalizer.svg"
-        "assets/icons/fadein.svg"
-        "assets/icons/fadeout.svg"
-        "assets/icons/grid.svg"
-        "assets/icons/left.svg"
-        "assets/icons/luma_128.png"
-        "assets/icons/menu.svg"
-        "assets/icons/number.svg"
-        "assets/icons/pause.svg"
-        "assets/icons/play.svg"
-        "assets/icons/reorder.svg"
-        "assets/icons/repeat.svg"
-        "assets/icons/reset.svg"
-        "assets/icons/right.svg"
-        "assets/icons/settings.svg"
-        "assets/icons/stop.svg"
-        "assets/icons/minimize.svg"
-        "assets/icons/maximize.svg"
-        "assets/icons/restore.svg"
-        "assets/icons/close.svg"
-)
 
 # --- Traducciones (.po → .qm, embebidas en :/i18n) ---
 # Fuente de traducción: ficheros gettext .po en translations/ (aptos para Flathub/

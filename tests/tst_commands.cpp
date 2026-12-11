@@ -77,7 +77,10 @@ void TstCommands::qml_shouldNotMutateEngineDirectly()
                                  QStringLiteral("bindingsFor"), QStringLiteral("flowData"),
                                  QStringLiteral("presetName"), QStringLiteral("presetColor"),
                                  QStringLiteral("presetDirty"), QStringLiteral("cueData"),
-                                 QStringLiteral("normalizeOf"),
+                                 QStringLiteral("normalizeOf"), QStringLiteral("tagsOf"),
+                                 QStringLiteral("allTags"),
+                                 // Lectura de filas del modelo (biblioteca ordenada y filtrada).
+                                 QStringLiteral("index"), QStringLiteral("data"),
                                  // Mantenimiento de la caché (Preferencias), no es de la mezcla.
                                  QStringLiteral("warmTrackCache") };
     const QRegularExpression call(QStringLiteral(

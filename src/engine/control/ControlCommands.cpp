@@ -268,6 +268,22 @@ bool ControlCommands::selectChannel(int id)
     return done("selectChannel");
 }
 
+bool ControlCommands::selectNextChannel()
+{
+    const QList<int> order = m_engine->visibleOrder();
+    if (order.isEmpty()) return false;
+    const int at = static_cast<int>(order.indexOf(m_selected));
+    return selectChannel(order.at(at < 0 ? 0 : std::min(at + 1, int(order.size()) - 1)));
+}
+
+bool ControlCommands::selectPreviousChannel()
+{
+    const QList<int> order = m_engine->visibleOrder();
+    if (order.isEmpty()) return false;
+    const int at = static_cast<int>(order.indexOf(m_selected));
+    return selectChannel(order.at(at < 0 ? 0 : std::max(at - 1, 0)));
+}
+
 // --- Presets ---
 
 bool ControlCommands::selectPreset(int index)
@@ -568,6 +584,19 @@ bool ControlCommands::setEqBand(int id, int band, double gainDb)
         [&](AudioChannel* c) { c->effects()->setEqBandGain(band, static_cast<float>(gainDb)); });
 }
 
+bool ControlCommands::setChainOrder(int id, const QStringList& order)
+{
+    AudioChannel* ch = channel(id);
+    if (!ch) return false;
+    QStringList sorted = order;
+    sorted.sort();
+    QStringList expected = ChannelEffects::defaultChainOrder();
+    expected.sort();
+    if (sorted != expected) return false;
+    return changeEffects(id, tr("Effect order"), {}, "setChainOrder",
+                         [&](AudioChannel* c) { c->effects()->setChainOrder(order); });
+}
+
 bool ControlCommands::resetEffect(int id, const QString& which)
 {
     static const std::array<std::pair<const char*, void (ChannelEffects::*)()>, 6> k_Resets { {
@@ -693,6 +722,28 @@ bool ControlCommands::setNormalize(const QString& filePath, bool normalize)
         [this, filePath, before]() { m_library->setNormalize(filePath, before); },
         [this, filePath, normalize]() { m_library->setNormalize(filePath, normalize); });
     return done("setNormalize");
+}
+
+bool ControlCommands::setTrackTags(const QString& filePath, const QStringList& tags)
+{
+    if (filePath.isEmpty()) return false;
+    const QStringList before = m_library->tagsOf(filePath);
+    m_undo->apply(
+        tr("Track tags"), [this, filePath, before]() { m_library->setTags(filePath, before); },
+        [this, filePath, tags]() { m_library->setTags(filePath, tags); });
+    return done("setTrackTags");
+}
+
+bool ControlCommands::previewTrack(const QString& filePath)
+{
+    if (!m_engine->previewTrack(filePath)) return false;
+    return done("previewTrack");
+}
+
+bool ControlCommands::stopPreview()
+{
+    m_engine->stopPreview();
+    return done("stopPreview");
 }
 
 bool ControlCommands::unbindTrackEverywhere(const QString& filePath)

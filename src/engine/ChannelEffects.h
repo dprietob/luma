@@ -37,6 +37,9 @@ class ChannelEffects final : public QObject
 
     Q_PROPERTY(bool eqEnabled READ eqEnabled WRITE setEqEnabled NOTIFY eqChanged FINAL)
     Q_PROPERTY(QVariantList eqBands READ eqBands NOTIFY eqChanged FINAL)
+    // Orden de la cadena: "eq", "distortion", "delay", "reverb" (todas, sin repetir).
+    Q_PROPERTY(QStringList chainOrder READ chainOrder WRITE setChainOrder NOTIFY
+                   chainOrderChanged FINAL)
     Q_PROPERTY(QStringList eqBandLabels READ eqBandLabels CONSTANT FINAL)
     Q_PROPERTY(float eqGainMax READ eqGainMax CONSTANT FINAL)
 
@@ -84,6 +87,10 @@ public:
     void setEqEnabled(bool enabled);
     Q_INVOKABLE void setEqBandGain(int band, float db);
 
+    [[nodiscard]] QStringList chainOrder() const;
+    void setChainOrder(const QStringList& order);
+    [[nodiscard]] static QStringList defaultChainOrder();
+
     Q_INVOKABLE void resetReverb();
     Q_INVOKABLE void resetDelay();
     Q_INVOKABLE void resetDistortion();
@@ -105,6 +112,7 @@ signals:
     void pitchChanged();
     void speedChanged();
     void eqChanged();
+    void chainOrderChanged();
     void anyEnabledChanged();
 
 private:
@@ -114,6 +122,7 @@ private:
     void pushPitch() const;
     void pushSpeed() const;
     void pushEq() const;
+    void pushChainOrder() const;
 
     IAudioBackend* m_backend;
     int m_voiceId;
@@ -140,4 +149,5 @@ private:
 
     bool m_eqEnabled;
     QList<float> m_eqGains;
+    QStringList m_chainOrder { defaultChainOrder() };
 };

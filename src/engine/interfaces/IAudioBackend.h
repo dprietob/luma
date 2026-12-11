@@ -13,6 +13,16 @@ struct AudioDeviceInfo
     QString name;
 };
 
+// Estado de la salida principal para la barra superior.
+struct AudioStreamStatus
+{
+    bool running { false };
+    QString deviceName;
+    double sampleRate { 0.0 };
+    double latencyMs { 0.0 };
+    quint64 glitches { 0 }; // bloques tardíos + underflows desde que arrancó
+};
+
 class IAudioBackend : public QObject
 {
     Q_OBJECT
@@ -94,6 +104,8 @@ public:
     virtual void setVoicePitch(int voiceId, bool enabled, float semitones) = 0;
     virtual void setVoiceSpeed(int voiceId, bool enabled, float tempo) = 0;
     virtual void setVoiceEq(int voiceId, bool enabled, const QList<float>& gainsDb) = 0;
+    // Orden de la cadena de efectos (permutación de fx::Stage).
+    virtual void setVoiceFxOrder(int voiceId, const QList<int>& order) = 0;
 
     virtual void setVoiceRegion(int voiceId, double startFrac, double endFrac) = 0;
     virtual void setVoicePlayhead(int voiceId, double seconds) = 0;
@@ -113,6 +125,8 @@ public:
     virtual void setPanLaw(int law) { Q_UNUSED(law) }
 
     virtual void panic() = 0;
+
+    [[nodiscard]] virtual AudioStreamStatus streamStatus() const { return {}; }
 
 signals:
     void vuLevelReady(int voiceId, float left, float right);

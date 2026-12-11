@@ -102,6 +102,9 @@ void AudioChannel::setVolume(float volume)
     emit volumeChanged();
 }
 
+float AudioChannel::fadeTarget() const { return m_fadeTarget; }
+float AudioChannel::fadeTargetDb() const { return dsp::gainToDb(m_fadeTarget); }
+
 float AudioChannel::volumeDb() const { return dsp::gainToDb(m_volume); }
 
 void AudioChannel::setVolumeDb(float db) { setVolume(dsp::dbToGain(db)); }

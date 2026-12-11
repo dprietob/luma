@@ -17,7 +17,8 @@
 #include "MasterBus.h"
 #include "TrackLibrary.h"
 
-class IAudioBackend;
+#include "interfaces/IAudioBackend.h"
+
 class QTimer;
 
 class AudioEngine final : public QObject
@@ -32,6 +33,14 @@ class AudioEngine final : public QObject
     Q_PROPERTY(TrackLibrary* trackLibrary READ trackLibrary CONSTANT FINAL)
     // Algún canal está en solo (los demás quedan silenciados).
     Q_PROPERTY(bool anySolo READ anySolo NOTIFY anySoloChanged FINAL)
+    // Estado de la salida (se refresca cada segundo).
+    Q_PROPERTY(bool audioRunning READ audioRunning NOTIFY audioStatusChanged FINAL)
+    Q_PROPERTY(QString audioDevice READ audioDevice NOTIFY audioStatusChanged FINAL)
+    Q_PROPERTY(double sampleRate READ sampleRate NOTIFY audioStatusChanged FINAL)
+    Q_PROPERTY(double latencyMs READ latencyMs NOTIFY audioStatusChanged FINAL)
+    Q_PROPERTY(int glitches READ glitches NOTIFY audioStatusChanged FINAL)
+    // Preescucha de una pista de la biblioteca por la salida de PFL.
+    Q_PROPERTY(QString previewPath READ previewPath NOTIFY previewChanged FINAL)
     // Sonoridad objetivo de la normalización por pista (LUFS).
     Q_PROPERTY(double loudnessTarget READ loudnessTarget WRITE setLoudnessTarget NOTIFY
                    loudnessTargetChanged FINAL)
@@ -82,6 +91,21 @@ public:
     [[nodiscard]] bool warming() const;
 
     [[nodiscard]] bool anySolo() const;
+
+    [[nodiscard]] bool audioRunning() const;
+    [[nodiscard]] QString audioDevice() const;
+    [[nodiscard]] double sampleRate() const;
+    [[nodiscard]] double latencyMs() const;
+    [[nodiscard]] int glitches() const;
+    Q_INVOKABLE void refreshAudioStatus();
+
+    // La preescucha usa una voz propia en mute con PFL: solo suena por la
+    // salida AUX (auriculares), nunca por la principal.
+    bool previewTrack(const QString& filePath);
+    void stopPreview();
+    [[nodiscard]] QString previewPath() const;
+    // Canales en el orden en que se muestran (para navegar con el teclado).
+    [[nodiscard]] QList<int> visibleOrder() const;
     [[nodiscard]] double loudnessTarget() const;
     void setLoudnessTarget(double lufs);
     // Ajuste que aplica la normalización a una pista (0 si no procede).
@@ -95,6 +119,8 @@ signals:
     void panicRequested();
     void warmingChanged();
     void anySoloChanged();
+    void audioStatusChanged();
+    void previewChanged();
     void loudnessTargetChanged();
     void errorOccurred(const QString& message);
 
@@ -132,5 +158,9 @@ private:
     QSet<QString> m_warmPending;
     bool m_warming { false };
     bool m_anySolo { false };
+    AudioStreamStatus m_status;
+    QTimer* m_statusTimer { nullptr };
+    int m_previewVoice { -1 };
+    QString m_previewPath;
     double m_loudnessTarget { k_DefaultLoudnessTarget };
 };

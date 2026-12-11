@@ -146,6 +146,8 @@ bool ProjectManager::openProject(const QString& projectFile)
     // Un autoguardado más nuevo que el proyecto indica que Luma se cerró sin
     // guardar (fallo, corte de luz): se ofrece recuperarlo.
     m_lastWritten = m_session->serialize();
+    m_lastSaved = QFileInfo(m_projectPath).lastModified();
+    emit lastSavedChanged();
     const QFileInfo autosave(autosavePath());
     setRecoveryAvailable(autosave.exists() &&
                          autosave.lastModified() > QFileInfo(m_projectPath).lastModified());
@@ -157,6 +159,14 @@ bool ProjectManager::openProject(const QString& projectFile)
 // --- Autoguardado ---
 
 bool ProjectManager::recoveryAvailable() const { return m_recoveryAvailable; }
+
+QDateTime ProjectManager::lastSaved() const { return m_lastSaved; }
+
+void ProjectManager::markSaved()
+{
+    m_lastSaved = QDateTime::currentDateTime();
+    emit lastSavedChanged();
+}
 
 QString ProjectManager::autosavePath() const
 {
@@ -180,6 +190,7 @@ bool ProjectManager::autosaveNow()
         return false;
     }
     m_lastWritten = doc;
+    markSaved();
     qCDebug(lcProject) << "autosaved" << autosavePath();
     return true;
 }
@@ -316,6 +327,7 @@ bool ProjectManager::save()
     if (!m_session->save()) return false;
     m_lastWritten = m_session->serialize();
     removeAutosave();
+    markSaved();
     return true;
 }
 

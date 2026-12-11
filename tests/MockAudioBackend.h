@@ -126,6 +126,10 @@ public:
     void setVoicePitch(int, bool, float) override {}
     void setVoiceSpeed(int, bool, float) override {}
     void setVoiceEq(int, bool, const QList<float>&) override {}
+    void setVoiceFxOrder(int voiceId, const QList<int>& order) override
+    {
+        fxOrders[voiceId] = order;
+    }
 
     void setVoiceRegion(int, double start, double end) override
     {
@@ -180,6 +184,7 @@ public:
     QHash<int, float> trims;
     QHash<int, Arm> armed;
     QHash<int, double> loudness;
+    QHash<int, QList<int>> fxOrders;
     int lastFadeOutRelease { k_InvalidVoice };
     double lastFadeOutReleaseSeconds { -1.0 };
     int lastRampVoice { k_InvalidVoice };

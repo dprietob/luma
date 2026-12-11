@@ -75,4 +75,15 @@ add_mixer_test(tst_cues)
 # Capa de comandos (fase 3): toda acción de la interfaz pasa por ControlCommands
 # (análisis de los .qml + reproducción de cada acción) y el historial de deshacer.
 add_mixer_test(tst_commands)
-target_compile_definitions(tst_commands PRIVATE QML_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/qml")
+target_compile_definitions(tst_commands PRIVATE QML_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/qml2")
+
+# Interfaz 2.0 (fase 4): componentes base y tira de canal (qmltests-ui).
+qt_add_executable(tst_ui tst_ui.cpp MockAudioBackend.h)
+set_target_properties(tst_ui PROPERTIES AUTOMOC ON)
+target_include_directories(tst_ui PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_compile_definitions(tst_ui PRIVATE
+    QUICK_TEST_SOURCE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/qmltests-ui")
+target_link_libraries(tst_ui PRIVATE
+    luma_qmlplugin luma_qml mixer_engine Qt6::QuickTest Qt6::Quick Qt6::QuickControls2 Qt6::Qml Qt6::Gui)
+add_test(NAME tst_ui COMMAND tst_ui)
+set_tests_properties(tst_ui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")

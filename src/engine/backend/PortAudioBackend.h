@@ -91,6 +91,7 @@ public:
     void setVoicePitch(int voiceId, bool enabled, float semitones) override;
     void setVoiceSpeed(int voiceId, bool enabled, float tempo) override;
     void setVoiceEq(int voiceId, bool enabled, const QList<float>& gainsDb) override;
+    void setVoiceFxOrder(int voiceId, const QList<int>& order) override;
 
     void setVoiceRegion(int voiceId, double startFrac, double endFrac) override;
     void setVoicePlayhead(int voiceId, double seconds) override;
@@ -105,6 +106,7 @@ public:
     void setPanLaw(int law) override;
 
     void panic() override;
+    [[nodiscard]] AudioStreamStatus streamStatus() const override;
 
     void setDecodeCacheBytes(qint64 bytes);
     [[nodiscard]] DecodeService* decodeService() const;
@@ -329,6 +331,7 @@ private:
     float m_lastReportedLufs { -70.0f };
 
     double m_outputSampleRate { static_cast<double>(k_SampleRate) };
+    double m_outputLatencyMs { 0.0 };
     double m_auxSampleRate { static_cast<double>(k_SampleRate) };
 
     // --- Métricas ---

@@ -8,6 +8,7 @@
 #include "TrackLibrary.h"
 #include "interfaces/IAudioBackend.h"
 
+#include <QFileInfo>
 #include <QLoggingCategory>
 #include <QTimer>
 
@@ -72,6 +73,14 @@ AudioEngine::AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibr
             if (AudioChannel* ch = channelForVoice(voiceId)) ch->onArmedStartFired();
         },
         Qt::QueuedConnection);
+    m_statusTimer = new QTimer(this);
+    m_statusTimer->setInterval(1000);
+    connect(m_statusTimer, &QTimer::timeout, this, &AudioEngine::refreshAudioStatus);
+    m_statusTimer->start();
+    refreshAudioStatus();
+    connect(m_backend, &IAudioBackend::voiceFinished, this, [this](int voiceId) {
+        if (voiceId == m_previewVoice) stopPreview();
+    });
     connect(m_trackLibrary, &TrackLibrary::normalizeChanged, this, &AudioEngine::applyLoudnessFor);
     connect(m_trackLibrary, &TrackLibrary::loudnessChanged, this, &AudioEngine::applyLoudnessFor);
 }
@@ -325,6 +334,55 @@ void AudioEngine::onBackendVoiceReady(int voiceId)
     if (!std::isnan(lufs)) m_trackLibrary->setLoudness(ch->filePath(), lufs);
     applyLoudness(ch);
 }
+
+// --- Estado del audio ---
+
+void AudioEngine::refreshAudioStatus()
+{
+    const AudioStreamStatus s = m_backend->streamStatus();
+    if (s.running == m_status.running && s.deviceName == m_status.deviceName &&
+        s.sampleRate == m_status.sampleRate && s.latencyMs == m_status.latencyMs &&
+        s.glitches == m_status.glitches)
+        return;
+    m_status = s;
+    emit audioStatusChanged();
+}
+
+bool AudioEngine::audioRunning() const { return m_status.running; }
+QString AudioEngine::audioDevice() const { return m_status.deviceName; }
+double AudioEngine::sampleRate() const { return m_status.sampleRate; }
+double AudioEngine::latencyMs() const { return m_status.latencyMs; }
+int AudioEngine::glitches() const { return static_cast<int>(m_status.glitches); }
+
+// --- Preescucha ---
+
+bool AudioEngine::previewTrack(const QString& filePath)
+{
+    stopPreview();
+    if (filePath.isEmpty() || !QFileInfo::exists(filePath)) return false;
+    m_previewVoice = m_backend->loadSourceAsync(filePath);
+    if (m_previewVoice == IAudioBackend::k_InvalidVoice) return false;
+    m_backend->setVoiceMute(m_previewVoice, true); // fuera de la salida principal
+    m_backend->setVoicePfl(m_previewVoice, true);  // antes del mute: llega a la AUX
+    m_backend->setVoiceVolume(m_previewVoice, 1.0f);
+    m_backend->playVoice(m_previewVoice, true);
+    m_previewPath = filePath;
+    emit previewChanged();
+    return true;
+}
+
+void AudioEngine::stopPreview()
+{
+    if (m_previewVoice == IAudioBackend::k_InvalidVoice) return;
+    m_backend->releaseSource(m_previewVoice);
+    m_previewVoice = IAudioBackend::k_InvalidVoice;
+    m_previewPath.clear();
+    emit previewChanged();
+}
+
+QString AudioEngine::previewPath() const { return m_previewPath; }
+
+QList<int> AudioEngine::visibleOrder() const { return m_channelOrder; }
 
 // --- Solo ---
 

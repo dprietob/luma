@@ -127,7 +127,7 @@ Install the dependencies for your distribution:
 sudo apt install build-essential cmake ninja-build pkg-config \
     qt6-base-dev qt6-declarative-dev qt6-l10n-tools qt6-tools-dev-tools \
     qt6-svg-plugins qml6-module-qtquick-controls qml6-module-qtquick-dialogs \
-    qml6-module-qtquick-layouts qml6-module-qtqml-models \
+    qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtqml-models \
     qml6-module-qtquick-window qml6-module-qttest \
     portaudio19-dev libsndfile1-dev libmpg123-dev libsoundtouch-dev libsoxr-dev
 ```

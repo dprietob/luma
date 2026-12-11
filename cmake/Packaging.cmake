@@ -32,19 +32,19 @@ set(CPACK_DEBIAN_PACKAGE_PRIORITY optional)
 set(CPACK_DEBIAN_PACKAGE_RELEASE 1)
 
 # shlibdeps resuelve las librerías enlazadas (Qt, PortAudio, sndfile, mpg123,
-# SoundTouch). Los módulos QML, el plugin de plataforma y el plugin de imagen SVG
-# (los iconos de la UI son SVG) se cargan en tiempo de ejecución, no se enlazan,
-# así que shlibdeps no los ve y hay que declararlos.
+# SoundTouch). Los módulos QML (los iconos de la UI se dibujan con QtQuick.Shapes)
+# y el plugin de plataforma se cargan en tiempo de ejecución, no se enlazan, así
+# que shlibdeps no los ve y hay que declararlos.
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_PACKAGE_DEPENDS
     "qt6-qpa-plugins, \
-qt6-svg-plugins, \
 qml6-module-qtqml-workerscript, \
 qml6-module-qtqml-models, \
 qml6-module-qtquick-controls, \
 qml6-module-qtquick-templates, \
 qml6-module-qtquick-dialogs, \
 qml6-module-qtquick-layouts, \
+qml6-module-qtquick-shapes, \
 qml6-module-qtquick-window")
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "pipewire-pulse | pulseaudio")
 
@@ -55,7 +55,7 @@ set(CPACK_RPM_PACKAGE_GROUP "Applications/Multimedia")
 set(CPACK_RPM_PACKAGE_URL ${CPACK_PACKAGE_HOMEPAGE_URL})
 set(CPACK_RPM_PACKAGE_RELEASE 1)
 set(CPACK_RPM_PACKAGE_RELEASE_DIST ON)
-set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtdeclarative, qt6-qtbase-gui, qt6-qtsvg")
+set(CPACK_RPM_PACKAGE_REQUIRES "qt6-qtdeclarative, qt6-qtbase-gui")
 set(CPACK_RPM_PACKAGE_SUGGESTS "pipewire-pulseaudio")
 
 # Los directorios estándar del escritorio pertenecen a `filesystem`,

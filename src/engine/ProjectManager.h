@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QDateTime>
 #include <QObject>
 #include <QStringList>
 #include <QString>
@@ -29,6 +30,8 @@ class ProjectManager final : public QObject
     Q_PROPERTY(QStringList missingTracks READ missingTracks NOTIFY missingTracksChanged FINAL)
     // Hay un autoguardado más reciente que el proyecto (cierre inesperado).
     Q_PROPERTY(bool recoveryAvailable READ recoveryAvailable NOTIFY recoveryAvailableChanged FINAL)
+    // Última vez que el documento se escribió (guardado o autoguardado).
+    Q_PROPERTY(QDateTime lastSaved READ lastSaved NOTIFY lastSavedChanged FINAL)
 
 public:
     ProjectManager(SessionManager* session, TrackLibrary* trackLibrary, AppSettings* settings,
@@ -48,6 +51,7 @@ public:
     static constexpr int k_AutosaveIntervalMs = 30000;
 
     [[nodiscard]] bool recoveryAvailable() const;
+    [[nodiscard]] QDateTime lastSaved() const;
     [[nodiscard]] QString autosavePath() const;
     // Carga el autoguardado en lugar del proyecto (queda sin guardar hasta
     // el siguiente guardado) o lo descarta.
@@ -80,6 +84,7 @@ signals:
     void loadingChanged();
     void missingTracksChanged();
     void recoveryAvailableChanged();
+    void lastSavedChanged();
     void errorOccurred(const QString& message);
 
 private:
@@ -103,4 +108,6 @@ private:
     bool m_recoveryAvailable { false };
     QTimer* m_autosaveTimer { nullptr };
     QByteArray m_lastWritten; // documento del último guardado o autoguardado
+    QDateTime m_lastSaved;
+    void markSaved();
 };

@@ -154,9 +154,13 @@ bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* 
     }
 
     double rate = static_cast<double>(k_SampleRate);
-    if (const PaStreamInfo* si = Pa_GetStreamInfo(*stream))
+    double latency = 0.0;
+    if (const PaStreamInfo* si = Pa_GetStreamInfo(*stream)) {
         if (si->sampleRate > 0.0) rate = si->sampleRate;
+        latency = si->outputLatency;
+    }
     if (outSampleRate) *outSampleRate = rate;
+    if (!static_cast<const StreamContext*>(userData)->aux) m_outputLatencyMs = latency * 1000.0;
 
     // El estado de la ruta se prepara antes de arrancar: después solo lo toca
     // su propio callback.
@@ -674,6 +678,12 @@ void PortAudioBackend::setVoiceEq(int voiceId, bool enabled, const QList<float>&
         voice->fx->setEq(enabled, gainsDb.constData(), static_cast<int>(gainsDb.size()));
 }
 
+void PortAudioBackend::setVoiceFxOrder(int voiceId, const QList<int>& order)
+{
+    if (const auto voice = voiceFor(voiceId); voice && voice->fx)
+        voice->fx->setChainOrder(order.constData(), static_cast<int>(order.size()));
+}
+
 void PortAudioBackend::setVoiceRegion(int voiceId, double startFrac, double endFrac)
 {
     if (const auto voice = voiceFor(voiceId)) {
@@ -763,6 +773,21 @@ void PortAudioBackend::recordBlock(std::int64_t elapsedNs, unsigned long frameCo
     std::int64_t prevMax = m_statMaxBlockNs.load(k_Relaxed);
     while (elapsedNs > prevMax &&
            !m_statMaxBlockNs.compare_exchange_weak(prevMax, elapsedNs, k_Relaxed)) {}
+}
+
+AudioStreamStatus PortAudioBackend::streamStatus() const
+{
+    AudioStreamStatus s;
+    s.running = m_streamMain != nullptr && m_mainDeviceIndex != paNoDevice;
+    if (s.running) {
+        if (const PaDeviceInfo* di = Pa_GetDeviceInfo(m_mainDeviceIndex))
+            s.deviceName = QString::fromUtf8(di->name);
+        s.sampleRate = m_outputSampleRate;
+        s.latencyMs = m_outputLatencyMs;
+    }
+    const RenderStats stats = renderStats();
+    s.glitches = stats.lateBlocks + stats.underflows;
+    return s;
 }
 
 PortAudioBackend::RenderStats PortAudioBackend::renderStats() const

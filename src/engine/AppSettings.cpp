@@ -53,6 +53,37 @@ QVector<ShortcutCommand> shortcutCommands()
           QStringLiteral("Space") },
         { QStringLiteral("back"), QCoreApplication::translate("AppSettings", "Back one cue"),
           QStringLiteral("Shift+Space") },
+        // Transporte del canal seleccionado: una función entera sin ratón.
+        { QStringLiteral("selectPrevChannel"),
+          QCoreApplication::translate("AppSettings", "Select previous channel"),
+          QStringLiteral("Left") },
+        { QStringLiteral("selectNextChannel"),
+          QCoreApplication::translate("AppSettings", "Select next channel"),
+          QStringLiteral("Right") },
+        { QStringLiteral("playSelected"),
+          QCoreApplication::translate("AppSettings", "Play/pause selected channel"),
+          QStringLiteral("Return") },
+        { QStringLiteral("stopSelected"),
+          QCoreApplication::translate("AppSettings", "Stop selected channel"),
+          QStringLiteral("Backspace") },
+        { QStringLiteral("fadeInSelected"),
+          QCoreApplication::translate("AppSettings", "Fade in selected channel"),
+          QStringLiteral("I") },
+        { QStringLiteral("fadeOutSelected"),
+          QCoreApplication::translate("AppSettings", "Fade out selected channel"),
+          QStringLiteral("O") },
+        { QStringLiteral("muteSelected"),
+          QCoreApplication::translate("AppSettings", "Mute selected channel"),
+          QStringLiteral("M") },
+        { QStringLiteral("soloSelected"),
+          QCoreApplication::translate("AppSettings", "Solo selected channel"),
+          QStringLiteral("S") },
+        { QStringLiteral("volumeUpSelected"),
+          QCoreApplication::translate("AppSettings", "Selected channel +1 dB"),
+          QStringLiteral("Up") },
+        { QStringLiteral("volumeDownSelected"),
+          QCoreApplication::translate("AppSettings", "Selected channel −1 dB"),
+          QStringLiteral("Down") },
     };
     for (int i = 1; i <= 10; ++i)
         commands.append({ QStringLiteral("preset%1").arg(i),
@@ -73,7 +104,7 @@ constexpr char k_Language[] = "ui/language";
 constexpr char k_LastProject[] = "project/last";
 constexpr char k_RecentProjects[] = "project/recent";
 
-constexpr int k_DefaultWidth = 1600;
+constexpr int k_DefaultWidth = 1440;
 constexpr int k_DefaultHeight = 900;
 constexpr int k_DefaultCacheMB = 512;
 }
@@ -114,6 +145,42 @@ void AppSettings::setPanLaw(int value)
     if (law == panLaw()) return;
     m_settings.setValue(QLatin1String(k_PanLaw), law);
     emit panLawChanged();
+}
+
+bool AppSettings::lightTheme() const
+{
+    return m_settings.value(QStringLiteral("ui/lightTheme"), false).toBool();
+}
+
+void AppSettings::setLightTheme(bool light)
+{
+    if (light == lightTheme()) return;
+    m_settings.setValue(QStringLiteral("ui/lightTheme"), light);
+    emit lightThemeChanged();
+}
+
+bool AppSettings::compactStrips() const
+{
+    return m_settings.value(QStringLiteral("ui/compactStrips"), false).toBool();
+}
+
+void AppSettings::setCompactStrips(bool compact)
+{
+    if (compact == compactStrips()) return;
+    m_settings.setValue(QStringLiteral("ui/compactStrips"), compact);
+    emit compactStripsChanged();
+}
+
+bool AppSettings::frameless() const
+{
+    return m_settings.value(QStringLiteral("ui/frameless"), false).toBool();
+}
+
+void AppSettings::setFrameless(bool frameless)
+{
+    if (frameless == this->frameless()) return;
+    m_settings.setValue(QStringLiteral("ui/frameless"), frameless);
+    emit framelessChanged();
 }
 
 bool AppSettings::openLastOnStartup() const

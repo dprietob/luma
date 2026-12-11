@@ -70,7 +70,7 @@ export PATH="${TOOLS_DIR}:${PATH}"
 
 # --- 4. Despliegue de dependencias (sin empaquetar todavía) ---
 log "Desplegando dependencias de Qt en el AppDir…"
-export QML_SOURCES_PATHS="${ROOT_DIR}/src/qml"   # para que el plugin Qt escanee los imports QML
+export QML_SOURCES_PATHS="${ROOT_DIR}/src/qml2"   # para que el plugin Qt escanee los imports QML
 # Por defecto el plugin Qt solo empaqueta el plugin de plataforma "xcb". Añadir
 # "offscreen" permite ejecutar el AppImage sin display (CI, SSH, headless), como
 # el resto del proyecto (README: QT_QPA_PLATFORM=offscreen).

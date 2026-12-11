@@ -76,7 +76,8 @@ void PresetManager::wireChannelBindings()
             for (const auto sig :
                  { &ChannelEffects::reverbChanged, &ChannelEffects::delayChanged,
                    &ChannelEffects::distortionChanged, &ChannelEffects::pitchChanged,
-                   &ChannelEffects::speedChanged, &ChannelEffects::eqChanged })
+                   &ChannelEffects::speedChanged, &ChannelEffects::eqChanged,
+                   &ChannelEffects::chainOrderChanged })
                 connect(fx, sig, this, &PresetManager::markActiveDirty, Qt::UniqueConnection);
             connect(ch->timeline(), &TrackTimeline::regionEdited, this,
                     &PresetManager::markActiveDirty, Qt::UniqueConnection);

@@ -27,6 +27,7 @@ public:
         MissingRole,
         LoudnessRole,  // LUFS integrados (NaN si aún no se han medido)
         NormalizeRole, // normalizar la sonoridad de esta pista
+        TagsRole,      // etiquetas libres (QStringList)
     };
     Q_ENUM(Roles)
 
@@ -69,6 +70,12 @@ public:
     [[nodiscard]] Q_INVOKABLE bool normalizeOf(const QString& filePath) const;
     [[nodiscard]] QHash<QString, double> trackLoudness() const;
     [[nodiscard]] QStringList normalizedTracks() const;
+
+    Q_INVOKABLE void setTags(const QString& filePath, const QStringList& tags);
+    [[nodiscard]] Q_INVOKABLE QStringList tagsOf(const QString& filePath) const;
+    // Todas las etiquetas usadas, ordenadas (para el filtro de la biblioteca).
+    [[nodiscard]] Q_INVOKABLE QStringList allTags() const;
+    [[nodiscard]] QHash<QString, QStringList> trackTags() const;
     // Duración conocida de cada pista (ms), para guardarla en el proyecto.
     [[nodiscard]] QHash<QString, int> trackDurations() const;
     [[nodiscard]] int durationOf(const QString& filePath) const;
@@ -84,6 +91,7 @@ signals:
     void durationsChanged();
     void loudnessChanged(const QString& filePath);
     void normalizeChanged(const QString& filePath);
+    void tagsChanged();
     void errorOccurred(const QString& message);
 
 private:
@@ -97,6 +105,7 @@ private:
         bool durationKnown { false };
         double loudnessLufs { std::numeric_limits<double>::quiet_NaN() };
         bool normalize { false };
+        QStringList tags;
     };
 
     [[nodiscard]] static bool isSupportedFormat(const QString& suffix);

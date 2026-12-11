@@ -5,6 +5,8 @@
 #include "engine/backend/PortAudioBackend.h"
 
 #include <QFileInfo>
+#include <QFont>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlApplicationEngine>
@@ -15,6 +17,9 @@
 #include <QtQml>
 
 #include <memory>
+
+// Módulo QML "Luma" enlazado estáticamente (luma_qmlplugin).
+Q_IMPORT_QML_PLUGIN(LumaPlugin)
 
 namespace {
 constexpr char k_QmlUri[] = "Luma";
@@ -28,6 +33,18 @@ int main(int argc, char* argv[])
     QGuiApplication::setApplicationVersion(QStringLiteral("1.0.0"));
     QGuiApplication::setDesktopFileName(QStringLiteral("io.github.dprietob.luma"));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
+
+    // Tipografías del sistema visual (Inter para texto, JetBrains Mono para cifras).
+    for (const char* font : { "inter-400", "inter-500", "inter-600", "inter-700", "inter-800",
+                              "jetbrains-mono-500", "jetbrains-mono-700" }) {
+        if (QFontDatabase::addApplicationFont(
+                QStringLiteral(":/fonts/%1.ttf").arg(QLatin1String(font))) < 0)
+            qWarning("Luma: could not load font %s", font);
+    }
+    QFont uiFont(QStringLiteral("Inter"));
+    uiFont.setPixelSize(13);
+    uiFont.setHintingPreference(QFont::PreferNoHinting);
+    QGuiApplication::setFont(uiFont);
 
     // --- Infraestructura (Motor de audio) ---
     auto backend = std::make_unique<PortAudioBackend>();
@@ -129,6 +146,22 @@ int main(int argc, char* argv[])
 
     engine.loadFromModule(k_QmlUri, QStringLiteral("Main"));
     if (engine.rootObjects().isEmpty()) return -1;
+
+    // LUMA_FPS=1: imprime los fotogramas por segundo de la ventana (pruebas de
+    // rendimiento de la interfaz con muchos canales).
+    if (qEnvironmentVariableIntValue("LUMA_FPS") == 1) {
+        if (auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst())) {
+            auto frames = std::make_shared<int>(0);
+            QObject::connect(window, &QQuickWindow::frameSwapped, window,
+                             [frames]() { ++*frames; });
+            auto* fpsTimer = new QTimer(window);
+            QObject::connect(fpsTimer, &QTimer::timeout, window, [frames]() {
+                qInfo("Luma: %d fps", *frames);
+                *frames = 0;
+            });
+            fpsTimer->start(1000);
+        }
+    }
 
     if (!startupProject.isEmpty()) {
         ProjectManager* pm = projectManager.get();

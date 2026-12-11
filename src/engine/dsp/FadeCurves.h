@@ -3,7 +3,7 @@
 
 #pragma once
 
-// Curvas de fundido, idénticas a las de src/qml/style/FadeModes.qml (los
+// Curvas de fundido, idénticas a las de src/qml2/style/FadeModes.qml (los
 // índices son los que se guardan en el proyecto como fadeMode). Devuelven la
 // fracción recorrida (0..1, puede salirse un poco en la curva Bézier) para un
 // tiempo normalizado t en 0..1. Sin reservas ni bloqueos: aptas para el hilo

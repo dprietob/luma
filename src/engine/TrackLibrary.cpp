@@ -44,6 +44,7 @@ QVariant TrackLibrary::data(const QModelIndex& index, int role) const
     case MissingRole: return t.missing;
     case LoudnessRole: return t.loudnessLufs;
     case NormalizeRole: return t.normalize;
+    case TagsRole: return t.tags;
     default: return {};
     }
 }
@@ -54,7 +55,7 @@ QHash<int, QByteArray> TrackLibrary::roleNames() const
         { FilePathRole, "filePath" },     { FileNameRole, "fileName" },
         { DurationMsRole, "durationMs" }, { FormatRole, "format" },
         { MissingRole, "missing" },       { LoudnessRole, "loudnessLufs" },
-        { NormalizeRole, "normalize" },
+        { NormalizeRole, "normalize" },   { TagsRole, "tags" },
     };
 }
 
@@ -342,6 +343,46 @@ QStringList TrackLibrary::normalizedTracks() const
     QStringList out;
     for (const Track& t : m_tracks)
         if (t.normalize) out << t.filePath;
+    return out;
+}
+
+void TrackLibrary::setTags(const QString& filePath, const QStringList& tags)
+{
+    const int row = indexOfPath(filePath);
+    if (row == -1) return;
+    QStringList clean;
+    for (const QString& t : tags) {
+        const QString trimmed = t.trimmed();
+        if (!trimmed.isEmpty() && !clean.contains(trimmed, Qt::CaseInsensitive)) clean << trimmed;
+    }
+    if (m_tracks[row].tags == clean) return;
+    m_tracks[row].tags = clean;
+    const QModelIndex idx = index(row);
+    emit dataChanged(idx, idx, { TagsRole });
+    emit tagsChanged();
+}
+
+QStringList TrackLibrary::tagsOf(const QString& filePath) const
+{
+    const int row = indexOfPath(filePath);
+    return row == -1 ? QStringList() : m_tracks.at(row).tags;
+}
+
+QStringList TrackLibrary::allTags() const
+{
+    QStringList out;
+    for (const Track& t : m_tracks)
+        for (const QString& tag : t.tags)
+            if (!out.contains(tag, Qt::CaseInsensitive)) out << tag;
+    out.sort(Qt::CaseInsensitive);
+    return out;
+}
+
+QHash<QString, QStringList> TrackLibrary::trackTags() const
+{
+    QHash<QString, QStringList> out;
+    for (const Track& t : m_tracks)
+        if (!t.tags.isEmpty()) out.insert(t.filePath, t.tags);
     return out;
 }
 

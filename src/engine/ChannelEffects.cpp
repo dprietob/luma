@@ -286,8 +286,39 @@ void ChannelEffects::resetEq()
     for (int b = 0; b < m_eqGains.size(); ++b) setEqBandGain(b, fx::k_EqBandGain);
 }
 
+QStringList ChannelEffects::defaultChainOrder()
+{
+    return { QStringLiteral("eq"), QStringLiteral("distortion"), QStringLiteral("delay"),
+             QStringLiteral("reverb") };
+}
+
+QStringList ChannelEffects::chainOrder() const { return m_chainOrder; }
+
+void ChannelEffects::setChainOrder(const QStringList& order)
+{
+    // Solo una permutación completa de las cuatro etapas.
+    QStringList sorted = order;
+    sorted.sort();
+    QStringList expected = defaultChainOrder();
+    expected.sort();
+    if (sorted != expected || order == m_chainOrder) return;
+    m_chainOrder = order;
+    pushChainOrder();
+    emit chainOrderChanged();
+}
+
+void ChannelEffects::pushChainOrder() const
+{
+    if (!m_backend || m_voiceId == IAudioBackend::k_InvalidVoice) return;
+    const QStringList names = defaultChainOrder(); // índice = fx::Stage
+    QList<int> order;
+    for (const QString& n : m_chainOrder) order.append(static_cast<int>(names.indexOf(n)));
+    m_backend->setVoiceFxOrder(m_voiceId, order);
+}
+
 void ChannelEffects::resetAll()
 {
+    setChainOrder(defaultChainOrder());
     resetReverb();
     resetDelay();
     resetDistortion();
@@ -312,6 +343,7 @@ void ChannelEffects::reapply() const
     pushPitch();
     pushSpeed();
     pushEq();
+    pushChainOrder();
 }
 
 QJsonObject ChannelEffects::toJson() const
@@ -336,6 +368,7 @@ QJsonObject ChannelEffects::toJson() const
     QJsonArray eqBands;
     for (const float g : m_eqGains) eqBands.append(static_cast<double>(g));
     o[QStringLiteral("eqBands")] = eqBands;
+    o[QStringLiteral("chainOrder")] = QJsonArray::fromStringList(m_chainOrder);
     return o;
 }
 
@@ -372,6 +405,10 @@ void ChannelEffects::applyJson(const QJsonObject& o)
         setEqBandGain(b, static_cast<float>(b < eqBands.size()
                                                 ? eqBands.at(b).toDouble(fx::k_EqBandGain)
                                                 : fx::k_EqBandGain));
+    QStringList order;
+    for (const QJsonValue& v : o.value(QStringLiteral("chainOrder")).toArray())
+        order << v.toString();
+    setChainOrder(order.isEmpty() ? defaultChainOrder() : order);
 }
 
 void ChannelEffects::pushReverb() const

@@ -54,6 +54,9 @@ class AudioChannel final : public QObject, public IPlayable, public IPannable
     Q_PROPERTY(float fadeMax READ fadeMax WRITE setFadeMax NOTIFY fadeMaxChanged FINAL)
     Q_PROPERTY(float fadeMin READ fadeMin WRITE setFadeMin NOTIFY fadeMinChanged FINAL)
     Q_PROPERTY(int fadeState READ fadeState NOTIFY fadeStateChanged FINAL)
+    // Destino del fundido en curso (ganancia y dB) para marcarlo en el fader.
+    Q_PROPERTY(float fadeTarget READ fadeTarget NOTIFY fadeStateChanged FINAL)
+    Q_PROPERTY(float fadeTargetDb READ fadeTargetDb NOTIFY fadeStateChanged FINAL)
     Q_PROPERTY(int loadState READ loadState NOTIFY loadStateChanged FINAL)
     Q_PROPERTY(float loadProgress READ loadProgress NOTIFY loadProgressChanged FINAL)
     Q_PROPERTY(float vuLeft READ vuLeft NOTIFY vuLevelChanged FINAL)
@@ -92,6 +95,8 @@ public:
     // Fundido genérico (lo usan los flows).
     void fadeTo(float target, double seconds, int mode, bool pauseAtEnd, FadeState state = FadeIn);
     [[nodiscard]] int fadeState() const;
+    [[nodiscard]] float fadeTarget() const;
+    [[nodiscard]] float fadeTargetDb() const;
     [[nodiscard]] bool isFading() const;
 
     // --- IPannable ---

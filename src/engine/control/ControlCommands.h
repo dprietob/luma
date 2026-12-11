@@ -78,6 +78,9 @@ public:
 
     // --- Selección ---
     Q_INVOKABLE bool selectChannel(int channel);
+    // Siguiente / anterior en el orden en que se muestran los canales.
+    Q_INVOKABLE bool selectNextChannel();
+    Q_INVOKABLE bool selectPreviousChannel();
 
     // --- Presets ---
     Q_INVOKABLE bool selectPreset(int index);
@@ -118,6 +121,7 @@ public:
     // (reverbMix, delayEnabled…).
     Q_INVOKABLE bool setEffect(int channel, const QString& property, const QVariant& value);
     Q_INVOKABLE bool setEqBand(int channel, int band, double gainDb);
+    Q_INVOKABLE bool setChainOrder(int channel, const QStringList& order);
     // which: reverb | delay | distortion | pitch | speed | eq
     Q_INVOKABLE bool resetEffect(int channel, const QString& which);
     Q_INVOKABLE bool setRegionStart(int channel, double fraction);
@@ -132,6 +136,10 @@ public:
     Q_INVOKABLE bool bindTrackUrl(int channel, const QUrl& url);
     Q_INVOKABLE bool unbindChannel(int channel);
     Q_INVOKABLE bool setNormalize(const QString& filePath, bool normalize);
+    Q_INVOKABLE bool setTrackTags(const QString& filePath, const QStringList& tags);
+    // Preescucha por la salida de PFL (no entra en el historial).
+    Q_INVOKABLE bool previewTrack(const QString& filePath);
+    Q_INVOKABLE bool stopPreview();
     // No se pueden deshacer: quitan la pista de todos los presets o borran el archivo.
     Q_INVOKABLE bool unbindTrackEverywhere(const QString& filePath);
     Q_INVOKABLE bool importTrackUrl(const QUrl& url);

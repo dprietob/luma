@@ -3,7 +3,17 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace fx {
+
+// Etapas de la cadena de efectos que se pueden reordenar (tono y velocidad van
+// siempre antes, en el estirador de tiempo).
+enum Stage : int { StageEq = 0, StageDistortion = 1, StageDelay = 2, StageReverb = 3 };
+inline constexpr int k_StageCount = 4;
+// Orden por defecto EQ → distorsión → delay → reverb, 4 bits por etapa.
+inline constexpr std::uint32_t k_DefaultChainOrder =
+    StageEq | (StageDistortion << 4) | (StageDelay << 8) | (StageReverb << 12);
 
 inline constexpr bool k_ReverbEnabled = false;
 inline constexpr float k_ReverbRoomSize = 0.5f;

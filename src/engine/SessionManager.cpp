@@ -105,6 +105,13 @@ void mapChannelPaths(QJsonObject& root, const std::function<QString(const QStrin
             mapped[fn(it.key())] = it.value();
         root[QStringLiteral("trackLoudnessLufs")] = mapped;
     }
+    if (root.contains(QStringLiteral("trackTags"))) {
+        const QJsonObject tags = root.value(QStringLiteral("trackTags")).toObject();
+        QJsonObject mapped;
+        for (auto it = tags.constBegin(); it != tags.constEnd(); ++it)
+            mapped[fn(it.key())] = it.value();
+        root[QStringLiteral("trackTags")] = mapped;
+    }
     if (root.contains(QStringLiteral("normalizedTracks"))) {
         QJsonArray normalized = root.value(QStringLiteral("normalizedTracks")).toArray();
         for (qsizetype i = 0; i < normalized.size(); ++i)
@@ -175,6 +182,11 @@ QJsonObject SessionManager::toJson() const
     root[QStringLiteral("trackLoudnessLufs")] = loudness;
     root[QStringLiteral("normalizedTracks")] =
         QJsonArray::fromStringList(m_trackLibrary->normalizedTracks());
+    QJsonObject tags;
+    const QHash<QString, QStringList> trackTags = m_trackLibrary->trackTags();
+    for (auto it = trackTags.constBegin(); it != trackTags.constEnd(); ++it)
+        tags[it.key()] = QJsonArray::fromStringList(it.value());
+    root[QStringLiteral("trackTags")] = tags;
     if (m_engine) root[QStringLiteral("loudnessTarget")] = m_engine->loudnessTarget();
 
     const QJsonObject presets = m_presetManager->toJson();
@@ -217,6 +229,12 @@ void SessionManager::applyJson(const QJsonObject& root)
         m_trackLibrary->setLoudness(it.key(), it.value().toDouble());
     for (const QJsonValue& v : root.value(QStringLiteral("normalizedTracks")).toArray())
         m_trackLibrary->setNormalize(v.toString(), true);
+    const QJsonObject tags = root.value(QStringLiteral("trackTags")).toObject();
+    for (auto it = tags.constBegin(); it != tags.constEnd(); ++it) {
+        QStringList list;
+        for (const QJsonValue& v : it.value().toArray()) list << v.toString();
+        m_trackLibrary->setTags(it.key(), list);
+    }
     if (m_engine)
         m_engine->setLoudnessTarget(root.value(QStringLiteral("loudnessTarget"))
                                         .toDouble(AudioEngine::k_DefaultLoudnessTarget));
