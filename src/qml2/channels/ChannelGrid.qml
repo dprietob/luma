@@ -10,9 +10,8 @@ Item {
     id: area
 
     property bool editMode: false
-    readonly property bool compact: AppSettings.compactStrips
     readonly property int gap: Theme.s3
-    readonly property int stripWidth: compact ? 176 : 200
+    readonly property int stripWidth: 200
     readonly property int visibleCount: Math.max(0, Math.min(AudioEngine.channelCount, Math.floor((channelsView.width + gap) / (stripWidth + gap))))
 
     signal openPanel(int channelId, string tab)
@@ -53,13 +52,6 @@ Item {
                 color: Theme.textSecondary
                 font.pixelSize: 12
                 elide: Text.ElideRight
-            }
-            LSegmented {
-                compact: true
-                accessibleName: qsTr("Strip density")
-                model: [qsTr("Normal"), qsTr("Compact")]
-                currentIndex: area.compact ? 1 : 0
-                onActivated: index => AppSettings.compactStrips = index === 1
             }
             LButton {
                 compact: true
@@ -137,7 +129,6 @@ Item {
                     ChannelStrip {
                         id: strip
                         channel: slot.modelData
-                        compact: area.compact
                         editMode: area.editMode
                         width: area.stripWidth
                         height: slot.height - area.gap

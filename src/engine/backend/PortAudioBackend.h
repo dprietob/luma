@@ -86,8 +86,6 @@ public:
 
     void setVoiceReverb(int voiceId, bool enabled, float roomSize, float damping,
                         float mix) override;
-    void setVoiceDelay(int voiceId, bool enabled, float timeMs, float feedback, float mix) override;
-    void setVoiceDistortion(int voiceId, bool enabled, float drive, float mix) override;
     void setVoicePitch(int voiceId, bool enabled, float semitones) override;
     void setVoiceSpeed(int voiceId, bool enabled, float tempo) override;
     void setVoiceEq(int voiceId, bool enabled, const QList<float>& gainsDb) override;

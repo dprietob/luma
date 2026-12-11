@@ -163,21 +163,6 @@ msgctxt "ChannelGrid|"
 msgid "%1 of %2 visible"
 msgstr "%1 di %2 visibili"
 
-#: ../src/qml2/channels/ChannelGrid.qml:62
-msgctxt "ChannelGrid|"
-msgid "Strip density"
-msgstr "Densità delle strisce"
-
-#: ../src/qml2/channels/ChannelGrid.qml:63
-msgctxt "ChannelGrid|"
-msgid "Normal"
-msgstr "Normale"
-
-#: ../src/qml2/channels/ChannelGrid.qml:63
-msgctxt "ChannelGrid|"
-msgid "Compact"
-msgstr "Compatta"
-
 #: ../src/qml2/channels/ChannelGrid.qml:80
 msgctxt "ChannelGrid|"
 msgid "Edit mode"
@@ -1130,16 +1115,6 @@ msgctxt "EffectsEditor|"
 msgid "Equalizer"
 msgstr "Equalizzatore"
 
-#: ../src/qml2/panels/EffectsEditor.qml:57
-msgctxt "EffectsEditor|"
-msgid "Distortion"
-msgstr "Distorsione"
-
-#: ../src/qml2/panels/EffectsEditor.qml:58
-msgctxt "EffectsEditor|"
-msgid "Delay"
-msgstr "Delay"
-
 #: ../src/qml2/panels/EffectsEditor.qml:59
 msgctxt "EffectsEditor|"
 msgid "Reverb"
@@ -1194,21 +1169,6 @@ msgstr "Smorzamento"
 msgctxt "EffectsEditor|"
 msgid "Mix"
 msgstr "Mix"
-
-#: ../src/qml2/panels/EffectsEditor.qml:186
-msgctxt "EffectsEditor|"
-msgid "Time"
-msgstr "Tempo"
-
-#: ../src/qml2/panels/EffectsEditor.qml:197
-msgctxt "EffectsEditor|"
-msgid "Feedback"
-msgstr "Feedback"
-
-#: ../src/qml2/panels/EffectsEditor.qml:220
-msgctxt "EffectsEditor|"
-msgid "Drive"
-msgstr "Drive"
 
 #: ../src/qml2/panels/EffectsEditor.qml:244
 msgctxt "EffectsEditor|"
@@ -2071,16 +2031,6 @@ msgstr "Scuro"
 msgctxt "PreferencesDialog|"
 msgid "Light"
 msgstr "Chiaro"
-
-#: ../src/qml2/dialogs/PreferencesDialog.qml:120
-msgctxt "PreferencesDialog|"
-msgid "Compact strips"
-msgstr "Strisce compatte"
-
-#: ../src/qml2/dialogs/PreferencesDialog.qml:121
-msgctxt "PreferencesDialog|"
-msgid "Narrower strips without waveform, to see more channels."
-msgstr "Strisce più strette senza forma d'onda, per vedere più canali."
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:129
 msgctxt "PreferencesDialog|"

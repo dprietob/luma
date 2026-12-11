@@ -19,6 +19,9 @@ ApplicationWindow {
     flags: AppSettings.frameless ? (Qt.Window | Qt.FramelessWindowHint) : Qt.Window
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontBase
+    // Colores de los tooltips (estilo Basic) acordes con el tema.
+    palette.toolTipBase: Theme.raised
+    palette.toolTipText: Theme.text
 
     // Mientras se escribe en un campo, las teclas sueltas no son atajos.
     readonly property bool typing: activeFocusItem !== null && activeFocusItem.cursorPosition !== undefined

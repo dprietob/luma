@@ -56,8 +56,6 @@ add_library(mixer_engine STATIC
     src/engine/backend/DecodeService.cpp
     src/engine/backend/PortAudioBackend.cpp
     src/engine/dsp/Reverb.cpp
-    src/engine/dsp/Delay.cpp
-    src/engine/dsp/Distortion.cpp
     src/engine/dsp/Eq.cpp
     src/engine/dsp/Limiter.cpp
     src/engine/dsp/Loudness.cpp

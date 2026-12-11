@@ -85,8 +85,6 @@ int main(int argc, char* argv[])
         backend.setVoiceLooping(id, true);
         if (fx) {
             backend.setVoiceEq(id, true, eqGains);
-            backend.setVoiceDistortion(id, true, 4.0f, 0.3f);
-            backend.setVoiceDelay(id, true, 250.0f, 0.4f, 0.3f);
             backend.setVoiceReverb(id, true, 0.6f, 0.4f, 0.25f);
         }
         if (i < stretched) {

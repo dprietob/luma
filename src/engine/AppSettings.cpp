@@ -157,18 +157,6 @@ void AppSettings::setLightTheme(bool light)
     emit lightThemeChanged();
 }
 
-bool AppSettings::compactStrips() const
-{
-    return m_settings.value(QStringLiteral("ui/compactStrips"), false).toBool();
-}
-
-void AppSettings::setCompactStrips(bool compact)
-{
-    if (compact == compactStrips()) return;
-    m_settings.setValue(QStringLiteral("ui/compactStrips"), compact);
-    emit compactStripsChanged();
-}
-
 bool AppSettings::frameless() const
 {
     return m_settings.value(QStringLiteral("ui/frameless"), false).toBool();

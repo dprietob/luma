@@ -19,7 +19,7 @@ Luma lets you:
 
 - Play WAV, MP3, OGG and FLAC files on independent channels, all at once
 - Control volume, pan, looping and timed fade in / fade out per channel
-- Shape each channel with effects — reverb, delay, distortion, pitch and speed
+- Shape each channel with effects — reverb, pitch and speed
   — plus a graphic equalizer
 - Route every channel to a main or an auxiliary output, configured separately
 - Save up to 10 presets (scenes) and switch between them instantly

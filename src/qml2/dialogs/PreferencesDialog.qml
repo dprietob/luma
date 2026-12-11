@@ -117,15 +117,6 @@ LDialog {
                 }
                 FieldRow {
                     Layout.fillWidth: true
-                    label: qsTr("Compact strips")
-                    hint: qsTr("Narrower strips without waveform, to see more channels.")
-                    LSwitch {
-                        checked: AppSettings.compactStrips
-                        onToggled: AppSettings.compactStrips = checked
-                    }
-                }
-                FieldRow {
-                    Layout.fillWidth: true
                     label: qsTr("Window without system frame")
                     hint: qsTr("Applied after restart.")
                     LSwitch {

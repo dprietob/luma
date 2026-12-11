@@ -19,13 +19,6 @@ ChannelEffects::ChannelEffects(IAudioBackend* backend, QObject* parent)
     , m_reverbRoomSize(fx::k_ReverbRoomSize)
     , m_reverbDamping(fx::k_ReverbDamping)
     , m_reverbMix(fx::k_ReverbMix)
-    , m_delayEnabled(fx::k_DelayEnabled)
-    , m_delayTime(fx::k_DelayTimeMs)
-    , m_delayFeedback(fx::k_DelayFeedback)
-    , m_delayMix(fx::k_DelayMix)
-    , m_distortionEnabled(fx::k_DistortionEnabled)
-    , m_distortionDrive(fx::k_DistortionDrive)
-    , m_distortionMix(fx::k_DistortionMix)
     , m_pitchEnabled(fx::k_PitchEnabled)
     , m_pitchSemitones(fx::k_PitchSemitones)
     , m_speedEnabled(fx::k_SpeedEnabled)
@@ -38,13 +31,6 @@ bool ChannelEffects::reverbEnabled() const { return m_reverbEnabled; }
 float ChannelEffects::reverbRoomSize() const { return m_reverbRoomSize; }
 float ChannelEffects::reverbDamping() const { return m_reverbDamping; }
 float ChannelEffects::reverbMix() const { return m_reverbMix; }
-bool ChannelEffects::delayEnabled() const { return m_delayEnabled; }
-float ChannelEffects::delayTime() const { return m_delayTime; }
-float ChannelEffects::delayFeedback() const { return m_delayFeedback; }
-float ChannelEffects::delayMix() const { return m_delayMix; }
-bool ChannelEffects::distortionEnabled() const { return m_distortionEnabled; }
-float ChannelEffects::distortionDrive() const { return m_distortionDrive; }
-float ChannelEffects::distortionMix() const { return m_distortionMix; }
 bool ChannelEffects::pitchEnabled() const { return m_pitchEnabled; }
 float ChannelEffects::pitchSemitones() const { return m_pitchSemitones; }
 bool ChannelEffects::speedEnabled() const { return m_speedEnabled; }
@@ -74,8 +60,7 @@ QStringList ChannelEffects::eqBandLabels() const
 
 bool ChannelEffects::anyEnabled() const
 {
-    return m_reverbEnabled || m_delayEnabled || m_distortionEnabled || m_pitchEnabled ||
-           m_speedEnabled;
+    return m_reverbEnabled || m_pitchEnabled || m_speedEnabled;
 }
 
 // --- Reverb ---
@@ -114,73 +99,6 @@ void ChannelEffects::setReverbMix(float value)
     m_reverbMix = v;
     pushReverb();
     emit reverbChanged();
-}
-
-// --- Delay ---
-
-void ChannelEffects::setDelayEnabled(bool enabled)
-{
-    if (m_delayEnabled == enabled) return;
-    m_delayEnabled = enabled;
-    pushDelay();
-    emit delayChanged();
-    emit anyEnabledChanged();
-}
-
-void ChannelEffects::setDelayTime(float value)
-{
-    const float v = std::clamp(value, 0.0f, fx::k_DelayTimeMaxMs);
-    if (qFuzzyCompare(m_delayTime, v)) return;
-    m_delayTime = v;
-    pushDelay();
-    emit delayChanged();
-}
-
-void ChannelEffects::setDelayFeedback(float value)
-{
-    const float v = std::clamp(value, 0.0f, fx::k_DelayFeedbackMax);
-    if (qFuzzyCompare(m_delayFeedback, v)) return;
-    m_delayFeedback = v;
-    pushDelay();
-    emit delayChanged();
-}
-
-void ChannelEffects::setDelayMix(float value)
-{
-    const float v = std::clamp(value, 0.0f, 1.0f);
-    if (qFuzzyCompare(m_delayMix, v)) return;
-    m_delayMix = v;
-    pushDelay();
-    emit delayChanged();
-}
-
-// --- Distortion ---
-
-void ChannelEffects::setDistortionEnabled(bool enabled)
-{
-    if (m_distortionEnabled == enabled) return;
-    m_distortionEnabled = enabled;
-    pushDistortion();
-    emit distortionChanged();
-    emit anyEnabledChanged();
-}
-
-void ChannelEffects::setDistortionDrive(float value)
-{
-    const float v = std::clamp(value, fx::k_DistortionDriveMin, fx::k_DistortionDriveMax);
-    if (qFuzzyCompare(m_distortionDrive, v)) return;
-    m_distortionDrive = v;
-    pushDistortion();
-    emit distortionChanged();
-}
-
-void ChannelEffects::setDistortionMix(float value)
-{
-    const float v = std::clamp(value, 0.0f, 1.0f);
-    if (qFuzzyCompare(m_distortionMix, v)) return;
-    m_distortionMix = v;
-    pushDistortion();
-    emit distortionChanged();
 }
 
 // --- Pitch ---
@@ -253,21 +171,6 @@ void ChannelEffects::resetReverb()
     setReverbMix(fx::k_ReverbMix);
 }
 
-void ChannelEffects::resetDelay()
-{
-    setDelayEnabled(fx::k_DelayEnabled);
-    setDelayTime(fx::k_DelayTimeMs);
-    setDelayFeedback(fx::k_DelayFeedback);
-    setDelayMix(fx::k_DelayMix);
-}
-
-void ChannelEffects::resetDistortion()
-{
-    setDistortionEnabled(fx::k_DistortionEnabled);
-    setDistortionDrive(fx::k_DistortionDrive);
-    setDistortionMix(fx::k_DistortionMix);
-}
-
 void ChannelEffects::resetPitch()
 {
     setPitchEnabled(fx::k_PitchEnabled);
@@ -288,15 +191,14 @@ void ChannelEffects::resetEq()
 
 QStringList ChannelEffects::defaultChainOrder()
 {
-    return { QStringLiteral("eq"), QStringLiteral("distortion"), QStringLiteral("delay"),
-             QStringLiteral("reverb") };
+    return { QStringLiteral("eq"), QStringLiteral("reverb") };
 }
 
 QStringList ChannelEffects::chainOrder() const { return m_chainOrder; }
 
 void ChannelEffects::setChainOrder(const QStringList& order)
 {
-    // Solo una permutación completa de las cuatro etapas.
+    // Solo una permutación completa de las etapas.
     QStringList sorted = order;
     sorted.sort();
     QStringList expected = defaultChainOrder();
@@ -320,8 +222,6 @@ void ChannelEffects::resetAll()
 {
     setChainOrder(defaultChainOrder());
     resetReverb();
-    resetDelay();
-    resetDistortion();
     resetPitch();
     resetSpeed();
     resetEq();
@@ -338,8 +238,6 @@ void ChannelEffects::setVoiceId(int voiceId)
 void ChannelEffects::reapply() const
 {
     pushReverb();
-    pushDelay();
-    pushDistortion();
     pushPitch();
     pushSpeed();
     pushEq();
@@ -353,13 +251,6 @@ QJsonObject ChannelEffects::toJson() const
     o[QStringLiteral("reverbRoomSize")] = m_reverbRoomSize;
     o[QStringLiteral("reverbDamping")] = m_reverbDamping;
     o[QStringLiteral("reverbMix")] = m_reverbMix;
-    o[QStringLiteral("delayEnabled")] = m_delayEnabled;
-    o[QStringLiteral("delayTime")] = m_delayTime;
-    o[QStringLiteral("delayFeedback")] = m_delayFeedback;
-    o[QStringLiteral("delayMix")] = m_delayMix;
-    o[QStringLiteral("distortionEnabled")] = m_distortionEnabled;
-    o[QStringLiteral("distortionDrive")] = m_distortionDrive;
-    o[QStringLiteral("distortionMix")] = m_distortionMix;
     o[QStringLiteral("pitchEnabled")] = m_pitchEnabled;
     o[QStringLiteral("pitchSemitones")] = m_pitchSemitones;
     o[QStringLiteral("speedEnabled")] = m_speedEnabled;
@@ -381,18 +272,6 @@ void ChannelEffects::applyJson(const QJsonObject& o)
         static_cast<float>(o.value(QStringLiteral("reverbDamping")).toDouble(fx::k_ReverbDamping)));
     setReverbMix(
         static_cast<float>(o.value(QStringLiteral("reverbMix")).toDouble(fx::k_ReverbMix)));
-    setDelayEnabled(o.value(QStringLiteral("delayEnabled")).toBool(fx::k_DelayEnabled));
-    setDelayTime(
-        static_cast<float>(o.value(QStringLiteral("delayTime")).toDouble(fx::k_DelayTimeMs)));
-    setDelayFeedback(
-        static_cast<float>(o.value(QStringLiteral("delayFeedback")).toDouble(fx::k_DelayFeedback)));
-    setDelayMix(static_cast<float>(o.value(QStringLiteral("delayMix")).toDouble(fx::k_DelayMix)));
-    setDistortionEnabled(
-        o.value(QStringLiteral("distortionEnabled")).toBool(fx::k_DistortionEnabled));
-    setDistortionDrive(static_cast<float>(
-        o.value(QStringLiteral("distortionDrive")).toDouble(fx::k_DistortionDrive)));
-    setDistortionMix(
-        static_cast<float>(o.value(QStringLiteral("distortionMix")).toDouble(fx::k_DistortionMix)));
     setPitchEnabled(o.value(QStringLiteral("pitchEnabled")).toBool(fx::k_PitchEnabled));
     setPitchSemitones(static_cast<float>(
         o.value(QStringLiteral("pitchSemitones")).toDouble(fx::k_PitchSemitones)));
@@ -405,10 +284,17 @@ void ChannelEffects::applyJson(const QJsonObject& o)
         setEqBandGain(b, static_cast<float>(b < eqBands.size()
                                                 ? eqBands.at(b).toDouble(fx::k_EqBandGain)
                                                 : fx::k_EqBandGain));
+    // Se ignoran etapas que ya no existen (versiones de desarrollo con distorsión y
+    // retardo) y se completan las que falten en su orden por defecto.
+    const QStringList known = defaultChainOrder();
     QStringList order;
-    for (const QJsonValue& v : o.value(QStringLiteral("chainOrder")).toArray())
-        order << v.toString();
-    setChainOrder(order.isEmpty() ? defaultChainOrder() : order);
+    for (const QJsonValue& v : o.value(QStringLiteral("chainOrder")).toArray()) {
+        const QString name = v.toString();
+        if (known.contains(name) && !order.contains(name)) order << name;
+    }
+    for (const QString& name : known)
+        if (!order.contains(name)) order << name;
+    setChainOrder(order);
 }
 
 void ChannelEffects::pushReverb() const
@@ -416,19 +302,6 @@ void ChannelEffects::pushReverb() const
     if (!m_backend || m_voiceId == IAudioBackend::k_InvalidVoice) return;
     m_backend->setVoiceReverb(m_voiceId, m_reverbEnabled, m_reverbRoomSize, m_reverbDamping,
                               m_reverbMix);
-}
-
-void ChannelEffects::pushDelay() const
-{
-    if (!m_backend || m_voiceId == IAudioBackend::k_InvalidVoice) return;
-    m_backend->setVoiceDelay(m_voiceId, m_delayEnabled, m_delayTime, m_delayFeedback, m_delayMix);
-}
-
-void ChannelEffects::pushDistortion() const
-{
-    if (!m_backend || m_voiceId == IAudioBackend::k_InvalidVoice) return;
-    m_backend->setVoiceDistortion(m_voiceId, m_distortionEnabled, m_distortionDrive,
-                                  m_distortionMix);
 }
 
 void ChannelEffects::pushPitch() const

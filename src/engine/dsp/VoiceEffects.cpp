@@ -22,7 +22,6 @@ VoiceEffects::VoiceEffects(int sampleRate)
     m_st.setSetting(SETTING_OVERLAP_MS, 8);
 
     m_reverb.prepare(sampleRate);
-    m_delay.prepare(sampleRate, fx::k_DelayTimeMaxMs);
     m_eq.prepare(sampleRate);
 }
 
@@ -32,21 +31,6 @@ void VoiceEffects::setReverb(bool enabled, float roomSize, float damping, float 
     m_reverbRoom.store(roomSize, std::memory_order_relaxed);
     m_reverbDamp.store(damping, std::memory_order_relaxed);
     m_reverbMix.store(mix, std::memory_order_relaxed);
-}
-
-void VoiceEffects::setDelay(bool enabled, float timeMs, float feedback, float mix)
-{
-    m_delayEnabled.store(enabled, std::memory_order_relaxed);
-    m_delayTime.store(timeMs, std::memory_order_relaxed);
-    m_delayFeedback.store(feedback, std::memory_order_relaxed);
-    m_delayMix.store(mix, std::memory_order_relaxed);
-}
-
-void VoiceEffects::setDistortion(bool enabled, float drive, float mix)
-{
-    m_distortionEnabled.store(enabled, std::memory_order_relaxed);
-    m_distortionDrive.store(drive, std::memory_order_relaxed);
-    m_distortionMix.store(mix, std::memory_order_relaxed);
 }
 
 void VoiceEffects::setPitch(bool enabled, float semitones)
@@ -123,29 +107,6 @@ void VoiceEffects::processStage(int stage, float* interleavedStereo, int frames)
             m_eq.process(interleavedStereo, frames);
         }
         m_eqWasOn = eqOn;
-        break;
-    }
-    case fx::StageDistortion: {
-        const bool distortionOn = m_distortionEnabled.load(std::memory_order_relaxed);
-        if (distortionOn) {
-            m_distortion.setParams(m_distortionDrive.load(std::memory_order_relaxed),
-                                   m_distortionMix.load(std::memory_order_relaxed));
-            if (!m_distortionWasOn) m_distortion.reset();
-            m_distortion.process(interleavedStereo, frames);
-        }
-        m_distortionWasOn = distortionOn;
-        break;
-    }
-    case fx::StageDelay: {
-        const bool delayOn = m_delayEnabled.load(std::memory_order_relaxed);
-        if (delayOn) {
-            m_delay.setParams(m_delayTime.load(std::memory_order_relaxed),
-                              m_delayFeedback.load(std::memory_order_relaxed),
-                              m_delayMix.load(std::memory_order_relaxed));
-            if (!m_delayWasOn) m_delay.reset();
-            m_delay.process(interleavedStereo, frames);
-        }
-        m_delayWasOn = delayOn;
         break;
     }
     case fx::StageReverb: {

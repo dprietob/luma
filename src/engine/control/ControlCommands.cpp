@@ -601,8 +601,6 @@ bool ControlCommands::resetEffect(int id, const QString& which)
 {
     static const std::array<std::pair<const char*, void (ChannelEffects::*)()>, 6> k_Resets { {
         { "reverb", &ChannelEffects::resetReverb },
-        { "delay", &ChannelEffects::resetDelay },
-        { "distortion", &ChannelEffects::resetDistortion },
         { "pitch", &ChannelEffects::resetPitch },
         { "speed", &ChannelEffects::resetSpeed },
         { "eq", &ChannelEffects::resetEq },

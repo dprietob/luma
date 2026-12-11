@@ -25,7 +25,7 @@ namespace {
 constexpr auto k_Relaxed = std::memory_order_relaxed;
 
 // Activa flush-to-zero y denormals-are-zero mientras se renderiza: las colas
-// de la reverb y el delay decaen a valores diminutos (denormales) que en x86
+// de la reverb decaen a valores diminutos (denormales) que en x86
 // son decenas de veces más lentos de calcular. Se restaura al salir porque los
 // tests llaman a renderRoute() desde el hilo principal.
 struct DenormalGuard
@@ -643,19 +643,6 @@ void PortAudioBackend::setVoiceReverb(int voiceId, bool enabled, float roomSize,
 {
     if (const auto voice = voiceFor(voiceId); voice && voice->fx)
         voice->fx->setReverb(enabled, roomSize, damping, mix);
-}
-
-void PortAudioBackend::setVoiceDelay(int voiceId, bool enabled, float timeMs, float feedback,
-                                     float mix)
-{
-    if (const auto voice = voiceFor(voiceId); voice && voice->fx)
-        voice->fx->setDelay(enabled, timeMs, feedback, mix);
-}
-
-void PortAudioBackend::setVoiceDistortion(int voiceId, bool enabled, float drive, float mix)
-{
-    if (const auto voice = voiceFor(voiceId); voice && voice->fx)
-        voice->fx->setDistortion(enabled, drive, mix);
 }
 
 void PortAudioBackend::setVoicePitch(int voiceId, bool enabled, float semitones)

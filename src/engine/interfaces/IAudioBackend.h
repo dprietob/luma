@@ -98,9 +98,6 @@ public:
 
     virtual void setVoiceReverb(int voiceId, bool enabled, float roomSize, float damping,
                                 float mix) = 0;
-    virtual void setVoiceDelay(int voiceId, bool enabled, float timeMs, float feedback,
-                               float mix) = 0;
-    virtual void setVoiceDistortion(int voiceId, bool enabled, float drive, float mix) = 0;
     virtual void setVoicePitch(int voiceId, bool enabled, float semitones) = 0;
     virtual void setVoiceSpeed(int voiceId, bool enabled, float tempo) = 0;
     virtual void setVoiceEq(int voiceId, bool enabled, const QList<float>& gainsDb) = 0;

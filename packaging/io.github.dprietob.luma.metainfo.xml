@@ -24,7 +24,7 @@
     <ul>
       <li>Independent per-channel playback of WAV, MP3, OGG and FLAC files</li>
       <li>Per-channel volume, pan, fades and looping</li>
-      <li>Effects per channel: reverb, delay, distortion, pitch and speed, plus a graphic equalizer</li>
+      <li>Effects per channel: reverb, pitch and speed, plus a graphic equalizer</li>
       <li>Main and auxiliary outputs, routed independently</li>
       <li>Presets (scenes) and node-graph automation flows</li>
       <li>Projects stored in a portable folder, with imported tracks copied alongside</li>

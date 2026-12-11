@@ -10,7 +10,6 @@ Rectangle {
     id: strip
 
     required property var channel
-    property bool compact: false
     property bool editMode: false
     readonly property bool selected: ControlCommands.selectedChannel === strip.channel.id
     readonly property bool flowActive: FlowManager.activeChannels.indexOf(strip.channel.id) >= 0
@@ -25,7 +24,7 @@ Rectangle {
 
     signal openPanel(string tab)
 
-    implicitWidth: compact ? 176 : 200
+    implicitWidth: 200
     radius: Theme.radiusCard + 2
     color: Theme.panel
     border.width: selected ? 1.5 : 1
@@ -97,7 +96,7 @@ Rectangle {
         id: content
         anchors.fill: parent
         anchors.margins: Theme.s3
-        spacing: strip.compact ? Theme.s2 : 10
+        spacing: 10
 
         // Franja con el color del canal, dentro de la caja con el mismo margen
         // que el resto de elementos.
@@ -245,7 +244,7 @@ Rectangle {
         // 2 · Forma de onda con cabezal
         WaveformItem {
             id: wave
-            visible: strip.channel.loadState === 2 && !strip.compact
+            visible: strip.channel.loadState === 2
             Layout.fillWidth: true
             Layout.preferredHeight: 44
             peaks: strip.tl ? strip.tl.waveform : []
@@ -278,7 +277,7 @@ Rectangle {
                 text: "−" + Fmt.time(strip.remaining, false)
                 color: strip.channel.isPlaying && strip.remaining <= 10 ? Theme.dangerText : Theme.text
                 font.family: Theme.monoFamily
-                font.pixelSize: strip.compact ? 22 : 30
+                font.pixelSize: 30
                 font.weight: Font.Bold
                 font.letterSpacing: -0.5
                 Accessible.name: qsTr("Remaining %1").arg(Fmt.time(strip.remaining, false))
@@ -471,7 +470,6 @@ Rectangle {
                 }
             }
             LButton {
-                visible: !strip.compact
                 Layout.alignment: Qt.AlignHCenter
                 variant: "tertiary"
                 compact: true
@@ -488,7 +486,7 @@ Rectangle {
             LButton {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 3
-                implicitHeight: strip.compact ? 38 : 46
+                implicitHeight: 46
                 variant: strip.channel.isPlaying ? "primary" : "secondary"
                 iconPath: strip.channel.isPlaying ? Icons.pause : Icons.play
                 iconSize: 18
@@ -510,7 +508,7 @@ Rectangle {
             LButton {
                 Layout.fillWidth: true
                 Layout.preferredWidth: 2
-                implicitHeight: strip.compact ? 38 : 46
+                implicitHeight: 46
                 iconPath: Icons.stop
                 iconSize: 14
                 accessibleName: qsTr("Stop")

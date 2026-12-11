@@ -121,8 +121,6 @@ public:
     }
 
     void setVoiceReverb(int, bool, float, float, float) override {}
-    void setVoiceDelay(int, bool, float, float, float) override {}
-    void setVoiceDistortion(int, bool, float, float) override {}
     void setVoicePitch(int, bool, float) override {}
     void setVoiceSpeed(int, bool, float) override {}
     void setVoiceEq(int, bool, const QList<float>&) override {}

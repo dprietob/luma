@@ -2,7 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
 
-// Efectos de un canal: la cadena (EQ, distorsión, retardo, reverb) en el orden
+// Efectos de un canal: la cadena (EQ y reverb) en el orden
 // en que se aplica, reordenable, y el tono y la velocidad aparte. Con un canal
 // de la mezcla los cambios pasan por ControlCommands (se pueden deshacer); con
 // channelId −1 se edita directamente un borrador (configuración de un nodo de flow).
@@ -32,8 +32,6 @@ ColumnLayout {
         }
         const fn = {
             "reverb": "resetReverb",
-            "delay": "resetDelay",
-            "distortion": "resetDistortion",
             "pitch": "resetPitch",
             "speed": "resetSpeed",
             "eq": "resetEq"
@@ -54,8 +52,6 @@ ColumnLayout {
 
     readonly property var stageTitles: ({
             "eq": qsTr("Equalizer"),
-            "distortion": qsTr("Distortion"),
-            "delay": qsTr("Delay"),
             "reverb": qsTr("Reverb")
         })
 
@@ -92,10 +88,6 @@ ColumnLayout {
                     switch (card.modelData) {
                     case "reverb":
                         return reverbParams;
-                    case "delay":
-                        return delayParams;
-                    case "distortion":
-                        return distortionParams;
                     default:
                         return eqSummary;
                     }
@@ -174,65 +166,6 @@ ColumnLayout {
                 defaultValue: 0.3
                 format: v => Fmt.number(v * 100, 0) + " %"
                 onMoved: v => editor.set("reverbMix", v)
-            }
-        }
-    }
-    Component {
-        id: delayParams
-        ColumnLayout {
-            spacing: Theme.s3
-            LSlider {
-                Layout.fillWidth: true
-                label: qsTr("Time")
-                from: 0
-                to: 1000
-                stepSize: 1
-                defaultValue: 250
-                value: editor.effects ? editor.effects.delayTime : 0
-                format: v => Fmt.number(v, 0) + " ms"
-                onMoved: v => editor.set("delayTime", v)
-            }
-            LSlider {
-                Layout.fillWidth: true
-                label: qsTr("Feedback")
-                to: 0.95
-                defaultValue: 0.3
-                value: editor.effects ? editor.effects.delayFeedback : 0
-                format: v => Fmt.number(v * 100, 0) + " %"
-                onMoved: v => editor.set("delayFeedback", v)
-            }
-            LSlider {
-                Layout.fillWidth: true
-                label: qsTr("Mix")
-                defaultValue: 0.3
-                value: editor.effects ? editor.effects.delayMix : 0
-                format: v => Fmt.number(v * 100, 0) + " %"
-                onMoved: v => editor.set("delayMix", v)
-            }
-        }
-    }
-    Component {
-        id: distortionParams
-        ColumnLayout {
-            spacing: Theme.s3
-            LSlider {
-                Layout.fillWidth: true
-                label: qsTr("Drive")
-                from: 1
-                to: 50
-                stepSize: 0.5
-                defaultValue: 1
-                value: editor.effects ? editor.effects.distortionDrive : 1
-                format: v => "×" + Fmt.number(v, 1)
-                onMoved: v => editor.set("distortionDrive", v)
-            }
-            LSlider {
-                Layout.fillWidth: true
-                label: qsTr("Mix")
-                defaultValue: 0.5
-                value: editor.effects ? editor.effects.distortionMix : 0
-                format: v => Fmt.number(v * 100, 0) + " %"
-                onMoved: v => editor.set("distortionMix", v)
             }
         }
     }

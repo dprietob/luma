@@ -73,11 +73,9 @@ void PresetManager::wireChannelBindings()
                                     &AudioChannel::fadeMinChanged })
                 connect(ch, sig, this, &PresetManager::markActiveDirty, Qt::UniqueConnection);
             const ChannelEffects* fx = ch->effects();
-            for (const auto sig :
-                 { &ChannelEffects::reverbChanged, &ChannelEffects::delayChanged,
-                   &ChannelEffects::distortionChanged, &ChannelEffects::pitchChanged,
-                   &ChannelEffects::speedChanged, &ChannelEffects::eqChanged,
-                   &ChannelEffects::chainOrderChanged })
+            for (const auto sig : { &ChannelEffects::reverbChanged, &ChannelEffects::pitchChanged,
+                                    &ChannelEffects::speedChanged, &ChannelEffects::eqChanged,
+                                    &ChannelEffects::chainOrderChanged })
                 connect(fx, sig, this, &PresetManager::markActiveDirty, Qt::UniqueConnection);
             connect(ch->timeline(), &TrackTimeline::regionEdited, this,
                     &PresetManager::markActiveDirty, Qt::UniqueConnection);

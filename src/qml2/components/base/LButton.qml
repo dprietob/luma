@@ -27,6 +27,11 @@ Button {
     hoverEnabled: true
 
     Accessible.name: control.accessibleName
+
+    // Los botones que solo tienen icono explican siempre qué hacen al pasar el ratón.
+    ToolTip.visible: control.hovered && control.text.length === 0 && control.accessibleName.length > 0
+    ToolTip.text: control.accessibleName
+    ToolTip.delay: 500
     Accessible.role: control.checkable ? Accessible.CheckBox : Accessible.Button
 
     readonly property bool on: control.checkable && control.checked

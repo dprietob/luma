@@ -25,10 +25,8 @@ class AppSettings final : public QObject
     Q_PROPERTY(bool openLastOnStartup READ openLastOnStartup WRITE setOpenLastOnStartup NOTIFY
                    openLastOnStartupChanged FINAL)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged FINAL)
-    // Interfaz: tema claro, tiras compactas y ventana sin marco del sistema.
+    // Interfaz: tema claro y ventana sin marco del sistema.
     Q_PROPERTY(bool lightTheme READ lightTheme WRITE setLightTheme NOTIFY lightThemeChanged FINAL)
-    Q_PROPERTY(bool compactStrips READ compactStrips WRITE setCompactStrips NOTIFY
-                   compactStripsChanged FINAL)
     Q_PROPERTY(bool frameless READ frameless WRITE setFrameless NOTIFY framelessChanged FINAL)
     Q_PROPERTY(int shortcutsRevision READ shortcutsRevision NOTIFY shortcutsChanged FINAL)
     Q_PROPERTY(bool capturing READ capturing WRITE setCapturing NOTIFY capturingChanged FINAL)
@@ -45,8 +43,6 @@ public:
     [[nodiscard]] bool openLastOnStartup() const;
     [[nodiscard]] bool lightTheme() const;
     void setLightTheme(bool light);
-    [[nodiscard]] bool compactStrips() const;
-    void setCompactStrips(bool compact);
     [[nodiscard]] bool frameless() const;
     void setFrameless(bool frameless);
     [[nodiscard]] QString language() const;
@@ -84,7 +80,6 @@ signals:
     void panLawChanged();
     void openLastOnStartupChanged();
     void lightThemeChanged();
-    void compactStripsChanged();
     void framelessChanged();
     void languageChanged();
     void shortcutsChanged();

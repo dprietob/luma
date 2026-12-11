@@ -118,11 +118,11 @@ public:
     Q_INVOKABLE bool setFadeMax(int channel, double gain);
     Q_INVOKABLE bool setFadeMin(int channel, double gain);
     // Parámetro de efecto por nombre de propiedad de ChannelEffects
-    // (reverbMix, delayEnabled…).
+    // (reverbMix, eqEnabled…).
     Q_INVOKABLE bool setEffect(int channel, const QString& property, const QVariant& value);
     Q_INVOKABLE bool setEqBand(int channel, int band, double gainDb);
     Q_INVOKABLE bool setChainOrder(int channel, const QStringList& order);
-    // which: reverb | delay | distortion | pitch | speed | eq
+    // which: reverb | pitch | speed | eq
     Q_INVOKABLE bool resetEffect(int channel, const QString& which);
     Q_INVOKABLE bool setRegionStart(int channel, double fraction);
     Q_INVOKABLE bool setRegionEnd(int channel, double fraction);
