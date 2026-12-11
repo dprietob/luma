@@ -1994,8 +1994,8 @@ msgid "Pan law"
 msgstr "Legge di panning"
 
 msgctxt "PreferencesDialog|"
-msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
-msgstr "La potenza costante mantiene il livello durante il panning. Bilanciamento è il panning di Luma 1.0."
+msgid "Constant power keeps the level when panning."
+msgstr "La potenza costante mantiene il livello durante il panning."
 
 msgctxt "PreferencesDialog|"
 msgid "Constant power"

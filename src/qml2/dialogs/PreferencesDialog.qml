@@ -67,7 +67,7 @@ LDialog {
                 FieldRow {
                     Layout.fillWidth: true
                     label: qsTr("Pan law")
-                    hint: qsTr("Constant power keeps the level when panning. Balance is how Luma 1.0 panned.")
+                    hint: qsTr("Constant power keeps the level when panning.")
                     LSegmented {
                         compact: true
                         model: [qsTr("Constant power"), qsTr("Balance")]

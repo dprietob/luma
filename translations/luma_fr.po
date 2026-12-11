@@ -1994,8 +1994,8 @@ msgid "Pan law"
 msgstr "Loi de panoramique"
 
 msgctxt "PreferencesDialog|"
-msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
-msgstr "La puissance constante conserve le niveau lors du panoramique. Balance correspond au panoramique de Luma 1.0."
+msgid "Constant power keeps the level when panning."
+msgstr "La puissance constante conserve le niveau lors du panoramique."
 
 msgctxt "PreferencesDialog|"
 msgid "Constant power"
