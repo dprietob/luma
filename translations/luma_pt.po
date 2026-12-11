@@ -453,15 +453,30 @@ msgctxt "ChannelStrip|"
 msgid "Mute"
 msgstr "Silenciar"
 
+#: ../src/qml2/channels/ChannelStrip.qml:307
+msgctxt "ChannelStrip|"
+msgid "Mute: silences this channel"
+msgstr "Mute: silencia este canal"
+
 #: ../src/qml2/channels/ChannelStrip.qml:319
 msgctxt "ChannelStrip|"
 msgid "Solo"
 msgstr "Solo"
 
+#: ../src/qml2/channels/ChannelStrip.qml:321
+msgctxt "ChannelStrip|"
+msgid "Solo: only soloed channels play on the main output"
+msgstr "Solo: na saída principal só tocam os canais em solo"
+
 #: ../src/qml2/channels/ChannelStrip.qml:331
 msgctxt "ChannelStrip|"
 msgid "Pre-fader listen"
 msgstr "Pré-escuta (PFL)"
+
+#: ../src/qml2/channels/ChannelStrip.qml:336
+msgctxt "ChannelStrip|"
+msgid "PFL: listen to this channel on the auxiliary output (headphones), before the fader"
+msgstr "PFL: ouvir este canal na saída auxiliar (auscultadores), antes do fader"
 
 #: ../src/qml2/channels/ChannelStrip.qml:365
 #, qt-format

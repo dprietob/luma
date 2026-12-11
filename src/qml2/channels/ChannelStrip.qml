@@ -302,6 +302,9 @@ Rectangle {
                 activeColor: Theme.danger
                 activeTextColor: Theme.dangerText
                 accessibleName: qsTr("Mute")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                ToolTip.text: qsTr("Mute: silences this channel")
                 bold: true
                 onToggled: ControlCommands.mute(strip.channel.id, checked)
             }
@@ -313,6 +316,9 @@ Rectangle {
                 activeColor: Theme.paused
                 activeTextColor: Theme.pausedText
                 accessibleName: qsTr("Solo")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                ToolTip.text: qsTr("Solo: only soloed channels play on the main output")
                 bold: true
                 onToggled: ControlCommands.solo(strip.channel.id, checked)
             }
@@ -325,6 +331,9 @@ Rectangle {
                 activeColor: Theme.fading
                 activeTextColor: Theme.fadingText
                 accessibleName: qsTr("Pre-fader listen")
+                ToolTip.visible: hovered
+                ToolTip.delay: 500
+                ToolTip.text: qsTr("PFL: listen to this channel on the auxiliary output (headphones), before the fader")
                 bold: true
                 onToggled: ControlCommands.pfl(strip.channel.id, checked)
             }
