@@ -45,6 +45,14 @@ QVector<ShortcutCommand> shortcutCommands()
           QStringLiteral("Ctrl+K") },
         { QStringLiteral("preferences"), QCoreApplication::translate("AppSettings", "Preferences"),
           QStringLiteral("Ctrl+P") },
+        { QStringLiteral("undo"), QCoreApplication::translate("AppSettings", "Undo"),
+          QStringLiteral("Ctrl+Z") },
+        { QStringLiteral("redo"), QCoreApplication::translate("AppSettings", "Redo"),
+          QStringLiteral("Ctrl+Shift+Z") },
+        { QStringLiteral("go"), QCoreApplication::translate("AppSettings", "GO (next cue)"),
+          QStringLiteral("Space") },
+        { QStringLiteral("back"), QCoreApplication::translate("AppSettings", "Back one cue"),
+          QStringLiteral("Shift+Space") },
     };
     for (int i = 1; i <= 10; ++i)
         commands.append({ QStringLiteral("preset%1").arg(i),

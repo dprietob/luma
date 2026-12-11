@@ -9,6 +9,8 @@
 #include <QStringList>
 #include <QTimer>
 
+#include <limits>
+
 class MockAudioBackend final : public IAudioBackend
 {
     Q_OBJECT
@@ -100,6 +102,23 @@ public:
     void setVoicePan(int voiceId, float pan) override { Q_UNUSED(voiceId) lastPan = pan; }
     void setVoiceLooping(int, bool looping) override { lastLooping = looping; }
     void setVoiceAux(int, bool aux) override { lastAux = aux; }
+    void setVoiceMute(int voiceId, bool muted) override { mutedVoices[voiceId] = muted; }
+    void setVoicePfl(int voiceId, bool pfl) override { pflVoices[voiceId] = pfl; }
+    void setVoiceTrim(int voiceId, float gain) override { trims[voiceId] = gain; }
+    // Arranque armado: el test lo dispara con fireArmed().
+    void armVoiceStart(int voiceId, int watchVoiceId, int mode, double seconds) override
+    {
+        armed[voiceId] = { watchVoiceId, mode, seconds };
+    }
+    void cancelVoiceArm(int voiceId) override { armed.remove(voiceId); }
+    double voiceLoudness(int voiceId) const override
+    {
+        return loudness.value(voiceId, std::numeric_limits<double>::quiet_NaN());
+    }
+    void fireArmed(int voiceId)
+    {
+        if (armed.remove(voiceId) > 0) emit voiceArmedStartFired(voiceId);
+    }
 
     void setVoiceReverb(int, bool, float, float, float) override {}
     void setVoiceDelay(int, bool, float, float, float) override {}
@@ -150,6 +169,17 @@ public:
     int asyncLoads { 0 };
     int asyncLoadDelayMs { 0 };
     QStringList failingPaths;
+    struct Arm
+    {
+        int watch { -1 };
+        int mode { 0 };
+        double seconds { 0.0 };
+    };
+    QHash<int, bool> mutedVoices;
+    QHash<int, bool> pflVoices;
+    QHash<int, float> trims;
+    QHash<int, Arm> armed;
+    QHash<int, double> loudness;
     int lastFadeOutRelease { k_InvalidVoice };
     double lastFadeOutReleaseSeconds { -1.0 };
     int lastRampVoice { k_InvalidVoice };

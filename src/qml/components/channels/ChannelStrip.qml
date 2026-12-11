@@ -8,10 +8,11 @@ Rectangle {
     border.color: Theme.borderSubtle
     border.width: 1
     implicitWidth: content.implicitWidth + 2 * (Theme.spacingS + border.width)
-    opacity: strip.channel.hasTrack ? 1 : 0.3
+    // Atenuada sin pista; un poco menos si no se oye (mute o solo de otro canal).
+    opacity: !strip.channel.hasTrack ? 0.3 : (strip.channel.audible ? 1 : 0.6)
 
     required property var channel
-    readonly property bool flowActive: flowManager.activeChannels.indexOf(strip.channel.id) >= 0
+    readonly property bool flowActive: FlowManager.activeChannels.indexOf(strip.channel.id) >= 0
 
     SequentialAnimation {
         running: strip.flowActive
@@ -93,7 +94,7 @@ Rectangle {
                     function commit() {
                         const trimmed = text.trim();
                         if (trimmed.length > 0)
-                            strip.channel.name = trimmed;
+                            ControlCommands.setChannelName(strip.channel.id, trimmed);
                         nameBox.editing = false;
                     }
                 }
@@ -116,8 +117,8 @@ Rectangle {
 
         PanDial {
             value: strip.channel.pan
-            onMoved: audioEngine.setPan(strip.channel.id, value)
-            onResetRequested: audioEngine.setPan(strip.channel.id, 0.0)
+            onMoved: ControlCommands.setPan(strip.channel.id, value)
+            onResetRequested: ControlCommands.setPan(strip.channel.id, 0.0)
         }
 
         HSeparator {}
@@ -134,10 +135,68 @@ Rectangle {
             rangeMax: strip.channel.fadeMax
             rangeMin: strip.channel.fadeMin
             // Mover el fader interrumpe el fundido en curso (lo hace AudioChannel).
-            onMoved: value => audioEngine.setVolume(strip.channel.id, value)
-            onResetRequested: audioEngine.setVolume(strip.channel.id, 1.0)
-            onRangeMaxMoved: value => strip.channel.fadeMax = value
-            onRangeMinMoved: value => strip.channel.fadeMin = value
+            onMoved: value => ControlCommands.setVolume(strip.channel.id, value)
+            onResetRequested: ControlCommands.setVolume(strip.channel.id, 1.0)
+            onRangeMaxMoved: value => ControlCommands.setFadeMax(strip.channel.id, value)
+            onRangeMinMoved: value => ControlCommands.setFadeMin(strip.channel.id, value)
+        }
+
+        // Nivel del fader en dB y pico retenido en dBFS; el pico se pone en
+        // rojo al llegar a 0 dBFS y un clic lo borra.
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.spacingS
+            Layout.rightMargin: Theme.spacingS
+            spacing: Theme.spacingXS
+
+            Text {
+                Layout.fillWidth: true
+                text: strip.channel.volume > 0 ? strip.channel.volumeDb.toFixed(1) : "−∞"
+                color: Theme.textSecondary
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeSmall
+            }
+            Text {
+                text: strip.channel.peakHoldDb > -90 ? strip.channel.peakHoldDb.toFixed(1) : "—"
+                color: strip.channel.clipped ? Theme.trackError : Theme.textMuted
+                font.family: Theme.fontFamily
+                font.pixelSize: Theme.fontSizeSmall
+                TapHandler {
+                    onTapped: ControlCommands.resetClip(strip.channel.id)
+                }
+            }
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.spacingS
+            Layout.rightMargin: Theme.spacingS
+            spacing: Theme.spacingXS
+
+            CButton {
+                Layout.fillWidth: true
+                symbol: "M"
+                fontSmall: true
+                checkable: true
+                checked: strip.channel.muted
+                onToggled: ControlCommands.mute(strip.channel.id, checked)
+            }
+            CButton {
+                Layout.fillWidth: true
+                symbol: "S"
+                fontSmall: true
+                checkable: true
+                checked: strip.channel.solo
+                onToggled: ControlCommands.solo(strip.channel.id, checked)
+            }
+            CButton {
+                Layout.fillWidth: true
+                symbol: "PFL"
+                fontSmall: true
+                checkable: true
+                checked: strip.channel.pfl
+                onToggled: ControlCommands.pfl(strip.channel.id, checked)
+            }
         }
 
         HSeparator {}
@@ -150,18 +209,18 @@ Rectangle {
             fadeMode: strip.channel.fadeMode
             onFadeInRequested: {
                 if (strip.channel.fadeState === 1)
-                    strip.channel.cancelFade();
+                    ControlCommands.cancelFade(strip.channel.id);
                 else
-                    strip.channel.fadeIn();
+                    ControlCommands.fadeIn(strip.channel.id);
             }
             onFadeOutRequested: {
                 if (strip.channel.fadeState === 2)
-                    strip.channel.cancelFade();
+                    ControlCommands.cancelFade(strip.channel.id);
                 else
-                    strip.channel.fadeOut();
+                    ControlCommands.fadeOut(strip.channel.id);
             }
-            onFadeSecondsEdited: seconds => strip.channel.fadeSeconds = seconds
-            onFadeModeSelected: mode => strip.channel.fadeMode = mode
+            onFadeSecondsEdited: seconds => ControlCommands.setFadeSeconds(strip.channel.id, seconds)
+            onFadeModeSelected: mode => ControlCommands.setFadeMode(strip.channel.id, mode)
         }
 
         HSeparator {}
@@ -173,7 +232,7 @@ Rectangle {
             fullWidth: true
             checkable: true
             checked: strip.channel.aux
-            onToggled: strip.channel.aux = checked
+            onToggled: ControlCommands.setAux(strip.channel.id, checked)
             Layout.leftMargin: Theme.spacingS
             Layout.rightMargin: Theme.spacingS
         }
@@ -192,7 +251,7 @@ Rectangle {
             fullWidth: true
             checkable: true
             checked: strip.channel.loop
-            onToggled: strip.channel.loop = checked
+            onToggled: ControlCommands.setLoop(strip.channel.id, checked)
             Layout.leftMargin: Theme.spacingS
             Layout.rightMargin: Theme.spacingS
         }
@@ -202,8 +261,8 @@ Rectangle {
         TransportButtons {
             isPlaying: strip.channel.isPlaying
             isPaused: strip.channel.isPaused
-            onPlayPauseRequested: strip.channel.isPlaying ? audioEngine.pauseChannel(strip.channel.id) : audioEngine.playChannel(strip.channel.id)
-            onStopRequested: audioEngine.stopChannel(strip.channel.id)
+            onPlayPauseRequested: ControlCommands.togglePlay(strip.channel.id)
+            onStopRequested: ControlCommands.stop(strip.channel.id)
         }
 
         ChannelProgress {
@@ -218,7 +277,7 @@ Rectangle {
         keys: ["trackFile"]
         onDropped: drop => {
             if (drop.source && drop.source.filePath !== undefined)
-                audioEngine.bindTrack(strip.channel.id, drop.source.filePath);
+                ControlCommands.bindTrack(strip.channel.id, drop.source.filePath);
         }
     }
 
@@ -234,18 +293,20 @@ Rectangle {
         id: colorDialog
         title: qsTr("Channel %1 color").arg(strip.channel.name)
         selectedColor: strip.channel.color
-        onAccepted: strip.channel.color = colorDialog.selectedColor
+        onAccepted: ControlCommands.setChannelColor(strip.channel.id, colorDialog.selectedColor)
     }
 
     FxDialog {
         id: fxDialog
         effects: strip.channel.effects
+        channelId: strip.channel.id
         channelName: strip.channel.name
     }
 
     EqDialog {
         id: eqDialog
         effects: strip.channel.effects
+        channelId: strip.channel.id
         channelName: strip.channel.name
     }
 
@@ -260,7 +321,7 @@ Rectangle {
         title: qsTr("Bind file to channel %1").arg(strip.channel.name)
         fileMode: FileDialog.OpenFile
         nameFilters: [qsTr("Audio (*.wav *.mp3 *.ogg *.flac)"), qsTr("All files (*)")]
-        onAccepted: audioEngine.bindTrackFromUrl(strip.channel.id, selectedFile)
+        onAccepted: ControlCommands.bindTrackUrl(strip.channel.id, selectedFile)
     }
 
     CMenu {
@@ -272,7 +333,7 @@ Rectangle {
         CMenuItem {
             text: qsTr("Unbind channel")
             enabled: strip.channel.hasTrack
-            onTriggered: audioEngine.unbindChannel(strip.channel.id)
+            onTriggered: ControlCommands.unbindChannel(strip.channel.id)
         }
         HSeparator {}
         CMenuItem {
@@ -281,7 +342,7 @@ Rectangle {
         }
         CMenuItem {
             text: qsTr("Reset color")
-            onTriggered: audioEngine.resetChannelColor(strip.channel.id)
+            onTriggered: ControlCommands.resetChannelColor(strip.channel.id)
         }
     }
 }

@@ -4,8 +4,10 @@
 #include "SessionManager.h"
 
 #include "AudioDeviceManager.h"
+#include "AudioEngine.h"
 #include "PresetManager.h"
 #include "TrackLibrary.h"
+#include "cues/CueList.h"
 #include "flows/FlowManager.h"
 
 #include <QDir>
@@ -20,6 +22,7 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <cmath>
 #include <functional>
 
 Q_LOGGING_CATEGORY(lcSession, "luma.session")
@@ -53,6 +56,10 @@ void SessionManager::setAudioDeviceManager(AudioDeviceManager* audioDevices)
 {
     m_audioDevices = audioDevices;
 }
+
+void SessionManager::setCueList(CueList* cues) { m_cues = cues; }
+
+void SessionManager::setAudioEngine(AudioEngine* engine) { m_engine = engine; }
 
 void SessionManager::setFlowManager(FlowManager* flowManager) { m_flowManager = flowManager; }
 
@@ -89,6 +96,20 @@ void mapChannelPaths(QJsonObject& root, const std::function<QString(const QStrin
         for (auto it = durations.constBegin(); it != durations.constEnd(); ++it)
             mapped[fn(it.key())] = it.value();
         root[QStringLiteral("trackDurationsMs")] = mapped;
+    }
+
+    if (root.contains(QStringLiteral("trackLoudnessLufs"))) {
+        const QJsonObject loudness = root.value(QStringLiteral("trackLoudnessLufs")).toObject();
+        QJsonObject mapped;
+        for (auto it = loudness.constBegin(); it != loudness.constEnd(); ++it)
+            mapped[fn(it.key())] = it.value();
+        root[QStringLiteral("trackLoudnessLufs")] = mapped;
+    }
+    if (root.contains(QStringLiteral("normalizedTracks"))) {
+        QJsonArray normalized = root.value(QStringLiteral("normalizedTracks")).toArray();
+        for (qsizetype i = 0; i < normalized.size(); ++i)
+            normalized[i] = fn(normalized.at(i).toString());
+        root[QStringLiteral("normalizedTracks")] = normalized;
     }
 
     QJsonArray presets = root.value(QStringLiteral("presets")).toArray();
@@ -146,6 +167,16 @@ QJsonObject SessionManager::toJson() const
         durations[it.key()] = it.value();
     root[QStringLiteral("trackDurationsMs")] = durations;
 
+    // Sonoridad medida (para no volver a medirla) y pistas normalizadas.
+    QJsonObject loudness;
+    const QHash<QString, double> measured = m_trackLibrary->trackLoudness();
+    for (auto it = measured.constBegin(); it != measured.constEnd(); ++it)
+        loudness[it.key()] = std::round(it.value() * 100.0) / 100.0;
+    root[QStringLiteral("trackLoudnessLufs")] = loudness;
+    root[QStringLiteral("normalizedTracks")] =
+        QJsonArray::fromStringList(m_trackLibrary->normalizedTracks());
+    if (m_engine) root[QStringLiteral("loudnessTarget")] = m_engine->loudnessTarget();
+
     const QJsonObject presets = m_presetManager->toJson();
     for (auto it = presets.constBegin(); it != presets.constEnd(); ++it)
         root[it.key()] = it.value();
@@ -158,6 +189,7 @@ QJsonObject SessionManager::toJson() const
     }
 
     if (m_flowManager) root[QStringLiteral("flows")] = m_flowManager->toJson();
+    if (m_cues) root[QStringLiteral("cues")] = m_cues->toJson();
 
     return root;
 }
@@ -180,6 +212,14 @@ void SessionManager::applyJson(const QJsonObject& root)
         m_trackLibrary->restoreTrack(
             path, durations.contains(path) ? durations.value(path).toInt(-1) : -1);
     }
+    const QJsonObject loudness = root.value(QStringLiteral("trackLoudnessLufs")).toObject();
+    for (auto it = loudness.constBegin(); it != loudness.constEnd(); ++it)
+        m_trackLibrary->setLoudness(it.key(), it.value().toDouble());
+    for (const QJsonValue& v : root.value(QStringLiteral("normalizedTracks")).toArray())
+        m_trackLibrary->setNormalize(v.toString(), true);
+    if (m_engine)
+        m_engine->setLoudnessTarget(root.value(QStringLiteral("loudnessTarget"))
+                                        .toDouble(AudioEngine::k_DefaultLoudnessTarget));
     setLoadProgress(0.5);
 
     if (m_audioDevices) {
@@ -189,6 +229,7 @@ void SessionManager::applyJson(const QJsonObject& root)
     }
 
     if (m_flowManager) m_flowManager->applyJson(root.value(QStringLiteral("flows")).toArray());
+    if (m_cues) m_cues->applyJson(root.value(QStringLiteral("cues")).toArray());
 
     if (root.contains(QStringLiteral("presets"))) {
         m_presetManager->applyJson(root);
@@ -227,11 +268,7 @@ bool SessionManager::save()
         return false;
     }
 
-    QJsonObject root = toJson();
-    root[QStringLiteral("schemaVersion")] = k_SchemaVersion;
-    relativizeRoot(root);
-    const QJsonDocument doc(root);
-    file.write(doc.toJson(QJsonDocument::Indented));
+    file.write(serialize());
     if (!file.commit()) {
         const QString msg = tr("Could not save the session: %1").arg(file.errorString());
         qCWarning(lcSession).noquote() << msg;
@@ -239,8 +276,26 @@ bool SessionManager::save()
         return false;
     }
 
+    m_presetManager->markAllClean();
     qCInfo(lcSession).noquote() << "Session saved to" << m_filePath;
+    emit saved();
     return true;
+}
+
+QByteArray SessionManager::serialize() const
+{
+    QJsonObject root = toJson();
+    root[QStringLiteral("schemaVersion")] = k_SchemaVersion;
+    relativizeRoot(root);
+    return QJsonDocument(root).toJson(QJsonDocument::Indented);
+}
+
+bool SessionManager::writeCopy(const QString& filePath)
+{
+    QSaveFile file(filePath);
+    if (!file.open(QIODevice::WriteOnly)) return false;
+    file.write(serialize());
+    return file.commit();
 }
 
 bool SessionManager::load()
@@ -298,6 +353,12 @@ bool SessionManager::migrateToCurrent(QJsonObject& root, QString* errorOut)
     // k_SchemaVersion se añade aquí el paso correspondiente.
     while (version < k_SchemaVersion) {
         switch (version) {
+        case 1:
+            // 1 → 2: lo nuevo tiene valores por defecto (sin cues, sin
+            // normalizar, presets con su nombre por defecto). Los volúmenes de
+            // 1.0 (0…1) siguen siendo válidos.
+            if (!root.contains(QStringLiteral("cues"))) root[QStringLiteral("cues")] = QJsonArray();
+            break;
         default: break;
         }
         ++version;

@@ -29,22 +29,22 @@ ApplicationWindow {
     property string lastError: ""
 
     Component.onCompleted: {
-        root.width = appSettings.windowWidth;
-        root.height = appSettings.windowHeight;
-        if (appSettings.windowMaximized)
+        root.width = AppSettings.windowWidth;
+        root.height = AppSettings.windowHeight;
+        if (AppSettings.windowMaximized)
             root.showMaximized();
     }
 
     onClosing: {
-        appSettings.windowMaximized = root.visibility === Window.Maximized;
+        AppSettings.windowMaximized = root.visibility === Window.Maximized;
         if (root.visibility !== Window.Maximized) {
-            appSettings.windowWidth = root.width;
-            appSettings.windowHeight = root.height;
+            AppSettings.windowWidth = root.width;
+            AppSettings.windowHeight = root.height;
         }
     }
 
     Connections {
-        target: audioEngine
+        target: AudioEngine
         function onErrorOccurred(message) {
             root.lastError = message;
             errorTimer.restart();
@@ -58,7 +58,7 @@ ApplicationWindow {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: projectManager.loading ? splashComponent : (projectManager.hasProject ? mixerComponent : welcomeComponent)
+        sourceComponent: ProjectManager.loading ? splashComponent : (ProjectManager.hasProject ? mixerComponent : welcomeComponent)
     }
 
     Component {
@@ -77,13 +77,13 @@ ApplicationWindow {
     }
 
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("newProject"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("newProject"))
+        enabled: !AppSettings.capturing
         onActivated: root.newProjectDialog()
     }
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("openProject"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("openProject"))
+        enabled: !AppSettings.capturing
         onActivated: root.openProjectDialog()
     }
 
@@ -91,7 +91,7 @@ ApplicationWindow {
         id: openProjectFileDialog
         title: qsTr("Open project")
         nameFilters: [qsTr("Luma project (*.luma)")]
-        onAccepted: projectManager.openProjectFromUrl(selectedFile)
+        onAccepted: ProjectManager.openProjectFromUrl(selectedFile)
     }
 
     FolderDialog {
@@ -194,7 +194,7 @@ ApplicationWindow {
                     symbol: qsTr("Create")
                     enabled: newProjectPopup.projectName.trim().length > 0 && newProjectPopup.location != ""
                     onClicked: {
-                        if (projectManager.createProjectFromUrl(newProjectPopup.location, newProjectPopup.projectName))
+                        if (ProjectManager.createProjectFromUrl(newProjectPopup.location, newProjectPopup.projectName))
                             newProjectPopup.close();
                     }
                 }
@@ -245,7 +245,7 @@ ApplicationWindow {
         color: Theme.bgPanel
         border.color: Theme.borderBright
         border.width: 1
-        opacity: presetManager.loading ? 1 : 0
+        opacity: PresetManager.loading ? 1 : 0
         visible: opacity > 0
 
         Behavior on opacity {
@@ -273,6 +273,16 @@ ApplicationWindow {
     }
 
     MissingTracksDialog {}
+
+    // Autoguardado más reciente que el proyecto: Luma se cerró sin guardar.
+    ConfirmDialog {
+        id: recoveryDialog
+        title: qsTr("Recover unsaved changes?")
+        message: qsTr("Luma closed without saving this project. An autosave with more recent changes was found. Recover it?")
+        visible: ProjectManager.recoveryAvailable
+        onAccepted: ProjectManager.recoverAutosave()
+        onRejected: ProjectManager.discardAutosave()
+    }
 
     component ResizeHandle: MouseArea {
         property int handleEdges: 0

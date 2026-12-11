@@ -53,6 +53,8 @@ public:
 
 signals:
     void regionChanged();
+    // Solo cuando se edita la región (no al refrescar la duración al cargar).
+    void regionEdited();
     void durationChanged();
     void waveformChanged();
 

@@ -3,6 +3,8 @@
 
 #include "AudioFileDecoder.h"
 
+#include "dsp/Loudness.h"
+
 #include <QFileInfo>
 #include <QLoggingCategory>
 
@@ -22,6 +24,19 @@ namespace {
 // Reparto del progreso: decodificar es la mayor parte; remuestrear y calcular
 // la forma de onda, el resto.
 constexpr double k_DecodeShare = 0.85;
+
+// libsndfile escribe el texto del último error en un búfer global: dos
+// sf_open() que fallan a la vez desde hilos distintos (sondeo de duraciones y
+// decodificación) compiten por él. Se abre de uno en uno; la lectura posterior
+// de cada archivo sigue siendo en paralelo.
+SNDFILE* openSndfile(const QString& path, SF_INFO* info, QString* errorOut)
+{
+    static std::mutex openMutex;
+    const std::lock_guard<std::mutex> lock(openMutex);
+    SNDFILE* snd = sf_open(path.toLocal8Bit().constData(), SFM_READ, info);
+    if (!snd && errorOut) *errorOut = QString::fromUtf8(sf_strerror(nullptr));
+    return snd;
+}
 
 void ensureMpg123Initialized()
 {
@@ -77,11 +92,8 @@ std::optional<DecodedAudio> decodeWithSndfile(const QString& path, QString* erro
                                               const AudioFileDecoder::Progress& progress)
 {
     SF_INFO info {};
-    SNDFILE* snd = sf_open(path.toLocal8Bit().constData(), SFM_READ, &info);
-    if (!snd) {
-        if (errorOut) *errorOut = QString::fromUtf8(sf_strerror(nullptr));
-        return std::nullopt;
-    }
+    SNDFILE* snd = openSndfile(path, &info, errorOut);
+    if (!snd) return std::nullopt;
 
     DecodedAudio out;
     out.sampleRate = info.samplerate;
@@ -310,6 +322,8 @@ std::optional<DecodedAudio> decode(const QString& filePath, int targetSampleRate
         qCDebug(lcDecoder) << "resampled" << filePath << "from" << sourceRate << "to"
                            << audio->sampleRate << "Hz";
     audio->waveform = computeWaveform(*audio, DecodedAudio::k_WaveformBuckets);
+    audio->loudnessLufs =
+        dsp::integratedLoudness(audio->samples.data(), audio->frameCount(), audio->sampleRate);
     report(progress, 1.0);
     return audio;
 }
@@ -342,7 +356,7 @@ int durationMs(const QString& filePath)
     }
 
     SF_INFO info {};
-    SNDFILE* snd = sf_open(filePath.toLocal8Bit().constData(), SFM_READ, &info);
+    SNDFILE* snd = openSndfile(filePath, &info, nullptr);
     if (!snd) return 0;
     const int ms =
         (info.samplerate > 0) ? static_cast<int>(info.frames * 1000 / info.samplerate) : 0;

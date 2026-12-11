@@ -3,6 +3,7 @@
 
 #include "PortAudioBackend.h"
 
+#include "dsp/Decibels.h"
 #include "dsp/FadeCurves.h"
 #include "dsp/VoiceEffects.h"
 
@@ -55,6 +56,8 @@ PortAudioBackend::PortAudioBackend(QObject* parent)
         route.feed.resize(static_cast<size_t>(k_FramesPerBuffer) * k_Channels);
         route.limiter.prepare(k_SampleRate);
         route.master.reset(m_channelMasterVolume.load(k_Relaxed));
+        route.pflBus.resize(static_cast<size_t>(k_MaxBlockFrames) * k_Channels);
+        route.loudness.setSampleRate(k_SampleRate);
     }
     m_rtList.store(new VoiceList(), std::memory_order_seq_cst);
     m_decoder = new DecodeService(this);
@@ -161,6 +164,7 @@ bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* 
     RouteState& route = m_route[ctx->aux ? 1 : 0];
     route.limiter.prepare(static_cast<int>(rate));
     route.master.reset(m_channelMasterVolume.load(k_Relaxed));
+    route.loudness.setSampleRate(rate);
 
     err = Pa_StartStream(*stream);
     if (err != paNoError) {
@@ -515,7 +519,7 @@ void PortAudioBackend::setVoiceVolume(int voiceId, float volume)
 {
     const auto voice = voiceFor(voiceId);
     if (!voice) return;
-    const float v = std::clamp(volume, 0.0f, 1.0f);
+    const float v = std::clamp(volume, 0.0f, dsp::maxFaderGain());
     voice->currentVolume.store(v, k_Relaxed);
     VoiceCommand c;
     c.type = VoiceCommand::SetVolume;
@@ -530,7 +534,7 @@ void PortAudioBackend::rampVoiceVolume(int voiceId, float target, double seconds
     voice->rampActive.store(true, k_Relaxed);
     VoiceCommand c;
     c.type = VoiceCommand::Ramp;
-    c.value = std::clamp(target, 0.0f, 1.0f);
+    c.value = std::clamp(target, 0.0f, dsp::maxFaderGain());
     c.amount = std::max(0.0, seconds);
     c.curve = curve;
     sendCommand(*voice, c);
@@ -557,6 +561,11 @@ void PortAudioBackend::setVoicePlayhead(int voiceId, double seconds)
     sendCommand(*voice, c);
 }
 
+float PortAudioBackend::masterShortTermLufs() const
+{
+    return m_route[0].shortTermLufs.load(k_Relaxed);
+}
+
 float PortAudioBackend::voiceCurrentVolume(int voiceId) const
 {
     const auto voice = voiceFor(voiceId);
@@ -579,6 +588,50 @@ void PortAudioBackend::setVoiceLooping(int voiceId, bool looping)
 void PortAudioBackend::setVoiceAux(int voiceId, bool aux)
 {
     if (const auto voice = voiceFor(voiceId)) voice->aux.store(aux, k_Relaxed);
+}
+
+void PortAudioBackend::setVoiceMute(int voiceId, bool muted)
+{
+    if (const auto voice = voiceFor(voiceId)) voice->muted.store(muted, k_Relaxed);
+}
+
+void PortAudioBackend::setVoicePfl(int voiceId, bool pfl)
+{
+    if (const auto voice = voiceFor(voiceId)) voice->pfl.store(pfl, k_Relaxed);
+}
+
+void PortAudioBackend::setVoiceTrim(int voiceId, float gain)
+{
+    if (const auto voice = voiceFor(voiceId))
+        voice->trim.store(std::clamp(gain, 0.0f, dsp::dbToGain(12.0f)), k_Relaxed);
+}
+
+void PortAudioBackend::armVoiceStart(int voiceId, int watchVoiceId, int mode, double seconds)
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return;
+    VoiceCommand c;
+    c.type = VoiceCommand::ArmStart;
+    c.watchVoice = watchVoiceId;
+    c.curve = mode;
+    c.amount = std::max(0.0, seconds);
+    sendCommand(*voice, c);
+}
+
+void PortAudioBackend::cancelVoiceArm(int voiceId)
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return;
+    VoiceCommand c;
+    c.type = VoiceCommand::CancelArm;
+    sendCommand(*voice, c);
+}
+
+double PortAudioBackend::voiceLoudness(int voiceId) const
+{
+    const auto voice = voiceFor(voiceId);
+    if (!voice || !voice->audio) return std::numeric_limits<double>::quiet_NaN();
+    return voice->audio->loudnessLufs;
 }
 
 void PortAudioBackend::setVoiceReverb(int voiceId, bool enabled, float roomSize, float damping,
@@ -609,8 +662,10 @@ void PortAudioBackend::setVoicePitch(int voiceId, bool enabled, float semitones)
 
 void PortAudioBackend::setVoiceSpeed(int voiceId, bool enabled, float tempo)
 {
-    if (const auto voice = voiceFor(voiceId); voice && voice->fx)
-        voice->fx->setSpeed(enabled, tempo);
+    const auto voice = voiceFor(voiceId);
+    if (!voice) return;
+    voice->tempo.store(enabled && tempo > 0.0f ? tempo : 1.0f, k_Relaxed);
+    if (voice->fx) voice->fx->setSpeed(enabled, tempo);
 }
 
 void PortAudioBackend::setVoiceEq(int voiceId, bool enabled, const QList<float>& gainsDb)
@@ -665,7 +720,7 @@ QList<float> PortAudioBackend::voiceWaveform(int voiceId, int buckets) const
 
 void PortAudioBackend::setChannelMasterVolume(float volume)
 {
-    m_channelMasterVolume.store(std::clamp(volume, 0.0f, 1.0f), k_Relaxed);
+    m_channelMasterVolume.store(std::clamp(volume, 0.0f, dsp::maxFaderGain()), k_Relaxed);
 }
 
 void PortAudioBackend::setPanLaw(int law)
@@ -779,11 +834,22 @@ void PortAudioBackend::applyCommands(Voice& voice)
         switch (c.type) {
         case VoiceCommand::Play:
             if (c.restart) voice.readPos = regionStartFrames();
+            if (c.restart || !voice.playing) voice.playedSeconds.store(0.0, k_Relaxed);
             voice.playing = true;
+            voice.armed = false;
             break;
         case VoiceCommand::Pause: voice.playing = false; break;
+        case VoiceCommand::ArmStart:
+            voice.armed = true;
+            voice.armWatchId = c.watchVoice;
+            voice.armMode = c.curve;
+            voice.armSeconds = c.amount;
+            break;
+        case VoiceCommand::CancelArm: voice.armed = false; break;
         case VoiceCommand::Stop:
             voice.playing = false;
+            voice.armed = false;
+            voice.playedSeconds.store(0.0, k_Relaxed);
             voice.readPos = regionStartFrames();
             voice.positionFrames.store(voice.readPos, k_Relaxed);
             if (voice.rampRunning) finishRamp(voice.volume);
@@ -817,6 +883,7 @@ void PortAudioBackend::applyCommands(Voice& voice)
     if (voice.seenPanic != panic) {
         voice.seenPanic = panic;
         voice.playing = false;
+        voice.armed = false;
         voice.readPos = regionStartFrames();
         if (voice.rampRunning) finishRamp(voice.volume);
     }
@@ -831,6 +898,18 @@ void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigne
     RouteState& route = m_route[auxRoute ? 1 : 0];
     const double outRate = auxRoute ? m_auxSampleRate : m_outputSampleRate;
     const bool auxActive = m_auxStreamActive.load(std::memory_order_acquire);
+    float* pflBus = route.pflBus.data();
+    std::fill(pflBus, pflBus + sampleCount, 0.0f);
+    bool anyPfl = false;
+
+    // Órdenes primero (también los arranques armados) y luego se resuelven los
+    // arranques con las posiciones de todas las voces al principio del bloque.
+    for (Voice* voice : list.voices) {
+        if (voice->rendering.exchange(true, std::memory_order_acquire)) continue;
+        applyCommands(*voice);
+        voice->rendering.store(false, std::memory_order_release);
+    }
+    resolveArmedStarts(list, frameCount, outRate, auxRoute);
 
     for (Voice* voice : list.voices) {
         if (voice->rendering.exchange(true, std::memory_order_acquire)) continue;
@@ -845,6 +924,7 @@ void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigne
         }
 
         if (!voice->playing) {
+            voice->playingNow.store(false, k_Relaxed);
             // Una voz parada no avanza: un fundido pendiente se completa ya.
             if (voice->rampRunning) {
                 voice->rampRunning = false;
@@ -858,8 +938,27 @@ void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigne
             continue;
         }
 
-        renderVoice(*voice, output, frameCount, outRate, route.scratch.data(), route.feed.data());
+        const unsigned long delay = std::min<unsigned long>(voice->startDelay, frameCount);
+        voice->startDelay = 0;
+        const bool pfl = !auxRoute && voice->pfl.load(k_Relaxed);
+        anyPfl = anyPfl || pfl;
+        renderVoice(*voice, output + delay * k_Channels, frameCount - delay, outRate,
+                    route.scratch.data(), route.feed.data(),
+                    pfl ? pflBus + delay * k_Channels : nullptr);
+        voice->playingNow.store(voice->playing, k_Relaxed);
         voice->rendering.store(false, std::memory_order_release);
+    }
+
+    // PFL: la ruta principal lo deja en la cola; la AUX lo mezcla en su salida.
+    // Si la AUX no consume (no hay dispositivo AUX), la cola se llena y lo nuevo
+    // se descarta sin bloquear.
+    if (anyPfl) {
+        for (size_t i = 0; i < sampleCount; ++i)
+            if (!m_pflRing.push(pflBus[i])) break;
+    }
+    if (auxRoute) {
+        float sample = 0.0f;
+        for (size_t i = 0; i < sampleCount && m_pflRing.pop(sample); ++i) output[i] += sample;
     }
 
     // --- Bus: master suavizado, medidor, limitador ---
@@ -882,12 +981,59 @@ void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigne
 
     route.limiter.process(output, static_cast<int>(frameCount));
     route.reductionDb.store(route.limiter.lastReductionDb(), k_Relaxed);
+    if (!auxRoute) {
+        route.loudness.process(output, static_cast<int>(frameCount));
+        route.shortTermLufs.store(static_cast<float>(route.loudness.lufs()), k_Relaxed);
+    }
 
     for (size_t i = 0; i < sampleCount; ++i) output[i] = std::clamp(output[i], -1.0f, 1.0f);
 }
 
+void PortAudioBackend::resolveArmedStarts(const VoiceList& list, unsigned long frameCount,
+                                          double outRate, bool auxRoute)
+{
+    const bool auxActive = m_auxStreamActive.load(std::memory_order_acquire);
+    for (Voice* voice : list.voices) {
+        if (!voice->armed || voice->playing || !voice->audio) continue;
+        const bool isAux = voice->aux.load(k_Relaxed);
+        if (auxRoute ? !isAux : (isAux && auxActive)) continue; // la arranca su ruta
+        const Voice* watch = nullptr;
+        for (const Voice* other : list.voices)
+            if (other->id == voice->armWatchId) {
+                watch = other;
+                break;
+            }
+        if (!watch) {
+            voice->armed = false; // la voz observada ya no existe
+            continue;
+        }
+        if (!watch->playingNow.load(k_Relaxed)) continue;
+
+        double untilSeconds = 0.0;
+        if (voice->armMode == ArmBeforeEnd) {
+            const double remaining = watch->remainingSeconds.load(k_Relaxed);
+            if (remaining < 0.0) continue; // en bucle: nunca llega al final
+            untilSeconds = remaining - voice->armSeconds;
+        } else {
+            untilSeconds = voice->armSeconds - watch->playedSeconds.load(k_Relaxed);
+        }
+        // Redondeo a la muestra más cercana (los segundos llegan con error de
+        // coma flotante: 3839,9999 debe ser 3840).
+        const double untilFrames = std::max(0.0, std::round(untilSeconds * outRate));
+        if (untilFrames >= static_cast<double>(frameCount)) continue;
+
+        // Empieza dentro de este bloque, en la muestra que toca.
+        voice->armed = false;
+        voice->playing = true;
+        voice->gainsPrimed = false;
+        voice->playedSeconds.store(0.0, k_Relaxed);
+        voice->startDelay = static_cast<unsigned long>(untilFrames);
+        voice->armedStartFired.store(true, std::memory_order_release);
+    }
+}
+
 void PortAudioBackend::renderVoice(Voice& voice, float* output, unsigned long block, double outRate,
-                                   float* scratch, float* feed)
+                                   float* scratch, float* feed, float* pflBus)
 {
     const std::shared_ptr<const DecodedAudio>& audio = voice.audio;
     const bool looping = voice.looping.load(k_Relaxed);
@@ -972,10 +1118,12 @@ void PortAudioBackend::renderVoice(Voice& voice, float* output, unsigned long bl
     // --- Ganancia: fundido del motor o volumen suavizado ---
     float targetLeft = 0.0f;
     float targetRight = 0.0f;
+    const float postTarget = voice.muted.load(k_Relaxed) ? 0.0f : voice.trim.load(k_Relaxed);
     if (!voice.gainsPrimed) {
         computePanGains(voice.volume, pan, targetLeft, targetRight);
         voice.gainLeft.reset(targetLeft);
         voice.gainRight.reset(targetRight);
+        voice.postGain.reset(postTarget);
         voice.gainsPrimed = true;
     }
 
@@ -988,7 +1136,7 @@ void PortAudioBackend::renderVoice(Voice& voice, float* output, unsigned long bl
         const double shape = fade::sample(voice.rampCurve, t);
         voice.volume =
             std::clamp(static_cast<float>(voice.rampFrom + (voice.rampTo - voice.rampFrom) * shape),
-                       0.0f, 1.0f);
+                       0.0f, dsp::maxFaderGain());
         computePanGains(voice.volume, pan, targetLeft, targetRight);
         // Interpolación lineal dentro del bloque entre los puntos de la curva.
         voice.gainLeft.setTarget(targetLeft, static_cast<int>(block));
@@ -1007,11 +1155,17 @@ void PortAudioBackend::renderVoice(Voice& voice, float* output, unsigned long bl
         voice.gainRight.setTarget(targetRight, k_SmoothingFrames);
     }
 
+    // PFL: señal antes del fader, del panorama y del mute.
+    if (pflBus)
+        for (unsigned long i = 0; i < block * 2; ++i) pflBus[i] += scratch[i];
+
+    voice.postGain.setTarget(postTarget, k_SmoothingFrames);
     float peakLeft = 0.0f;
     float peakRight = 0.0f;
     for (unsigned long i = 0; i < block; ++i) {
-        const float outLeft = scratch[i * 2] * voice.gainLeft.next();
-        const float outRight = scratch[i * 2 + 1] * voice.gainRight.next();
+        const float post = voice.postGain.next();
+        const float outLeft = scratch[i * 2] * voice.gainLeft.next() * post;
+        const float outRight = scratch[i * 2 + 1] * voice.gainRight.next() * post;
         output[i * 2] += outLeft;
         output[i * 2 + 1] += outRight;
         peakLeft = std::max(peakLeft, std::fabs(outLeft));
@@ -1020,6 +1174,17 @@ void PortAudioBackend::renderVoice(Voice& voice, float* output, unsigned long bl
 
     voice.readPos = pos;
     voice.positionFrames.store(pos, k_Relaxed);
+    voice.playedSeconds.store(
+        voice.playedSeconds.load(k_Relaxed) + static_cast<double>(block) / outRate, k_Relaxed);
+    {
+        // Tiempo real que queda hasta el final de la región (−1 si hay bucle).
+        const double tempo = std::max(0.01f, voice.tempo.load(k_Relaxed));
+        voice.remainingSeconds.store(
+            looping
+                ? -1.0
+                : std::max(0.0, (endPos - pos) / static_cast<double>(audio->sampleRate)) / tempo,
+            k_Relaxed);
+    }
     voice.peakLeft.store(std::max(voice.peakLeft.load(k_Relaxed), peakLeft), k_Relaxed);
     voice.peakRight.store(std::max(voice.peakRight.load(k_Relaxed), peakRight), k_Relaxed);
 
@@ -1055,6 +1220,7 @@ void PortAudioBackend::onVuTimerTick()
         bool reportVolume;
         float volume;
         bool rampFinished;
+        bool armedFired;
     };
     QVarLengthArray<Report, 64> reports;
     QList<int> orphanRampsDone;
@@ -1074,7 +1240,8 @@ void PortAudioBackend::onVuTimerTick()
                              voice->peakRight.exchange(0.0f, k_Relaxed), position,
                              voice->finished.exchange(false, k_Relaxed),
                              rampDone || dirty || active, voice->currentVolume.load(k_Relaxed),
-                             rampDone });
+                             rampDone,
+                             voice->armedStartFired.exchange(false, std::memory_order_acquire) });
         }
     }
     for (const Report& r : reports) {
@@ -1085,11 +1252,18 @@ void PortAudioBackend::onVuTimerTick()
         emit vuLevelReady(r.id, r.left, r.right);
         emit voicePositionReady(r.id, r.position);
         if (r.reportVolume) emit voiceVolumeReady(r.id, r.volume);
+        if (r.armedFired) emit voiceArmedStartFired(r.id);
         if (r.rampFinished) emit voiceRampFinished(r.id);
         if (r.finished) emit voiceFinished(r.id);
     }
     emit channelBusVuReady(m_channelBusPeakLeft.exchange(0.0f, k_Relaxed),
                            m_channelBusPeakRight.exchange(0.0f, k_Relaxed));
+
+    const float lufs = m_route[0].shortTermLufs.load(k_Relaxed);
+    if (std::fabs(lufs - m_lastReportedLufs) > 0.05f) {
+        m_lastReportedLufs = lufs;
+        emit masterLoudnessReady(lufs);
+    }
 
     const float reduction = m_route[0].reductionDb.load(k_Relaxed);
     if (std::fabs(reduction - m_lastReportedReduction) > 0.05f) {

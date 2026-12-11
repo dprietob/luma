@@ -66,6 +66,26 @@ public:
 
     virtual void setVoiceAux(int voiceId, bool aux) = 0;
 
+    // Silencio efectivo de la voz (mute del canal o solo de otro canal). Se
+    // aplica en el motor con una rampa corta, sin tocar el volumen del fader.
+    virtual void setVoiceMute(int voiceId, bool muted) = 0;
+    // Escucha previa (PFL): copia la señal antes del fader a la salida AUX.
+    virtual void setVoicePfl(int voiceId, bool pfl) = 0;
+    // Ganancia de ajuste fija (normalización de sonoridad), lineal.
+    virtual void setVoiceTrim(int voiceId, float gain) = 0;
+
+    // Arranque planificado en el motor para los flows: la voz empieza en la
+    // muestra exacta en que `watchVoiceId` cumple la condición. Con
+    // ArmAfterStart, cuando lleva `seconds` sonando desde su último arranque;
+    // con ArmBeforeEnd, cuando le quedan `seconds` para el final (sin bucle).
+    // Al arrancar emite voiceArmedStartFired.
+    enum ArmMode : int { ArmAfterStart = 0, ArmBeforeEnd = 1 };
+    virtual void armVoiceStart(int voiceId, int watchVoiceId, int mode, double seconds) = 0;
+    virtual void cancelVoiceArm(int voiceId) = 0;
+
+    // Sonoridad integrada (LUFS) medida al decodificar; NaN si no se conoce.
+    [[nodiscard]] virtual double voiceLoudness(int voiceId) const = 0;
+
     virtual void setVoiceReverb(int voiceId, bool enabled, float roomSize, float damping,
                                 float mix) = 0;
     virtual void setVoiceDelay(int voiceId, bool enabled, float timeMs, float feedback,
@@ -113,6 +133,12 @@ signals:
     // segundo), para que la interfaz muestre el fader moviéndose.
     void voiceVolumeReady(int voiceId, float volume);
     void voiceRampFinished(int voiceId);
+
+    // Una voz armada con armVoiceStart() ha empezado a sonar.
+    void voiceArmedStartFired(int voiceId);
+
+    // Sonoridad a corto plazo del master (LUFS, −70 = silencio).
+    void masterLoudnessReady(float shortTermLufs);
 
     // Reducción de ganancia del limitador del master en dB (0 o negativa).
     void limiterReductionReady(float reductionDb);

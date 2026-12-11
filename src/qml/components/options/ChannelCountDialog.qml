@@ -10,7 +10,7 @@ Popup {
     anchors.centerIn: Overlay.overlay
     padding: Theme.spacingL
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-    onOpened: channelCountDialog.pending = audioEngine.channelCount
+    onOpened: channelCountDialog.pending = AudioEngine.channelCount
 
     property int pending: 12
 
@@ -20,14 +20,14 @@ Popup {
 
     function apply() {
         const n = channelCountDialog.pending;
-        if (n === audioEngine.channelCount) {
+        if (n === AudioEngine.channelCount) {
             channelCountDialog.close();
             return;
         }
-        if (n < audioEngine.channelCount) {
+        if (n < AudioEngine.channelCount) {
             confirmReduce.open();
         } else {
-            audioEngine.channelCount = n;
+            ControlCommands.setChannelCount(n);
             channelCountDialog.close();
         }
     }
@@ -125,9 +125,9 @@ Popup {
     ConfirmDialog {
         id: confirmReduce
         title: qsTr("Reduce channels")
-        message: qsTr("The last %1 channel(s) will be removed and their configuration and track binding will be lost. Continue?").arg(audioEngine.channelCount - channelCountDialog.pending)
+        message: qsTr("The last %1 channel(s) will be removed and their configuration and track binding will be lost. Continue?").arg(AudioEngine.channelCount - channelCountDialog.pending)
         onAccepted: {
-            audioEngine.channelCount = channelCountDialog.pending;
+            ControlCommands.setChannelCount(channelCountDialog.pending);
             channelCountDialog.close();
         }
     }

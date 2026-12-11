@@ -9,7 +9,10 @@
 #include <QString>
 #include <QTimer>
 
+#include <limits>
+
 #include "ChannelEffects.h"
+#include "dsp/PeakMeter.h"
 #include "TrackTimeline.h"
 #include "interfaces/IPlayable.h"
 #include "interfaces/IPannable.h"
@@ -25,7 +28,22 @@ class AudioChannel final : public QObject, public IPlayable, public IPannable
     Q_PROPERTY(QString filePath READ filePath NOTIFY filePathChanged FINAL)
     Q_PROPERTY(bool hasTrack READ hasTrack NOTIFY hasTrackChanged FINAL)
     Q_PROPERTY(float volume READ volume WRITE setVolume NOTIFY volumeChanged FINAL)
+    // El mismo volumen en dB (−100 = silencio, hasta +6 dB).
+    Q_PROPERTY(float volumeDb READ volumeDb WRITE setVolumeDb NOTIFY volumeChanged FINAL)
     Q_PROPERTY(float pan READ pan WRITE setPan NOTIFY panChanged FINAL)
+    Q_PROPERTY(bool muted READ muted WRITE setMuted NOTIFY mutedChanged FINAL)
+    Q_PROPERTY(bool solo READ solo WRITE setSolo NOTIFY soloChanged FINAL)
+    Q_PROPERTY(bool pfl READ pfl WRITE setPfl NOTIFY pflChanged FINAL)
+    // false si está en mute o si otro canal está en solo.
+    Q_PROPERTY(bool audible READ audible NOTIFY audibleChanged FINAL)
+    // Medidor en dBFS: pico del último tick, pico retenido y clip (0 dBFS).
+    Q_PROPERTY(float peakDb READ peakDb NOTIFY meterChanged FINAL)
+    Q_PROPERTY(float peakHoldDb READ peakHoldDb NOTIFY meterChanged FINAL)
+    Q_PROPERTY(bool clipped READ clipped NOTIFY meterChanged FINAL)
+    // Sonoridad integrada de la pista (NaN si no se conoce) y ganancia de
+    // ajuste que aplica la normalización (0 dB si no está activa).
+    Q_PROPERTY(double loudnessLufs READ loudnessLufs NOTIFY loudnessChanged FINAL)
+    Q_PROPERTY(float trimDb READ trimDb NOTIFY loudnessChanged FINAL)
     Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged FINAL)
     Q_PROPERTY(bool loop READ loop WRITE setLoop NOTIFY loopChanged FINAL)
     Q_PROPERTY(bool aux READ aux WRITE setAux NOTIFY auxChanged FINAL)
@@ -78,6 +96,35 @@ public:
 
     // --- IPannable ---
     void setPan(float pan) override;
+
+    [[nodiscard]] float volumeDb() const;
+    void setVolumeDb(float db);
+    [[nodiscard]] bool muted() const;
+    void setMuted(bool muted);
+    [[nodiscard]] bool solo() const;
+    void setSolo(bool solo);
+    [[nodiscard]] bool pfl() const;
+    void setPfl(bool pfl);
+    [[nodiscard]] bool audible() const;
+    // Lo fija AudioEngine según el solo de los demás canales.
+    void setSoloSilenced(bool silenced);
+
+    [[nodiscard]] float peakDb() const;
+    [[nodiscard]] float peakHoldDb() const;
+    [[nodiscard]] bool clipped() const;
+    Q_INVOKABLE void resetClip();
+
+    [[nodiscard]] double loudnessLufs() const;
+    [[nodiscard]] float trimDb() const;
+    // Lo fija AudioEngine: sonoridad medida y ajuste de normalización.
+    void setLoudness(double lufs, float trimDb);
+
+    // Arranque en la muestra exacta que decida el motor (flows). Si el canal
+    // estaba sonando, no hace nada y devuelve false.
+    bool armStart(int watchVoiceId, int mode, double seconds);
+    void cancelArm();
+    [[nodiscard]] bool isArmed() const;
+    void onArmedStartFired();
 
     [[nodiscard]] static QString defaultName(int id);
     [[nodiscard]] static QColor defaultColor();
@@ -169,10 +216,19 @@ signals:
     // Fin de un fundido: completed es false si se interrumpió (fader, stop,
     // cambio de preset).
     void fadeFinished(bool completed);
+    void mutedChanged();
+    void soloChanged();
+    void pflChanged();
+    void audibleChanged();
+    void meterChanged();
+    void loudnessChanged();
+    void armedStartFired();
     void errorOccurred(const QString& message);
 
 private:
     void applyEffectiveVolume();
+    void applyMute();
+    void pushVoiceParams();
     void setPlaying(bool playing);
     void setFadeState(FadeState state);
     void setLoadState(LoadState state);
@@ -182,7 +238,6 @@ private:
     // Termina el estado de fundido sin tocar el motor (stop, reset, unbind).
     void dropFade();
 
-    static constexpr float k_MaxVolume = 1.0f;
     static constexpr float k_DefaultVolume = 0.8f;
     static constexpr int k_DefaultFadeSeconds = 2;
 
@@ -201,6 +256,14 @@ private:
     bool m_aux { false };
     bool m_isPlaying { false };
     bool m_isPaused { false };
+    bool m_muted { false };
+    bool m_solo { false };
+    bool m_pfl { false };
+    bool m_soloSilenced { false };
+    bool m_armed { false };
+    dsp::PeakMeter m_meter;
+    double m_loudnessLufs { std::numeric_limits<double>::quiet_NaN() };
+    float m_trimDb { 0.0f };
     float m_vuLeft { 0.0f };
     float m_vuRight { 0.0f };
     float m_progress { 0.0f };

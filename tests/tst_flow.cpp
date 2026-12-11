@@ -45,6 +45,37 @@ private:
         return path;
     }
 
+    // start → n1 (canal 0, inmediato) → n2 (canal 1, `type` con `seconds`).
+    QString makeTimedFlow(const QString& type, double seconds)
+    {
+        const QString id = m_flows->createFlow();
+        QVariantMap data = m_flows->flowData(id);
+        const auto node = [](const QString& nid, int ch) {
+            return QVariantMap { { QStringLiteral("id"), nid },
+                                 { QStringLiteral("channelId"), ch },
+                                 { QStringLiteral("config"), QVariantMap {} } };
+        };
+        const auto edge = [](const QString& from, const QString& to, const QString& t, double sec) {
+            return QVariantMap {
+                { QStringLiteral("id"), from + to },
+                { QStringLiteral("from"), from },
+                { QStringLiteral("to"), to },
+                { QStringLiteral("trigger"), QVariantMap { { QStringLiteral("type"), t },
+                                                           { QStringLiteral("seconds"), sec } } },
+                { QStringLiteral("originAction"), QStringLiteral("none") },
+                { QStringLiteral("targetAction"), QStringLiteral("play") },
+            };
+        };
+        data[QStringLiteral("nodes")] =
+            QVariantList { node(QStringLiteral("n1"), 0), node(QStringLiteral("n2"), 1) };
+        data[QStringLiteral("edges")] = QVariantList {
+            edge(QStringLiteral("start"), QStringLiteral("n1"), QStringLiteral("immediate"), 0),
+            edge(QStringLiteral("n1"), QStringLiteral("n2"), type, seconds),
+        };
+        m_flows->updateFlow(id, data);
+        return id;
+    }
+
     QString makePlayFlow(int channelId, const QVariantMap& config = {})
     {
         const QString id = m_flows->createFlow();
@@ -105,6 +136,8 @@ private slots:
     void should_trackRunningState();
     void should_stopFlow_when_runningFlowRemoved();
     void should_playChannel_when_flowRuns();
+    void timedEdges_shouldBeArmedInEngine_withFractionalSeconds();
+    void timedEdge_shouldFallBackToTimer_whenTargetBusy();
     void should_endOriginAndStartTarget_when_edgeFires();
     void should_restoreChannelState_when_flowStops();
     void should_persistFlowsInSession();
@@ -470,6 +503,55 @@ void TstFlow::should_roundTripNodeConfig()
     QVERIFY(qAbs(restored.effects()->reverbMix() - 0.42f) < 1e-4f);
     QVERIFY(restored.timeline()->hasStart());
     QVERIFY(qAbs(restored.timeline()->start() - 0.25) < 1e-6);
+}
+
+void TstFlow::timedEdges_shouldBeArmedInEngine_withFractionalSeconds()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("a.wav"))));
+    QVERIFY(m_engine->bindTrack(1, makeAudioFile(QStringLiteral("b.wav"))));
+    QTRY_VERIFY(m_engine->channelAt(1)->isReady());
+    AudioChannel* a = m_engine->channelAt(0);
+    AudioChannel* b = m_engine->channelAt(1);
+
+    for (const QString& type : { QStringLiteral("elapsed"), QStringLiteral("beforeEnd") }) {
+        const QString id = makeTimedFlow(type, 1.25);
+        m_flows->runFlow(id);
+        QTRY_VERIFY(a->isPlaying());
+
+        // El segundo nodo no lo arranca un temporizador sino el motor, con
+        // los segundos con decimales y respecto a la voz del primero.
+        QTRY_VERIFY(m_backend->armed.contains(b->voiceId()));
+        const MockAudioBackend::Arm arm = m_backend->armed.value(b->voiceId());
+        QCOMPARE(arm.watch, a->voiceId());
+        QCOMPARE(arm.seconds, 1.25);
+        QCOMPARE(arm.mode, type == QLatin1String("elapsed") ? int(IAudioBackend::ArmAfterStart)
+                                                            : int(IAudioBackend::ArmBeforeEnd));
+        QVERIFY(!b->isPlaying());
+
+        m_backend->fireArmed(b->voiceId());
+        QTRY_VERIFY(b->isPlaying());
+        QVERIFY(m_flows->running());
+
+        m_flows->stopFlow();
+        QVERIFY(!m_flows->running());
+        QVERIFY(!b->isPlaying());
+    }
+}
+
+void TstFlow::timedEdge_shouldFallBackToTimer_whenTargetBusy()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("a2.wav"))));
+    QVERIFY(m_engine->bindTrack(1, makeAudioFile(QStringLiteral("b2.wav"))));
+    QTRY_VERIFY(m_engine->channelAt(1)->isReady());
+    m_engine->channelAt(1)->play(); // el destino ya suena: no se puede armar
+
+    const QString id = makeTimedFlow(QStringLiteral("elapsed"), 0.15);
+    m_flows->runFlow(id);
+    QTRY_VERIFY(m_engine->channelAt(0)->isPlaying());
+    QVERIFY(m_backend->armed.isEmpty());
+    // El temporizador lo relanza a los 0,15 s.
+    m_backend->lastPlayed = -1;
+    QTRY_COMPARE(m_backend->lastPlayed, m_engine->channelAt(1)->voiceId());
 }
 
 QTEST_MAIN(TstFlow)

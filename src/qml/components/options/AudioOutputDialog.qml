@@ -12,7 +12,7 @@ Popup {
     padding: Theme.spacingL
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
-    onOpened: audioDevices.refresh()
+    onOpened: AudioDevices.refresh()
 
     background: Rectangle {
         color: Theme.bgPanel
@@ -35,14 +35,14 @@ Popup {
 
         DeviceSelector {
             label: qsTr("Main")
-            value: audioDevices.mainOutput
-            onSelected: name => audioDevices.mainOutput = name
+            value: AudioDevices.mainOutput
+            onSelected: name => AudioDevices.mainOutput = name
         }
 
         DeviceSelector {
             label: qsTr("Aux")
-            value: audioDevices.auxOutput
-            onSelected: name => audioDevices.auxOutput = name
+            value: AudioDevices.auxOutput
+            onSelected: name => AudioDevices.auxOutput = name
         }
     }
 
@@ -76,7 +76,7 @@ Popup {
                     onTriggered: selector.selected("")
                 }
                 Repeater {
-                    model: audioDevices.outputDevices
+                    model: AudioDevices.outputDevices
                     delegate: CMenuItem {
                         required property var modelData
                         text: modelData.name

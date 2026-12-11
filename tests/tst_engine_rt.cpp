@@ -52,6 +52,44 @@ private:
         if (out) *out = std::move(buf);
     }
 
+    static QString writeSine(const QString& path, int frames, float amplitude, double freq)
+    {
+        SF_INFO info {};
+        info.samplerate = 48000;
+        info.channels = 2;
+        info.format = SF_FORMAT_WAV | SF_FORMAT_FLOAT;
+        SNDFILE* snd = sf_open(path.toLocal8Bit().constData(), SFM_WRITE, &info);
+        Q_ASSERT(snd);
+        std::vector<float> buf(static_cast<size_t>(frames) * 2);
+        for (int i = 0; i < frames; ++i)
+            buf[static_cast<size_t>(i) * 2] = buf[static_cast<size_t>(i) * 2 + 1] =
+                amplitude *
+                static_cast<float>(std::sin(2.0 * 3.14159265358979 * freq * i / 48000.0));
+        sf_writef_float(snd, buf.data(), frames);
+        sf_close(snd);
+        return path;
+    }
+
+    // Índice de la primera muestra (izquierda) por encima de `threshold`.
+    static long onsetOf(const std::vector<float>& buf, float threshold = 0.01f)
+    {
+        for (size_t i = 0; i < buf.size() / 2; ++i)
+            if (std::fabs(buf[i * 2]) > threshold) return static_cast<long>(i);
+        return -1;
+    }
+
+    static std::vector<float> renderBlocks(PortAudioBackend& backend, int blocks,
+                                           unsigned long blockFrames, bool aux = false)
+    {
+        std::vector<float> all;
+        std::vector<float> buf(blockFrames * 2);
+        for (int b = 0; b < blocks; ++b) {
+            backend.renderRoute(buf.data(), blockFrames, aux);
+            all.insert(all.end(), buf.begin(), buf.end());
+        }
+        return all;
+    }
+
     int loadPlaying(PortAudioBackend& backend, float volume)
     {
         const int id = backend.loadSource(m_const);
@@ -76,6 +114,13 @@ private slots:
     void panic_shouldStopAllVoices();
     void voices_shouldBeReclaimed_whileAudioThreadRuns();
     void largeBlocks_shouldBeRenderedCompletely();
+    void mute_shouldSilenceSmoothly_andRestore();
+    void trim_shouldScaleOutput();
+    void pfl_shouldSendPreFaderSignal_toAuxRoute();
+    void armedStart_afterStart_shouldBeginAtExactSample();
+    void armedStart_beforeEnd_shouldBeginAtExactSample();
+    void armedStart_shouldNotFire_whenCancelled();
+    void loudness_shouldBeMeasured_onDecode_andOnMaster();
 };
 
 void TstEngineRt::initTestCase()
@@ -313,6 +358,151 @@ void TstEngineRt::largeBlocks_shouldBeRenderedCompletely()
     render(backend, 20000, &out);
     QVERIFY(qAbs(out[19999 * 2] - 0.5f) < 0.01f);
     QVERIFY(qAbs(out[12000 * 2] - 0.5f) < 0.01f);
+}
+
+void TstEngineRt::mute_shouldSilenceSmoothly_andRestore()
+{
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    const int id = loadPlaying(backend, 1.0f);
+    render(backend, 2048);
+
+    backend.setVoiceMute(id, true);
+    std::vector<float> out;
+    render(backend, 1024, &out);
+    // Rampa de 10 ms (480 muestras) más el retardo del limitador: sin escalón.
+    QVERIFY(out[2] > 0.3f);
+    QVERIFY(std::fabs(out[1023 * 2]) < 1e-4f);
+    render(backend, 256, &out);
+    for (float v : out) QVERIFY(std::fabs(v) < 1e-6f);
+
+    backend.setVoiceMute(id, false);
+    render(backend, 2048, &out);
+    QVERIFY(qAbs(out[2047 * 2] - 0.5f) < 0.01f);
+}
+
+void TstEngineRt::trim_shouldScaleOutput()
+{
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    const int id = loadPlaying(backend, 1.0f);
+    backend.setVoiceTrim(id, 0.5f);
+    std::vector<float> out;
+    render(backend, 2048, &out);
+    QVERIFY(qAbs(out[2047 * 2] - 0.25f) < 0.005f);
+}
+
+void TstEngineRt::pfl_shouldSendPreFaderSignal_toAuxRoute()
+{
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    const int id = loadPlaying(backend, 0.0f); // fader cerrado
+    backend.setVoicePfl(id, true);
+
+    std::vector<float> aux(2048 * 2);
+    for (int i = 0; i < 8; ++i) {
+        render(backend, 2048);
+        backend.renderRoute(aux.data(), 2048, true);
+    }
+    std::vector<float> main;
+    render(backend, 2048, &main);
+    backend.renderRoute(aux.data(), 2048, true);
+    QVERIFY(std::fabs(main[2047 * 2]) < 1e-4f);  // en la salida principal no suena
+    QVERIFY(qAbs(aux[2047 * 2] - 0.5f) < 0.01f); // en la AUX, antes del fader
+
+    backend.setVoicePfl(id, false);
+    for (int i = 0; i < 4; ++i) {
+        render(backend, 2048);
+        backend.renderRoute(aux.data(), 2048, true);
+    }
+    QVERIFY(std::fabs(aux[2047 * 2]) < 1e-4f);
+}
+
+void TstEngineRt::armedStart_afterStart_shouldBeginAtExactSample()
+{
+    const QString constB = writeConst(m_dir.filePath(QStringLiteral("b.wav")), 48000, 0.5f);
+
+    // Referencia: B arranca a la vez que A.
+    long reference = -1;
+    {
+        PortAudioBackend backend;
+        backend.setChannelMasterVolume(1.0f);
+        loadPlaying(backend, 0.0f);
+        const int b = backend.loadSource(constB);
+        backend.setVoiceVolume(b, 1.0f);
+        backend.playVoice(b, true);
+        reference = onsetOf(renderBlocks(backend, 8, 256));
+    }
+    QVERIFY(reference >= 0);
+
+    // B armado para cuando A lleve 10 ms (480 muestras): cae en mitad de un bloque.
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    const int a = loadPlaying(backend, 0.0f);
+    const int b = backend.loadSource(constB);
+    backend.setVoiceVolume(b, 1.0f);
+    backend.armVoiceStart(b, a, IAudioBackend::ArmAfterStart, 0.010);
+    QSignalSpy fired(&backend, &IAudioBackend::voiceArmedStartFired);
+    const long onset = onsetOf(renderBlocks(backend, 8, 256));
+    QCOMPARE(onset - reference, 480L);
+}
+
+void TstEngineRt::armedStart_beforeEnd_shouldBeginAtExactSample()
+{
+    const QString shortA = writeConst(m_dir.filePath(QStringLiteral("shortA.wav")), 4800, 0.5f);
+    const QString constB = writeConst(m_dir.filePath(QStringLiteral("b2.wav")), 48000, 0.5f);
+
+    long reference = -1;
+    {
+        PortAudioBackend backend;
+        backend.setChannelMasterVolume(1.0f);
+        const int b = backend.loadSource(constB);
+        backend.setVoiceVolume(b, 1.0f);
+        backend.playVoice(b, true);
+        reference = onsetOf(renderBlocks(backend, 4, 256));
+    }
+
+    // A dura 4.800 muestras; B debe empezar 20 ms (960) antes de su final.
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    const int a = backend.loadSource(shortA);
+    backend.setVoiceVolume(a, 0.0f);
+    backend.playVoice(a, true);
+    const int b = backend.loadSource(constB);
+    backend.setVoiceVolume(b, 1.0f);
+    backend.armVoiceStart(b, a, IAudioBackend::ArmBeforeEnd, 0.020);
+    const long onset = onsetOf(renderBlocks(backend, 24, 256));
+    QCOMPARE(onset - reference, 3840L);
+}
+
+void TstEngineRt::armedStart_shouldNotFire_whenCancelled()
+{
+    const QString constB = writeConst(m_dir.filePath(QStringLiteral("b3.wav")), 48000, 0.5f);
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    const int a = loadPlaying(backend, 0.0f);
+    const int b = backend.loadSource(constB);
+    backend.setVoiceVolume(b, 1.0f);
+    backend.armVoiceStart(b, a, IAudioBackend::ArmAfterStart, 0.010);
+    backend.cancelVoiceArm(b);
+    QCOMPARE(onsetOf(renderBlocks(backend, 8, 256)), -1L);
+}
+
+void TstEngineRt::loudness_shouldBeMeasured_onDecode_andOnMaster()
+{
+    // Seno de 997 Hz a −20 dBFS en los dos canales = −20 LUFS (BS.1770).
+    const QString sine =
+        writeSine(m_dir.filePath(QStringLiteral("sine.wav")), 48000 * 4, 0.1f, 997.0);
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    const int id = backend.loadSource(sine);
+    QVERIFY(qAbs(backend.voiceLoudness(id) - (-20.0)) < 0.2);
+
+    backend.setVoiceVolume(id, 1.0f);
+    backend.playVoice(id, true);
+    renderBlocks(backend, 3 * 48000 / 512 + 2, 512);
+    QVERIFY2(qAbs(backend.masterShortTermLufs() - (-20.0f)) < 0.3f,
+             qPrintable(QString::number(backend.masterShortTermLufs())));
 }
 
 QTEST_GUILESS_MAIN(TstEngineRt)

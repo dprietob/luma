@@ -11,10 +11,10 @@ Rectangle {
     }
 
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("newFlow"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("newFlow"))
+        enabled: !AppSettings.capturing
         onActivated: {
-            flowEditor.load(flowManager.createFlow());
+            flowEditor.load(ControlCommands.createFlow());
             flowEditor.open();
         }
     }
@@ -44,7 +44,7 @@ Rectangle {
             CButton {
                 symbol: qsTr("New flow")
                 onClicked: {
-                    flowEditor.load(flowManager.createFlow());
+                    flowEditor.load(ControlCommands.createFlow());
                     flowEditor.open();
                 }
             }
@@ -64,7 +64,7 @@ Rectangle {
             Layout.fillHeight: true
             clip: true
             spacing: Theme.spacingXS
-            model: flowManager.flows
+            model: FlowManager.flows
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: ScrollBar {
@@ -84,7 +84,7 @@ Rectangle {
             delegate: Rectangle {
                 id: flowItem
                 required property var modelData
-                readonly property bool isRunning: flowManager.running && flowManager.runningFlowId === flowItem.modelData.id
+                readonly property bool isRunning: FlowManager.running && FlowManager.runningFlowId === flowItem.modelData.id
 
                 width: ListView.view.width
                 height: 42
@@ -148,7 +148,7 @@ Rectangle {
                                 commit()
 
                             function commit() {
-                                flowManager.renameFlow(flowItem.modelData.id, text);
+                                ControlCommands.renameFlow(flowItem.modelData.id, text);
                                 nameBox.editing = false;
                             }
                         }
@@ -173,8 +173,8 @@ Rectangle {
                     CButton {
                         symbol: flowItem.isRunning ? qsTr("Stop") : qsTr("Run")
                         Layout.preferredWidth: 60
-                        enabled: flowItem.isRunning || !flowManager.running
-                        onClicked: flowItem.isRunning ? flowManager.stopFlow() : flowManager.runFlow(flowItem.modelData.id)
+                        enabled: flowItem.isRunning || !FlowManager.running
+                        onClicked: flowItem.isRunning ? ControlCommands.stopFlow() : ControlCommands.runFlow(flowItem.modelData.id)
                     }
 
                     CButton {
@@ -211,7 +211,7 @@ Rectangle {
         id: deleteFlowDialog
         title: qsTr("Delete flow")
         message: qsTr("Delete the flow “%1”? This cannot be undone.").arg(deleteFlowDialog.pendingName)
-        onAccepted: flowManager.removeFlow(deleteFlowDialog.pendingId)
+        onAccepted: ControlCommands.removeFlow(deleteFlowDialog.pendingId)
 
         property string pendingId: ""
         property string pendingName: ""

@@ -34,7 +34,7 @@ Rectangle {
     ChannelStrip {
         id: sizer
         visible: false
-        channel: audioEngine.channelAt(0)
+        channel: AudioEngine.channelAt(0)
     }
 
     GridView {
@@ -60,11 +60,11 @@ Rectangle {
             let ids = [];
             for (let i = 0; i < visualModel.items.count; ++i)
                 ids.push(channelsView.channelIdAt(i));
-            audioEngine.setChannelOrder(ids);
+            ControlCommands.setChannelOrder(ids);
         }
 
         function applyPersistedOrder() {
-            const order = audioEngine.channelOrder();
+            const order = AudioEngine.channelOrder();
             if (!order || order.length !== visualModel.items.count)
                 return;
             for (let target = 0; target < order.length; ++target) {
@@ -80,7 +80,7 @@ Rectangle {
 
         model: DelegateModel {
             id: visualModel
-            model: audioEngine.channels
+            model: AudioEngine.channels
 
             delegate: Item {
                 id: slot

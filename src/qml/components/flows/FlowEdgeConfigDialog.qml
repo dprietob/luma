@@ -14,7 +14,7 @@ Popup {
     property string edgeId: ""
     property bool fromStart: false
     property string triggerType: "immediate"
-    property int triggerSeconds: 0
+    property real triggerSeconds: 0
     property string originAction: "none"
     property string targetAction: "play"
 
@@ -100,6 +100,12 @@ Popup {
                 onClicked: edgeConfig.setTrigger("elapsed")
             }
             CButton {
+                symbol: qsTr("Before end")
+                visible: !edgeConfig.fromStart
+                highlighted: edgeConfig.triggerType === "beforeEnd"
+                onClicked: edgeConfig.setTrigger("beforeEnd")
+            }
+            CButton {
                 symbol: qsTr("On finish")
                 visible: !edgeConfig.fromStart
                 highlighted: edgeConfig.triggerType === "finish"
@@ -109,33 +115,37 @@ Popup {
 
         RowLayout {
             spacing: Theme.spacingM
-            visible: edgeConfig.triggerType === "elapsed"
+            visible: edgeConfig.triggerType === "elapsed" || edgeConfig.triggerType === "beforeEnd"
 
             Text {
-                text: qsTr("After")
+                text: edgeConfig.triggerType === "beforeEnd" ? qsTr("Start") : qsTr("After")
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeBase
             }
 
             Item {
-                Layout.preferredWidth: 50
+                Layout.preferredWidth: 64
                 Layout.preferredHeight: 26
 
                 CTextField {
                     id: secField
+                    // Con decimales: el motor arranca el destino en la muestra exacta.
                     text: "" + edgeConfig.triggerSeconds
-                    validator: IntValidator {
+                    validator: DoubleValidator {
                         bottom: 0
                         top: 86400
+                        decimals: 3
+                        notation: DoubleValidator.StandardNotation
                     }
-                    inputMethodHints: Qt.ImhDigitsOnly
-                    onEditingFinished: edgeConfig.setSeconds(parseInt(text) || 0)
+                    inputMethodHints: Qt.ImhFormattedNumbersOnly
+                    onEditingFinished: edgeConfig.setSeconds(parseFloat(text.replace(",", ".")) || 0)
                 }
             }
 
             Text {
-                text: qsTr("seconds after the source starts.")
+                text: edgeConfig.triggerType === "beforeEnd" ? qsTr("seconds before the source ends.")
+                                                             : qsTr("seconds after the source starts.")
                 color: Theme.textSecondary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeBase

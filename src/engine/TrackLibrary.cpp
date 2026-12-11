@@ -3,6 +3,8 @@
 
 #include "TrackLibrary.h"
 
+#include <cmath>
+
 #include "backend/AudioFileDecoder.h"
 
 #include <QDir>
@@ -40,6 +42,8 @@ QVariant TrackLibrary::data(const QModelIndex& index, int role) const
     case DurationMsRole: return t.durationMs;
     case FormatRole: return t.format;
     case MissingRole: return t.missing;
+    case LoudnessRole: return t.loudnessLufs;
+    case NormalizeRole: return t.normalize;
     default: return {};
     }
 }
@@ -49,7 +53,8 @@ QHash<int, QByteArray> TrackLibrary::roleNames() const
     return {
         { FilePathRole, "filePath" },     { FileNameRole, "fileName" },
         { DurationMsRole, "durationMs" }, { FormatRole, "format" },
-        { MissingRole, "missing" },
+        { MissingRole, "missing" },       { LoudnessRole, "loudnessLufs" },
+        { NormalizeRole, "normalize" },
     };
 }
 
@@ -286,6 +291,58 @@ bool TrackLibrary::addFileFromUrl(const QUrl& url)
         return false;
     }
     return addFile(url.toLocalFile());
+}
+
+void TrackLibrary::setLoudness(const QString& filePath, double lufs)
+{
+    const int row = indexOfPath(filePath);
+    if (row == -1) return;
+    Track& t = m_tracks[row];
+    if (t.loudnessLufs == lufs) return;
+    t.loudnessLufs = lufs;
+    const QModelIndex idx = index(row);
+    emit dataChanged(idx, idx, { LoudnessRole });
+    emit loudnessChanged(t.filePath);
+}
+
+double TrackLibrary::loudnessOf(const QString& filePath) const
+{
+    const int row = indexOfPath(filePath);
+    return row == -1 ? std::numeric_limits<double>::quiet_NaN() : m_tracks.at(row).loudnessLufs;
+}
+
+void TrackLibrary::setNormalize(const QString& filePath, bool normalize)
+{
+    const int row = indexOfPath(filePath);
+    if (row == -1) return;
+    Track& t = m_tracks[row];
+    if (t.normalize == normalize) return;
+    t.normalize = normalize;
+    const QModelIndex idx = index(row);
+    emit dataChanged(idx, idx, { NormalizeRole });
+    emit normalizeChanged(t.filePath);
+}
+
+bool TrackLibrary::normalizeOf(const QString& filePath) const
+{
+    const int row = indexOfPath(filePath);
+    return row != -1 && m_tracks.at(row).normalize;
+}
+
+QHash<QString, double> TrackLibrary::trackLoudness() const
+{
+    QHash<QString, double> out;
+    for (const Track& t : m_tracks)
+        if (!std::isnan(t.loudnessLufs)) out.insert(t.filePath, t.loudnessLufs);
+    return out;
+}
+
+QStringList TrackLibrary::normalizedTracks() const
+{
+    QStringList out;
+    for (const Track& t : m_tracks)
+        if (t.normalize) out << t.filePath;
+    return out;
 }
 
 bool TrackLibrary::removeTrack(const QString& filePath)

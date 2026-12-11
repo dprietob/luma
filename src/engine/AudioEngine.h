@@ -30,11 +30,19 @@ class AudioEngine final : public QObject
     Q_PROPERTY(bool gridMode READ gridMode WRITE setGridMode NOTIFY gridModeChanged FINAL)
     Q_PROPERTY(MasterBus* masterBus READ masterBus CONSTANT FINAL)
     Q_PROPERTY(TrackLibrary* trackLibrary READ trackLibrary CONSTANT FINAL)
+    // Algún canal está en solo (los demás quedan silenciados).
+    Q_PROPERTY(bool anySolo READ anySolo NOTIFY anySoloChanged FINAL)
+    // Sonoridad objetivo de la normalización por pista (LUFS).
+    Q_PROPERTY(double loudnessTarget READ loudnessTarget WRITE setLoudnessTarget NOTIFY
+                   loudnessTargetChanged FINAL)
 
 public:
     static constexpr int k_DefaultChannelCount = 12;
     static constexpr int k_MinChannelCount = 1;
     static constexpr int k_MaxChannelCount = 40;
+    static constexpr double k_DefaultLoudnessTarget = -18.0;
+    static constexpr float k_MaxTrimBoostDb = 12.0f;
+    static constexpr float k_MaxTrimCutDb = -24.0f;
 
     AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibrary* trackLibrary,
                 QObject* parent = nullptr);
@@ -73,6 +81,12 @@ public:
 
     [[nodiscard]] bool warming() const;
 
+    [[nodiscard]] bool anySolo() const;
+    [[nodiscard]] double loudnessTarget() const;
+    void setLoudnessTarget(double lufs);
+    // Ajuste que aplica la normalización a una pista (0 si no procede).
+    [[nodiscard]] float trimFor(const QString& filePath) const;
+
 signals:
     void vuLevelChanged(int id, float left, float right);
     void gridModeChanged();
@@ -80,6 +94,8 @@ signals:
     void channelCountChanged();
     void panicRequested();
     void warmingChanged();
+    void anySoloChanged();
+    void loudnessTargetChanged();
     void errorOccurred(const QString& message);
 
 private slots:
@@ -97,6 +113,9 @@ private:
     [[nodiscard]] bool isValidChannel(int id) const;
     [[nodiscard]] AudioChannel* channelForVoice(int voiceId) const;
     void normalizeChannelOrder();
+    void updateSolo();
+    void applyLoudness(AudioChannel* channel);
+    void applyLoudnessFor(const QString& filePath);
 
     static qsizetype channelListCount(QQmlListProperty<AudioChannel>* list);
     static AudioChannel* channelAtIndex(QQmlListProperty<AudioChannel>* list, qsizetype i);
@@ -112,4 +131,6 @@ private:
 
     QSet<QString> m_warmPending;
     bool m_warming { false };
+    bool m_anySolo { false };
+    double m_loudnessTarget { k_DefaultLoudnessTarget };
 };

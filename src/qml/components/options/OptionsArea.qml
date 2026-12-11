@@ -37,8 +37,8 @@ Rectangle {
             iconName: "grid"
             fontSmall: true
             checkable: true
-            checked: audioEngine.gridMode
-            onToggled: audioEngine.gridMode = checked
+            checked: AudioEngine.gridMode
+            onToggled: ControlCommands.setGridMode(checked)
         }
 
         CButton {
@@ -53,28 +53,28 @@ Rectangle {
     }
 
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("audioOutput"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("audioOutput"))
+        enabled: !AppSettings.capturing
         onActivated: audioOutputDialog.open()
     }
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("channelCount"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("channelCount"))
+        enabled: !AppSettings.capturing
         onActivated: channelCountDialog.open()
     }
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("reorder"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("reorder"))
+        enabled: !AppSettings.capturing
         onActivated: toolbar.reorderMode = !toolbar.reorderMode
     }
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("grid"))
-        enabled: !appSettings.capturing
-        onActivated: audioEngine.gridMode = !audioEngine.gridMode
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("grid"))
+        enabled: !AppSettings.capturing
+        onActivated: ControlCommands.setGridMode(!AudioEngine.gridMode)
     }
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("preferences"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("preferences"))
+        enabled: !AppSettings.capturing
         onActivated: preferencesDialog.open()
     }
 

@@ -16,7 +16,7 @@ Dialog {
     title: qsTr("Missing tracks")
     closePolicy: Popup.CloseOnEscape
 
-    readonly property var tracks: projectManager.missingTracks
+    readonly property var tracks: ProjectManager.missingTracks
     property string pendingPath: ""
 
     function fileName(path) {
@@ -30,19 +30,19 @@ Dialog {
         else if (dialog.tracks.length === 0 && dialog.opened)
             dialog.close();
     }
-    onRejected: projectManager.dismissMissingTracks()
+    onRejected: ProjectManager.dismissMissingTracks()
 
     FileDialog {
         id: locateFileDialog
         title: qsTr("Locate %1").arg(dialog.fileName(dialog.pendingPath))
         nameFilters: [qsTr("Audio (*.wav *.mp3 *.ogg *.flac)"), qsTr("All files (*)")]
-        onAccepted: projectManager.relocateTrack(dialog.pendingPath, selectedFile)
+        onAccepted: ProjectManager.relocateTrack(dialog.pendingPath, selectedFile)
     }
 
     FolderDialog {
         id: searchFolderDialog
         title: qsTr("Search folder")
-        onAccepted: projectManager.relocateFromFolder(selectedFolder)
+        onAccepted: ProjectManager.relocateFromFolder(selectedFolder)
     }
 
     header: Item {

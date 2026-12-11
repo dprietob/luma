@@ -24,15 +24,15 @@ Popup {
     function loadNode(id, label) {
         nodeConfig.nodeId = id;
         nodeConfig.nodeLabel = label;
-        minField.text = "" + Math.floor(flowNodeConfig.startSeconds / 60);
-        secField.text = nodeConfig.pad2(Math.floor(flowNodeConfig.startSeconds % 60));
+        minField.text = "" + Math.floor(FlowNodeConfig.startSeconds / 60);
+        secField.text = nodeConfig.pad2(Math.floor(FlowNodeConfig.startSeconds % 60));
         nodeConfig.open();
     }
 
     function commitStart() {
         const m = parseInt(minField.text) || 0;
         const s = parseInt(secField.text) || 0;
-        flowNodeConfig.startSeconds = m * 60 + s;
+        FlowNodeConfig.startSeconds = m * 60 + s;
     }
 
     background: Rectangle {
@@ -94,33 +94,33 @@ Popup {
             label: qsTr("Balance")
             from: -1
             to: 1
-            value: flowNodeConfig.pan
-            valueText: flowNodeConfig.pan.toFixed(2)
-            onMoved: v => flowNodeConfig.pan = v
+            value: FlowNodeConfig.pan
+            valueText: FlowNodeConfig.pan.toFixed(2)
+            onMoved: v => FlowNodeConfig.pan = v
         }
 
         ParamSlider {
             Layout.fillWidth: true
             label: qsTr("Initial volume")
-            value: flowNodeConfig.initialVolume
-            valueText: Math.round(flowNodeConfig.initialVolume * 100) + "%"
-            onMoved: v => flowNodeConfig.initialVolume = v
+            value: FlowNodeConfig.initialVolume
+            valueText: Math.round(FlowNodeConfig.initialVolume * 100) + "%"
+            onMoved: v => FlowNodeConfig.initialVolume = v
         }
 
         ParamSlider {
             Layout.fillWidth: true
             label: qsTr("Fade-in max")
-            value: flowNodeConfig.fadeMax
-            valueText: Math.round(flowNodeConfig.fadeMax * 100) + "%"
-            onMoved: v => flowNodeConfig.fadeMax = v
+            value: FlowNodeConfig.fadeMax
+            valueText: Math.round(FlowNodeConfig.fadeMax * 100) + "%"
+            onMoved: v => FlowNodeConfig.fadeMax = v
         }
 
         ParamSlider {
             Layout.fillWidth: true
             label: qsTr("Fade-out min")
-            value: flowNodeConfig.fadeMin
-            valueText: Math.round(flowNodeConfig.fadeMin * 100) + "%"
-            onMoved: v => flowNodeConfig.fadeMin = v
+            value: FlowNodeConfig.fadeMin
+            valueText: Math.round(FlowNodeConfig.fadeMin * 100) + "%"
+            onMoved: v => FlowNodeConfig.fadeMin = v
         }
 
         RowLayout {
@@ -143,13 +143,13 @@ Popup {
 
                 CTextField {
                     id: fadeSecField
-                    text: "" + flowNodeConfig.fadeSeconds
+                    text: "" + FlowNodeConfig.fadeSeconds
                     validator: IntValidator {
                         bottom: 0
                         top: 3600
                     }
                     inputMethodHints: Qt.ImhDigitsOnly
-                    onEditingFinished: flowNodeConfig.fadeSeconds = parseInt(text) || 0
+                    onEditingFinished: FlowNodeConfig.fadeSeconds = parseInt(text) || 0
                 }
             }
 
@@ -182,12 +182,12 @@ Popup {
             CButton {
                 iconName: "left"
                 Layout.preferredWidth: 30
-                enabled: flowNodeConfig.fadeMode > 0
-                onClicked: flowNodeConfig.fadeMode = flowNodeConfig.fadeMode - 1
+                enabled: FlowNodeConfig.fadeMode > 0
+                onClicked: FlowNodeConfig.fadeMode = FlowNodeConfig.fadeMode - 1
             }
             Text {
                 Layout.preferredWidth: 110
-                text: FadeModes.labelAt(flowNodeConfig.fadeMode)
+                text: FadeModes.labelAt(FlowNodeConfig.fadeMode)
                 color: Theme.textPrimary
                 font.family: Theme.fontFamily
                 font.pixelSize: Theme.fontSizeBase
@@ -196,8 +196,8 @@ Popup {
             CButton {
                 iconName: "right"
                 Layout.preferredWidth: 30
-                enabled: flowNodeConfig.fadeMode < FadeModes.count() - 1
-                onClicked: flowNodeConfig.fadeMode = flowNodeConfig.fadeMode + 1
+                enabled: FlowNodeConfig.fadeMode < FadeModes.count() - 1
+                onClicked: FlowNodeConfig.fadeMode = FlowNodeConfig.fadeMode + 1
             }
         }
 
@@ -271,19 +271,19 @@ Popup {
 
             CButton {
                 iconName: "effects"
-                highlighted: flowNodeConfig.effects.anyEnabled
+                highlighted: FlowNodeConfig.effects.anyEnabled
                 onClicked: fxDialog.open()
             }
             CButton {
                 iconName: "equalizer"
-                highlighted: flowNodeConfig.effects.eqEnabled
+                highlighted: FlowNodeConfig.effects.eqEnabled
                 onClicked: eqDialog.open()
             }
             CButton {
                 iconName: "repeat"
                 checkable: true
-                checked: flowNodeConfig.loop
-                onToggled: flowNodeConfig.loop = checked
+                checked: FlowNodeConfig.loop
+                onToggled: FlowNodeConfig.loop = checked
             }
 
             Item {
@@ -306,13 +306,13 @@ Popup {
 
     FxDialog {
         id: fxDialog
-        effects: flowNodeConfig.effects
+        effects: FlowNodeConfig.effects
         channelName: nodeConfig.nodeLabel
     }
 
     EqDialog {
         id: eqDialog
-        effects: flowNodeConfig.effects
+        effects: FlowNodeConfig.effects
         channelName: nodeConfig.nodeLabel
     }
 

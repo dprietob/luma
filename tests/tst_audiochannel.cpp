@@ -7,8 +7,10 @@
 #include "AudioEngine.h"
 #include "MasterBus.h"
 #include "TrackLibrary.h"
+#include "dsp/Decibels.h"
 
 #include <QSignalSpy>
+#include <QTemporaryDir>
 #include <QTemporaryFile>
 #include <QtTest>
 
@@ -35,6 +37,12 @@ private slots:
     void bind_shouldEndInError_when_backendFailsToDecode();
     void bind_shouldKeepPathInError_when_fileMissing();
     void rebind_whileLoading_shouldIgnoreStaleVoice();
+    void volumeDb_shouldMapToLinearGain();
+    void solo_shouldSilenceOtherChannels_withoutTouchingFaders();
+    void mute_and_pfl_shouldReachBackend_onBind();
+    void meter_shouldHoldPeak_andLatchClip();
+    void normalize_shouldApplyTrim_fromMeasuredLoudness();
+    void armedStart_shouldMarkChannelPlaying_whenEngineFires();
 };
 
 namespace {
@@ -155,8 +163,10 @@ void TstAudioChannel::should_clampVolume_when_valueExceedsMaximum()
 {
     MockAudioBackend backend;
     AudioChannel ch(0, &backend);
+    // El fader llega hasta +6 dB (ganancia ×1,995).
     ch.setVolume(3.0f);
-    QCOMPARE(ch.volume(), 1.0f);
+    QCOMPARE(ch.volume(), dsp::maxFaderGain());
+    QCOMPARE(ch.volumeDb(), 6.0f);
 }
 
 void TstAudioChannel::should_notEmitSignal_when_volumeUnchanged()
@@ -290,6 +300,136 @@ void TstAudioChannel::rebind_whileLoading_shouldIgnoreStaleVoice()
     QCOMPARE(rig.ch->filePath(), second.fileName());
     QVERIFY(rig.ch->isReady());
     QVERIFY(!rig.backend.isLoaded(staleVoice));
+}
+
+void TstAudioChannel::volumeDb_shouldMapToLinearGain()
+{
+    MockAudioBackend backend;
+    AudioChannel ch(0, &backend);
+    ch.setVolumeDb(-6.0f);
+    QVERIFY(qAbs(ch.volume() - 0.501187f) < 1e-4f);
+    QVERIFY(qAbs(ch.volumeDb() - (-6.0f)) < 1e-3f);
+    ch.setVolumeDb(dsp::k_SilenceDb);
+    QCOMPARE(ch.volume(), 0.0f);
+    QCOMPARE(ch.volumeDb(), dsp::k_SilenceDb);
+    ch.setVolume(1.0f);
+    QCOMPARE(ch.volumeDb(), 0.0f);
+}
+
+void TstAudioChannel::solo_shouldSilenceOtherChannels_withoutTouchingFaders()
+{
+    Rig rig(false);
+    QTemporaryFile a;
+    QTemporaryFile b;
+    QVERIFY(a.open());
+    QVERIFY(b.open());
+    QVERIFY(rig.engine.bindTrack(0, a.fileName()));
+    QVERIFY(rig.engine.bindTrack(1, b.fileName()));
+    AudioChannel* ch0 = rig.engine.channelAt(0);
+    AudioChannel* ch1 = rig.engine.channelAt(1);
+    ch1->setVolume(0.7f);
+
+    ch0->setSolo(true);
+    QVERIFY(rig.engine.anySolo());
+    QVERIFY(ch0->audible());
+    QVERIFY(!ch1->audible());
+    QCOMPARE(rig.backend.mutedVoices.value(ch1->voiceId()), true);
+    QCOMPARE(rig.backend.mutedVoices.value(ch0->voiceId()), false);
+    QCOMPARE(ch1->volume(), 0.7f); // el fader no se toca
+
+    ch1->setSolo(true); // dos en solo: suenan los dos
+    QVERIFY(ch1->audible());
+    ch0->setSolo(false);
+    ch1->setSolo(false);
+    QVERIFY(!rig.engine.anySolo());
+    QVERIFY(ch0->audible() && ch1->audible());
+
+    ch1->setMuted(true);
+    QVERIFY(!ch1->audible());
+    QCOMPARE(rig.backend.mutedVoices.value(ch1->voiceId()), true);
+}
+
+void TstAudioChannel::mute_and_pfl_shouldReachBackend_onBind()
+{
+    Rig rig(false);
+    rig.ch->setMuted(true);
+    rig.ch->setPfl(true);
+    rig.file.open();
+    QVERIFY(rig.engine.bindTrack(0, rig.file.fileName()));
+    // Se aplican al crear la voz, aunque se fijaran antes de tener pista.
+    QCOMPARE(rig.backend.mutedVoices.value(rig.ch->voiceId()), true);
+    QCOMPARE(rig.backend.pflVoices.value(rig.ch->voiceId()), true);
+}
+
+void TstAudioChannel::meter_shouldHoldPeak_andLatchClip()
+{
+    Rig rig;
+    rig.ch->play();
+    rig.ch->updateVuLevel(0.5f, 0.25f);
+    QVERIFY(qAbs(rig.ch->peakDb() - (-6.02f)) < 0.01f);
+    QVERIFY(qAbs(rig.ch->peakHoldDb() - (-6.02f)) < 0.01f);
+
+    // Al bajar, el pico se mantiene un tiempo y después cae poco a poco.
+    rig.ch->updateVuLevel(0.1f, 0.1f);
+    QVERIFY(qAbs(rig.ch->peakDb() - (-20.0f)) < 0.01f);
+    QVERIFY(qAbs(rig.ch->peakHoldDb() - (-6.02f)) < 0.01f);
+    for (int i = 0; i < dsp::PeakMeter::k_HoldTicks + 10; ++i) rig.ch->updateVuLevel(0.1f, 0.1f);
+    QVERIFY(rig.ch->peakHoldDb() < -6.5f);
+    QVERIFY(!rig.ch->clipped());
+
+    rig.ch->updateVuLevel(1.2f, 0.3f); // por encima de 0 dBFS
+    QVERIFY(rig.ch->clipped());
+    QVERIFY(rig.ch->peakDb() > 1.0f);
+    rig.ch->updateVuLevel(0.1f, 0.1f);
+    QVERIFY(rig.ch->clipped()); // se queda marcado
+    rig.ch->resetClip();
+    QVERIFY(!rig.ch->clipped());
+}
+
+void TstAudioChannel::normalize_shouldApplyTrim_fromMeasuredLoudness()
+{
+    Rig rig(false);
+    QTemporaryDir dir;
+    const QString path = dir.filePath(QStringLiteral("track.wav"));
+    {
+        QFile f(path);
+        QVERIFY(f.open(QIODevice::WriteOnly));
+    }
+    QVERIFY(rig.lib.restoreTrack(path, 1000)); // con duración: sin sondeo
+    QVERIFY(rig.engine.bindTrack(0, path));
+    rig.backend.loudness.insert(rig.ch->voiceId(), -26.0);
+    QTRY_VERIFY(rig.ch->isReady());
+
+    // Medida al cargar y guardada en la biblioteca; sin normalizar, 0 dB.
+    QCOMPARE(rig.lib.loudnessOf(path), -26.0);
+    QCOMPARE(rig.ch->loudnessLufs(), -26.0);
+    QCOMPARE(rig.ch->trimDb(), 0.0f);
+
+    rig.lib.setNormalize(path, true); // objetivo por defecto −18 LUFS
+    QCOMPARE(rig.ch->trimDb(), 8.0f);
+    QVERIFY(qAbs(rig.backend.trims.value(rig.ch->voiceId()) - dsp::dbToGain(8.0f)) < 1e-5f);
+
+    rig.engine.setLoudnessTarget(-23.0);
+    QCOMPARE(rig.ch->trimDb(), 3.0f);
+
+    rig.lib.setLoudness(path, -50.0); // muy bajo: la subida se limita a +12 dB
+    QCOMPARE(rig.ch->trimDb(), AudioEngine::k_MaxTrimBoostDb);
+}
+
+void TstAudioChannel::armedStart_shouldMarkChannelPlaying_whenEngineFires()
+{
+    Rig rig;
+    QTRY_VERIFY(rig.ch->isReady());
+    QSignalSpy fired(rig.ch, &AudioChannel::armedStartFired);
+    QVERIFY(rig.ch->armStart(99, IAudioBackend::ArmBeforeEnd, 1.5));
+    QCOMPARE(rig.backend.armed.value(rig.ch->voiceId()).watch, 99);
+    QCOMPARE(rig.backend.armed.value(rig.ch->voiceId()).seconds, 1.5);
+    QVERIFY(!rig.ch->isPlaying());
+
+    rig.backend.fireArmed(rig.ch->voiceId());
+    QTRY_VERIFY(rig.ch->isPlaying());
+    QCOMPARE(fired.count(), 1);
+    QVERIFY(!rig.ch->armStart(99, 0, 1.0)); // ya está sonando
 }
 
 QTEST_MAIN(TstAudioChannel)

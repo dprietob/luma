@@ -3,6 +3,7 @@
 
 #pragma once
 
+#include <QColor>
 #include <QJsonObject>
 #include <QObject>
 #include <QVector>
@@ -23,6 +24,9 @@ class PresetManager final : public QObject
     // Los canales con la misma pista siguen sonando.
     Q_PROPERTY(double crossfadeSeconds READ crossfadeSeconds WRITE setCrossfadeSeconds NOTIFY
                    crossfadeSecondsChanged FINAL)
+    // Una entrada por preset: { name, color, dirty }. dirty = cambios desde
+    // la última vez que se guardó el proyecto.
+    Q_PROPERTY(QVariantList presets READ presets NOTIFY presetsChanged FINAL)
 
 public:
     static constexpr int k_PresetCount = 10;
@@ -44,6 +48,16 @@ public:
     // Todas las rutas de pista usadas en algún preset (para detectar las que
     // faltan al abrir un proyecto).
     [[nodiscard]] QStringList allTrackPaths() const;
+
+    [[nodiscard]] QVariantList presets() const;
+    [[nodiscard]] Q_INVOKABLE QString presetName(int index) const;
+    [[nodiscard]] Q_INVOKABLE QColor presetColor(int index) const;
+    [[nodiscard]] Q_INVOKABLE bool presetDirty(int index) const;
+    void setPresetName(int index, const QString& name);
+    void setPresetColor(int index, const QColor& color);
+    // Tras guardar el proyecto: ningún preset tiene cambios pendientes.
+    void markAllClean();
+    [[nodiscard]] static QString defaultPresetName(int index);
     // Sustituye una ruta por otra en todos los presets y reasigna los canales
     // activos que la usaban (recolocar un archivo que faltaba).
     void replaceTrackPath(const QString& oldPath, const QString& newPath);
@@ -66,6 +80,7 @@ signals:
     void loadingChanged();
     void loadProgressChanged();
     void crossfadeSecondsChanged();
+    void presetsChanged();
 
 private:
     [[nodiscard]] QJsonObject captureScene() const;
@@ -79,6 +94,7 @@ private:
 
     void onChannelCountChanged();
     void wireChannelBindings();
+    void markActiveDirty();
     void beginLoadTracking();
     void updateLoadTracking();
 
@@ -94,4 +110,13 @@ private:
     // Canales que estaban cargando al empezar el último cambio de escena.
     int m_loadTotal { 0 };
     bool m_tracking { false };
+
+    struct PresetMeta
+    {
+        QString name;
+        QColor color;
+        bool dirty { false };
+    };
+    QVector<PresetMeta> m_meta;
+    bool m_applying { false }; // aplicando una escena: no marca cambios
 };

@@ -16,7 +16,7 @@ Popup {
 
     onClosed: {
         preferencesDialog.capturingId = "";
-        appSettings.capturing = false;
+        AppSettings.capturing = false;
     }
 
     background: Rectangle {
@@ -52,11 +52,11 @@ Popup {
             }
 
             CButton {
-                symbol: appSettings.openLastOnStartup ? "ON" : "OFF"
+                symbol: AppSettings.openLastOnStartup ? "ON" : "OFF"
                 checkable: true
-                checked: appSettings.openLastOnStartup
+                checked: AppSettings.openLastOnStartup
                 Layout.preferredWidth: 60
-                onToggled: appSettings.openLastOnStartup = checked
+                onToggled: AppSettings.openLastOnStartup = checked
             }
         }
 
@@ -90,22 +90,22 @@ Popup {
                 id: languageButton
                 Layout.preferredWidth: 140
                 symbol: {
-                    const list = appSettings.availableLanguages();
+                    const list = AppSettings.availableLanguages();
                     for (var i = 0; i < list.length; ++i)
-                        if (list[i].code === appSettings.language)
+                        if (list[i].code === AppSettings.language)
                             return list[i].name;
-                    return appSettings.language;
+                    return AppSettings.language;
                 }
                 onClicked: languageMenu.open()
 
                 CMenu {
                     id: languageMenu
                     Repeater {
-                        model: appSettings.availableLanguages()
+                        model: AppSettings.availableLanguages()
                         delegate: CMenuItem {
                             required property var modelData
                             text: modelData.name
-                            onTriggered: appSettings.language = modelData.code
+                            onTriggered: AppSettings.language = modelData.code
                         }
                     }
                 }
@@ -131,13 +131,13 @@ Popup {
 
                 CTextField {
                     id: cacheField
-                    text: "" + appSettings.audioCacheMB
+                    text: "" + AppSettings.audioCacheMB
                     validator: IntValidator {
                         bottom: 0
                         top: 65536
                     }
                     inputMethodHints: Qt.ImhDigitsOnly
-                    onEditingFinished: appSettings.audioCacheMB = parseInt(text) || 0
+                    onEditingFinished: AppSettings.audioCacheMB = parseInt(text) || 0
                 }
             }
 
@@ -178,15 +178,15 @@ Popup {
             CButton {
                 symbol: qsTr("Constant power")
                 fontSmall: true
-                highlighted: appSettings.panLaw === 0
-                onClicked: appSettings.panLaw = 0
+                highlighted: AppSettings.panLaw === 0
+                onClicked: AppSettings.panLaw = 0
             }
 
             CButton {
                 symbol: qsTr("Balance (1.0)")
                 fontSmall: true
-                highlighted: appSettings.panLaw === 1
-                onClicked: appSettings.panLaw = 1
+                highlighted: AppSettings.panLaw === 1
+                onClicked: AppSettings.panLaw = 1
             }
         }
 
@@ -221,7 +221,7 @@ Popup {
                 Layout.preferredHeight: 28
 
                 CTextField {
-                    text: presetManager.crossfadeSeconds.toLocaleString(Qt.locale(), "f", 1)
+                    text: PresetManager.crossfadeSeconds.toLocaleString(Qt.locale(), "f", 1)
                     validator: DoubleValidator {
                         bottom: 0
                         top: 10
@@ -236,8 +236,8 @@ Popup {
                         } catch (e) {
                             value = parseFloat(text.replace(",", ".")) || 0;
                         }
-                        presetManager.crossfadeSeconds = value;
-                        text = presetManager.crossfadeSeconds.toLocaleString(Qt.locale(), "f", 1);
+                        ControlCommands.setPresetCrossfade(value);
+                        text = PresetManager.crossfadeSeconds.toLocaleString(Qt.locale(), "f", 1);
                     }
                 }
             }
@@ -279,15 +279,15 @@ Popup {
             BusyIndicator {
                 Layout.preferredWidth: 26
                 Layout.preferredHeight: 26
-                running: audioEngine.warming
-                visible: audioEngine.warming
+                running: AudioEngine.warming
+                visible: AudioEngine.warming
             }
 
             CButton {
-                symbol: audioEngine.warming ? qsTr("Warming...") : qsTr("Rewarm")
+                symbol: AudioEngine.warming ? qsTr("Warming...") : qsTr("Rewarm")
                 Layout.preferredWidth: 100
-                enabled: trackLibrary.count > 0 && !audioEngine.warming
-                onClicked: audioEngine.warmTrackCache()
+                enabled: TrackLibrary.count > 0 && !AudioEngine.warming
+                onClicked: AudioEngine.warmTrackCache()
             }
         }
 
@@ -311,7 +311,7 @@ Popup {
             Layout.preferredHeight: 240
             clip: true
             spacing: Theme.spacingXS
-            model: appSettings.shortcutList()
+            model: AppSettings.shortcutList()
             boundsBehavior: Flickable.StopAtBounds
 
             ScrollBar.vertical: ScrollBar {
@@ -347,7 +347,7 @@ Popup {
                     Text {
                         anchors.fill: parent
                         anchors.margins: Theme.spacingS
-                        text: keyBtn.active ? qsTr("Press keys…") : (appSettings.shortcutsRevision, appSettings.shortcut(modelData.id))
+                        text: keyBtn.active ? qsTr("Press keys…") : (AppSettings.shortcutsRevision, AppSettings.shortcut(modelData.id))
                         color: Theme.textPrimary
                         font.family: Theme.fontFamily
                         font.pixelSize: Theme.fontSizeBase
@@ -361,15 +361,15 @@ Popup {
                             return;
                         if (event.key === Qt.Key_Escape) {
                             preferencesDialog.capturingId = "";
-                            appSettings.capturing = false;
+                            AppSettings.capturing = false;
                             event.accepted = true;
                             return;
                         }
-                        const seq = appSettings.sequenceFromEvent(event.key, event.modifiers);
+                        const seq = AppSettings.sequenceFromEvent(event.key, event.modifiers);
                         if (seq.length > 0) {
-                            appSettings.setShortcut(modelData.id, seq);
+                            AppSettings.setShortcut(modelData.id, seq);
                             preferencesDialog.capturingId = "";
-                            appSettings.capturing = false;
+                            AppSettings.capturing = false;
                         }
                         event.accepted = true;
                     }
@@ -381,7 +381,7 @@ Popup {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             preferencesDialog.capturingId = modelData.id;
-                            appSettings.capturing = true;
+                            AppSettings.capturing = true;
                             keyBtn.forceActiveFocus();
                         }
                     }
@@ -391,9 +391,9 @@ Popup {
                     iconName: "reset"
                     Layout.preferredWidth: 44
                     onClicked: {
-                        appSettings.resetShortcut(modelData.id);
+                        AppSettings.resetShortcut(modelData.id);
                         preferencesDialog.capturingId = "";
-                        appSettings.capturing = false;
+                        AppSettings.capturing = false;
                     }
                 }
             }

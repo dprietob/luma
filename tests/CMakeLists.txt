@@ -68,3 +68,11 @@ add_test(NAME bench_engine_smoke COMMAND bench_engine --voices 4 --seconds 1)
 add_mixer_test(tst_engine_rt)
 target_sources(tst_engine_rt PRIVATE TestAudio.h)
 target_link_libraries(tst_engine_rt PRIVATE PkgConfig::SNDFILE)
+
+# Lista de cues (fase 3): función completa con GO, continuaciones y persistencia.
+add_mixer_test(tst_cues)
+
+# Capa de comandos (fase 3): toda acción de la interfaz pasa por ControlCommands
+# (análisis de los .qml + reproducción de cada acción) y el historial de deshacer.
+add_mixer_test(tst_commands)
+target_compile_definitions(tst_commands PRIVATE QML_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/qml")

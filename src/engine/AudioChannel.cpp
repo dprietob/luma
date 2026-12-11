@@ -3,6 +3,8 @@
 
 #include "AudioChannel.h"
 
+#include "dsp/Decibels.h"
+
 #include "ChannelEffects.h"
 #include "interfaces/IAudioBackend.h"
 
@@ -89,7 +91,7 @@ void AudioChannel::setName(const QString& name)
 
 void AudioChannel::setVolume(float volume)
 {
-    const float clamped = std::clamp(volume, 0.0f, k_MaxVolume);
+    const float clamped = std::clamp(volume, 0.0f, dsp::maxFaderGain());
     // Mover el volumen a mano interrumpe cualquier fundido en curso.
     const bool wasFading = m_fadeState != FadeNone;
     if (wasFading) finishFade(false);
@@ -98,6 +100,103 @@ void AudioChannel::setVolume(float volume)
     applyEffectiveVolume();
     qCDebug(lcAudioChannel) << "channel" << m_id << "volume ->" << m_volume;
     emit volumeChanged();
+}
+
+float AudioChannel::volumeDb() const { return dsp::gainToDb(m_volume); }
+
+void AudioChannel::setVolumeDb(float db) { setVolume(dsp::dbToGain(db)); }
+
+bool AudioChannel::muted() const { return m_muted; }
+bool AudioChannel::solo() const { return m_solo; }
+bool AudioChannel::pfl() const { return m_pfl; }
+bool AudioChannel::audible() const { return !m_muted && !m_soloSilenced; }
+
+void AudioChannel::setMuted(bool muted)
+{
+    if (m_muted == muted) return;
+    const bool wasAudible = audible();
+    m_muted = muted;
+    applyMute();
+    emit mutedChanged();
+    if (wasAudible != audible()) emit audibleChanged();
+}
+
+void AudioChannel::setSolo(bool solo)
+{
+    if (m_solo == solo) return;
+    m_solo = solo;
+    emit soloChanged(); // AudioEngine recalcula quién queda silenciado
+}
+
+void AudioChannel::setSoloSilenced(bool silenced)
+{
+    if (m_soloSilenced == silenced) return;
+    const bool wasAudible = audible();
+    m_soloSilenced = silenced;
+    applyMute();
+    if (wasAudible != audible()) emit audibleChanged();
+}
+
+void AudioChannel::setPfl(bool pfl)
+{
+    if (m_pfl == pfl) return;
+    m_pfl = pfl;
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) m_backend->setVoicePfl(m_voiceId, m_pfl);
+    emit pflChanged();
+}
+
+float AudioChannel::peakDb() const { return m_meter.peakDb(); }
+float AudioChannel::peakHoldDb() const { return m_meter.holdDb(); }
+bool AudioChannel::clipped() const { return m_meter.clipped(); }
+
+void AudioChannel::resetClip()
+{
+    if (m_meter.resetClip()) emit meterChanged();
+}
+
+double AudioChannel::loudnessLufs() const { return m_loudnessLufs; }
+float AudioChannel::trimDb() const { return m_trimDb; }
+
+void AudioChannel::setLoudness(double lufs, float trimDb)
+{
+    const bool same =
+        (lufs == m_loudnessLufs || (std::isnan(lufs) && std::isnan(m_loudnessLufs))) &&
+        trimDb == m_trimDb;
+    m_loudnessLufs = lufs;
+    m_trimDb = trimDb;
+    if (m_voiceId != IAudioBackend::k_InvalidVoice)
+        m_backend->setVoiceTrim(m_voiceId, dsp::dbToGain(m_trimDb));
+    if (!same) emit loudnessChanged();
+}
+
+bool AudioChannel::armStart(int watchVoiceId, int mode, double seconds)
+{
+    if (!hasTrack() || m_isPlaying || watchVoiceId == IAudioBackend::k_InvalidVoice) return false;
+    applyEffectiveVolume();
+    m_backend->armVoiceStart(m_voiceId, watchVoiceId, mode, seconds);
+    m_armed = true;
+    return true;
+}
+
+void AudioChannel::cancelArm()
+{
+    if (!m_armed) return;
+    m_armed = false;
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) m_backend->cancelVoiceArm(m_voiceId);
+}
+
+bool AudioChannel::isArmed() const { return m_armed; }
+
+void AudioChannel::onArmedStartFired()
+{
+    if (!m_armed) return;
+    m_armed = false;
+    if (m_isPaused) {
+        m_isPaused = false;
+        emit isPausedChanged();
+    }
+    setPlaying(true);
+    emit armedStartFired();
 }
 
 void AudioChannel::setColor(const QColor& color)
@@ -193,10 +292,7 @@ bool AudioChannel::bindTrack(const QString& filePath)
     m_voiceId = m_backend->loadSourceAsync(filePath);
     setLoadProgress(0.0f);
     setLoadState(LoadLoading);
-    m_backend->setVoicePan(m_voiceId, m_pan);
-    m_backend->setVoiceLooping(m_voiceId, m_loop);
-    m_backend->setVoiceAux(m_voiceId, m_aux);
-    applyEffectiveVolume();
+    pushVoiceParams();
     m_effects->setVoiceId(m_voiceId);
     m_timeline->bindVoice(m_voiceId);
 
@@ -239,6 +335,7 @@ void AudioChannel::onVoiceLoadProgress(float progress)
 
 void AudioChannel::clearVoice()
 {
+    m_armed = false;
     m_voiceId = IAudioBackend::k_InvalidVoice;
     m_effects->setVoiceId(IAudioBackend::k_InvalidVoice);
     m_timeline->unbindVoice();
@@ -274,6 +371,9 @@ void AudioChannel::reset()
     setFadeMode(0);
     setFadeMax(1.0f);
     setFadeMin(0.0f);
+    setMuted(false);
+    setSolo(false);
+    setPfl(false);
 }
 
 void AudioChannel::releaseAudio()
@@ -332,6 +432,8 @@ QJsonObject AudioChannel::captureState() const
     o[QStringLiteral("pan")] = m_pan;
     o[QStringLiteral("loop")] = m_loop;
     o[QStringLiteral("aux")] = m_aux;
+    o[QStringLiteral("muted")] = m_muted;
+    o[QStringLiteral("solo")] = m_solo;
     o[QStringLiteral("fadeSeconds")] = m_fadeSeconds;
     o[QStringLiteral("fadeMode")] = m_fadeMode;
     o[QStringLiteral("fadeMax")] = m_fadeMax;
@@ -352,6 +454,8 @@ void AudioChannel::restoreState(const QJsonObject& state, bool restoreTransport)
     setPan(static_cast<float>(state.value(QStringLiteral("pan")).toDouble(0.0)));
     setLoop(state.value(QStringLiteral("loop")).toBool(false));
     setAux(state.value(QStringLiteral("aux")).toBool(false));
+    setMuted(state.value(QStringLiteral("muted")).toBool(false));
+    setSolo(state.value(QStringLiteral("solo")).toBool(false));
     setFadeSeconds(state.value(QStringLiteral("fadeSeconds")).toInt(k_DefaultFadeSeconds));
     setFadeMode(state.value(QStringLiteral("fadeMode")).toInt(0));
     setFadeMax(static_cast<float>(state.value(QStringLiteral("fadeMax")).toDouble(1.0)));
@@ -380,6 +484,7 @@ void AudioChannel::play()
 void AudioChannel::stop()
 {
     dropFade();
+    m_armed = false;
     if (m_voiceId != IAudioBackend::k_InvalidVoice) {
         m_backend->stopVoice(m_voiceId);
     }
@@ -401,6 +506,11 @@ void AudioChannel::updateVuLevel(float left, float right)
 {
     const float l = std::clamp(left, 0.0f, 1.0f);
     const float r = std::clamp(right, 0.0f, 1.0f);
+    // El medidor en dBFS usa el pico sin recortar (puede pasar de 0 dBFS).
+    const bool meterMoved = (left <= 0.0f && right <= 0.0f && !m_isPlaying)
+                                ? m_meter.reset()
+                                : m_meter.update(std::max(0.0f, left), std::max(0.0f, right));
+    if (meterMoved) emit meterChanged();
     if (qFuzzyCompare(m_vuLeft, l) && qFuzzyCompare(m_vuRight, r)) return;
     m_vuLeft = l;
     m_vuRight = r;
@@ -445,7 +555,7 @@ void AudioChannel::fadeOut()
 
 void AudioChannel::fadeTo(float target, double seconds, int mode, bool pauseAtEnd, FadeState state)
 {
-    const float clamped = std::clamp(target, 0.0f, k_MaxVolume);
+    const float clamped = std::clamp(target, 0.0f, dsp::maxFaderGain());
     if (m_fadeState != FadeNone) finishFade(false);
 
     m_fadeTarget = clamped;
@@ -474,7 +584,7 @@ void AudioChannel::cancelFade()
 
 void AudioChannel::updateVolumeFromEngine(float volume)
 {
-    const float clamped = std::clamp(volume, 0.0f, k_MaxVolume);
+    const float clamped = std::clamp(volume, 0.0f, dsp::maxFaderGain());
     if (qFuzzyCompare(m_volume, clamped)) return;
     m_volume = clamped;
     emit volumeChanged();
@@ -516,6 +626,23 @@ void AudioChannel::setFadeState(FadeState state)
 }
 
 // --- Helpers privados ---
+
+void AudioChannel::pushVoiceParams()
+{
+    m_backend->setVoicePan(m_voiceId, m_pan);
+    m_backend->setVoiceLooping(m_voiceId, m_loop);
+    m_backend->setVoiceAux(m_voiceId, m_aux);
+    m_backend->setVoicePfl(m_voiceId, m_pfl);
+    m_backend->setVoiceTrim(m_voiceId, dsp::dbToGain(m_trimDb));
+    applyMute();
+    applyEffectiveVolume();
+}
+
+void AudioChannel::applyMute()
+{
+    if (m_voiceId == IAudioBackend::k_InvalidVoice) return;
+    m_backend->setVoiceMute(m_voiceId, !audible());
+}
 
 void AudioChannel::applyEffectiveVolume()
 {

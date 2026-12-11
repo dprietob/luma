@@ -11,7 +11,11 @@
 #include <QLoggingCategory>
 #include <QTimer>
 
+#include "dsp/Loudness.h"
+
 #include <algorithm>
+#include <cmath>
+#include <limits>
 
 Q_LOGGING_CATEGORY(lcAudioEngine, "luma.audio.engine")
 
@@ -29,6 +33,9 @@ AudioEngine::AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibr
     for (int i = 0; i < k_MaxChannelCount; ++i) {
         auto* channel = new AudioChannel(i, m_backend, this);
         connect(channel, &AudioChannel::errorOccurred, this, &AudioEngine::errorOccurred);
+        connect(channel, &AudioChannel::soloChanged, this, &AudioEngine::updateSolo);
+        connect(channel, &AudioChannel::filePathChanged, this,
+                [this, channel]() { applyLoudness(channel); });
         m_channels.append(channel);
     }
     for (int i = 0; i < m_channelCount; ++i) m_channelOrder.append(i);
@@ -57,6 +64,16 @@ AudioEngine::AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibr
             &MasterBus::updateLimiterReduction, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::channelBusVuReady, m_masterBus, &MasterBus::updateMasterVu,
             Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::masterLoudnessReady, m_masterBus,
+            &MasterBus::updateShortTermLoudness, Qt::QueuedConnection);
+    connect(
+        m_backend, &IAudioBackend::voiceArmedStartFired, this,
+        [this](int voiceId) {
+            if (AudioChannel* ch = channelForVoice(voiceId)) ch->onArmedStartFired();
+        },
+        Qt::QueuedConnection);
+    connect(m_trackLibrary, &TrackLibrary::normalizeChanged, this, &AudioEngine::applyLoudnessFor);
+    connect(m_trackLibrary, &TrackLibrary::loudnessChanged, this, &AudioEngine::applyLoudnessFor);
 }
 
 AudioEngine::~AudioEngine() = default;
@@ -95,6 +112,7 @@ void AudioEngine::setChannelCount(int count)
 
     m_channelCount = n;
     normalizeChannelOrder();
+    updateSolo();
     emit channelCountChanged();
     emit channelsChanged();
 }
@@ -298,7 +316,68 @@ void AudioEngine::onBackendVoiceRampFinished(int voiceId)
 
 void AudioEngine::onBackendVoiceReady(int voiceId)
 {
-    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onVoiceReady();
+    AudioChannel* ch = channelForVoice(voiceId);
+    if (!ch) return;
+    ch->onVoiceReady();
+    // La sonoridad se mide al decodificar; se guarda en la biblioteca para no
+    // tener que volver a medirla al abrir el proyecto.
+    const double lufs = m_backend->voiceLoudness(voiceId);
+    if (!std::isnan(lufs)) m_trackLibrary->setLoudness(ch->filePath(), lufs);
+    applyLoudness(ch);
+}
+
+// --- Solo ---
+
+bool AudioEngine::anySolo() const { return m_anySolo; }
+
+void AudioEngine::updateSolo()
+{
+    bool any = false;
+    for (int i = 0; i < m_channelCount; ++i) any = any || m_channels.at(i)->solo();
+    for (int i = 0; i < m_channels.size(); ++i) {
+        AudioChannel* ch = m_channels.at(i);
+        ch->setSoloSilenced(any && !ch->solo());
+    }
+    if (any == m_anySolo) return;
+    m_anySolo = any;
+    emit anySoloChanged();
+}
+
+// --- Normalización de sonoridad ---
+
+double AudioEngine::loudnessTarget() const { return m_loudnessTarget; }
+
+void AudioEngine::setLoudnessTarget(double lufs)
+{
+    const double clamped = std::clamp(lufs, -36.0, -6.0);
+    if (qFuzzyCompare(m_loudnessTarget, clamped)) return;
+    m_loudnessTarget = clamped;
+    for (AudioChannel* ch : std::as_const(m_channels)) applyLoudness(ch);
+    emit loudnessTargetChanged();
+}
+
+float AudioEngine::trimFor(const QString& filePath) const
+{
+    if (filePath.isEmpty() || !m_trackLibrary->normalizeOf(filePath)) return 0.0f;
+    const double lufs = m_trackLibrary->loudnessOf(filePath);
+    if (std::isnan(lufs) || lufs <= dsp::k_LoudnessFloorLufs) return 0.0f;
+    return std::clamp(static_cast<float>(m_loudnessTarget - lufs), k_MaxTrimCutDb,
+                      k_MaxTrimBoostDb);
+}
+
+void AudioEngine::applyLoudness(AudioChannel* channel)
+{
+    if (!channel) return;
+    const QString path = channel->filePath();
+    channel->setLoudness(path.isEmpty() ? std::numeric_limits<double>::quiet_NaN()
+                                        : m_trackLibrary->loudnessOf(path),
+                         trimFor(path));
+}
+
+void AudioEngine::applyLoudnessFor(const QString& filePath)
+{
+    for (AudioChannel* ch : std::as_const(m_channels))
+        if (ch->filePath() == filePath) applyLoudness(ch);
 }
 
 void AudioEngine::onBackendVoiceFailed(int voiceId, const QString& error)

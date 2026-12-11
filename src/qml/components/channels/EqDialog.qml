@@ -12,6 +12,9 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     property ChannelEffects effects: null
+    // Canal de la mezcla (vía ControlCommands, con deshacer) o −1 para la
+    // configuración de un nodo de flow.
+    property int channelId: -1
     property string channelName: ""
 
     readonly property int sliderHeight: 200
@@ -47,14 +50,20 @@ Popup {
                 checked: eqDialog.effects && eqDialog.effects.eqEnabled
                 onToggled: {
                     if (eqDialog.effects)
-                        eqDialog.effects.eqEnabled = checked;
+                        if (eqDialog.channelId >= 0)
+                            ControlCommands.setEffect(eqDialog.channelId, "eqEnabled", checked);
+                        else
+                            eqDialog.effects.eqEnabled = checked; // borrador del nodo de flow
                 }
             }
             CButton {
                 iconName: "reset"
                 onClicked: {
                     if (eqDialog.effects)
-                        eqDialog.effects.resetEq();
+                        if (eqDialog.channelId >= 0)
+                            ControlCommands.resetEffect(eqDialog.channelId, "eq");
+                        else
+                            eqDialog.effects.resetEq(); // borrador del nodo de flow
                 }
             }
         }
@@ -72,7 +81,12 @@ Popup {
                     from: eqDialog.effects ? -eqDialog.effects.eqGainMax : -12
                     to: eqDialog.effects ? eqDialog.effects.eqGainMax : 12
                     value: eqDialog.effects ? eqDialog.effects.eqBands[index] : 0
-                    onMoved: v => eqDialog.effects.setEqBandGain(index, v)
+                    onMoved: v => {
+                        if (eqDialog.channelId >= 0)
+                            ControlCommands.setEqBand(eqDialog.channelId, index, v);
+                        else
+                            eqDialog.effects.setEqBandGain(index, v); // borrador del nodo de flow
+                    }
                 }
             }
         }

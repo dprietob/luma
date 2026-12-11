@@ -41,8 +41,8 @@ Rectangle {
     }
 
     Shortcut {
-        sequence: (appSettings.shortcutsRevision, appSettings.shortcut("addTrack"))
-        enabled: !appSettings.capturing
+        sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("addTrack"))
+        enabled: !AppSettings.capturing
         onActivated: importDialog.open()
     }
 
@@ -53,7 +53,7 @@ Rectangle {
         nameFilters: [qsTr("Audio (*.wav *.mp3 *.ogg *.flac)"), qsTr("All files (*)")]
         onAccepted: {
             for (let i = 0; i < selectedFiles.length; ++i) {
-                trackLibrary.addFileFromUrl(selectedFiles[i]);
+                ControlCommands.importTrackUrl(selectedFiles[i]);
             }
         }
     }
@@ -63,8 +63,8 @@ Rectangle {
         title: qsTr("Remove track")
         message: qsTr("Remove “%1” from the library? It will be unbound from every channel in every preset.").arg(removeDialog.pendingName)
         onAccepted: {
-            presetManager.unbindTrackEverywhere(removeDialog.pendingPath);
-            trackLibrary.removeTrack(removeDialog.pendingPath);
+            ControlCommands.unbindTrackEverywhere(removeDialog.pendingPath);
+            ControlCommands.removeTrack(removeDialog.pendingPath);
         }
 
         property string pendingPath: ""
@@ -110,7 +110,7 @@ Rectangle {
         ListView {
             id: trackView
             clip: true
-            model: trackLibrary
+            model: TrackLibrary
             spacing: Theme.spacingXS
             boundsBehavior: Flickable.StopAtBounds
             Layout.fillWidth: true
@@ -136,6 +136,8 @@ Rectangle {
                 required property string format
                 required property string filePath
                 required property bool missing
+                required property double loudnessLufs
+                required property bool normalize
                 width: ListView.view ? ListView.view.width : 0
                 spacing: Theme.spacingM
 
@@ -186,14 +188,24 @@ Rectangle {
                 }
                 Text {
                     readonly property string usage: {
-                        presetManager.bindingsRevision;
-                        return presetManager.bindingsFor(filePath);
+                        PresetManager.bindingsRevision;
+                        return PresetManager.bindingsFor(filePath);
                     }
                     text: usage.length > 0 ? usage : "—"
                     color: usage.length > 0 ? Theme.accent : Theme.textMuted
                     font.family: Theme.fontFamily
                     font.pixelSize: Theme.fontSizeSmall
                     elide: Text.ElideRight
+                }
+                // Sonoridad medida (al cargar la pista por primera vez); con
+                // normalización activa se marca con el color de acento.
+                Text {
+                    // −70 LUFS es el suelo de la medida: silencio, no se muestra.
+                    visible: !isNaN(loudnessLufs) && loudnessLufs > -69.9
+                    text: qsTr("%1 LUFS").arg(isNaN(loudnessLufs) ? "" : loudnessLufs.toFixed(1))
+                    color: normalize ? Theme.accent : Theme.textMuted
+                    font.family: Theme.fontFamily
+                    font.pixelSize: Theme.fontSizeSmall
                 }
                 Text {
                     text: {
@@ -237,6 +249,10 @@ Rectangle {
                             onTriggered: Qt.callLater(bindMenu.popup)
                         }
                         CMenuItem {
+                            text: normalize ? qsTr("Stop normalizing loudness") : qsTr("Normalize loudness")
+                            onTriggered: ControlCommands.setNormalize(filePath, !normalize)
+                        }
+                        CMenuItem {
                             text: qsTr("Remove")
                             onTriggered: {
                                 removeDialog.pendingPath = filePath;
@@ -249,11 +265,11 @@ Rectangle {
                     CMenu {
                         id: bindMenu
                         Repeater {
-                            model: audioEngine.channels
+                            model: AudioEngine.channels
                             delegate: CMenuItem {
                                 required property var modelData
                                 text: modelData.name
-                                onTriggered: audioEngine.bindTrack(modelData.id, filePath)
+                                onTriggered: ControlCommands.bindTrack(modelData.id, filePath)
                             }
                         }
                     }

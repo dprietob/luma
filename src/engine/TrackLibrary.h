@@ -3,6 +3,8 @@
 
 #pragma once
 
+#include <limits>
+
 #include <QAbstractListModel>
 #include <QHash>
 #include <QString>
@@ -23,6 +25,8 @@ public:
         DurationMsRole,
         FormatRole,
         MissingRole,
+        LoudnessRole,  // LUFS integrados (NaN si aún no se han medido)
+        NormalizeRole, // normalizar la sonoridad de esta pista
     };
     Q_ENUM(Roles)
 
@@ -56,6 +60,15 @@ public:
     QString relocateTrack(const QString& oldPath, const QString& newFile);
 
     [[nodiscard]] QStringList missingTracks() const;
+
+    // Sonoridad medida al decodificar (se guarda en el proyecto para no
+    // volver a medirla) y normalización por pista.
+    void setLoudness(const QString& filePath, double lufs);
+    [[nodiscard]] double loudnessOf(const QString& filePath) const;
+    Q_INVOKABLE void setNormalize(const QString& filePath, bool normalize);
+    [[nodiscard]] Q_INVOKABLE bool normalizeOf(const QString& filePath) const;
+    [[nodiscard]] QHash<QString, double> trackLoudness() const;
+    [[nodiscard]] QStringList normalizedTracks() const;
     // Duración conocida de cada pista (ms), para guardarla en el proyecto.
     [[nodiscard]] QHash<QString, int> trackDurations() const;
     [[nodiscard]] int durationOf(const QString& filePath) const;
@@ -69,6 +82,8 @@ public:
 signals:
     void countChanged();
     void durationsChanged();
+    void loudnessChanged(const QString& filePath);
+    void normalizeChanged(const QString& filePath);
     void errorOccurred(const QString& message);
 
 private:
@@ -80,6 +95,8 @@ private:
         QString format;
         bool missing { false };
         bool durationKnown { false };
+        double loudnessLufs { std::numeric_limits<double>::quiet_NaN() };
+        bool normalize { false };
     };
 
     [[nodiscard]] static bool isSupportedFormat(const QString& suffix);

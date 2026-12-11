@@ -49,6 +49,9 @@ add_library(mixer_engine STATIC
     src/engine/flows/FlowManager.cpp
     src/engine/flows/FlowNodeConfig.cpp
     src/engine/flows/FlowPlayer.cpp
+    src/engine/cues/CueList.cpp
+    src/engine/UndoManager.cpp
+    src/engine/control/ControlCommands.cpp
     src/engine/backend/AudioFileDecoder.cpp
     src/engine/backend/DecodeService.cpp
     src/engine/backend/PortAudioBackend.cpp
@@ -57,6 +60,7 @@ add_library(mixer_engine STATIC
     src/engine/dsp/Distortion.cpp
     src/engine/dsp/Eq.cpp
     src/engine/dsp/Limiter.cpp
+    src/engine/dsp/Loudness.cpp
     src/engine/dsp/VoiceEffects.cpp
 )
 set_target_properties(mixer_engine PROPERTIES AUTOMOC ON)
@@ -67,11 +71,15 @@ target_link_libraries(mixer_engine
             PkgConfig::SOXR
 )
 target_compile_options(mixer_engine PRIVATE -Wall -Wextra -Wpedantic)
+# Metatipos del motor: los usa el registro declarativo de QML de la app
+# (src/QmlTypes.h, QML_FOREIGN).
+qt_extract_metatypes(mixer_engine)
 
 # --- Aplicación ---
 qt_add_executable(luma src/main.cpp)
 target_link_libraries(luma PRIVATE
     mixer_engine Qt6::Gui Qt6::Quick Qt6::QuickControls2)
+target_include_directories(luma PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # Theme.qml y FadeModes.qml son singletons QML (pragma Singleton). Deben
 # marcarse ANTES de qt_add_qml_module para que el qmldir los declare como tales.
@@ -81,12 +89,15 @@ set_source_files_properties(src/qml/style/FadeModes.qml PROPERTIES QT_QML_SINGLE
 qt_add_qml_module(luma
     URI Luma
     VERSION 1.0
+    SOURCES
+        src/QmlTypes.h
     QML_FILES
         src/qml/Main.qml
         src/qml/components/FlowList.qml
         src/qml/components/MixerView.qml
         src/qml/components/WelcomeScreen.qml
         src/qml/components/MissingTracksDialog.qml
+        src/qml/components/CueListDialog.qml
         src/qml/components/SplashScreen.qml
         src/qml/components/TrackList.qml
         src/qml/components/WindowButtons.qml

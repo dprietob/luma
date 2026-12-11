@@ -35,6 +35,7 @@ void TrackTimeline::setRegionEnabled(bool enabled)
     m_enabled = enabled;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::setStart(double frac)
@@ -45,6 +46,7 @@ void TrackTimeline::setStart(double frac)
     m_start = v;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::setEnd(double frac)
@@ -55,6 +57,7 @@ void TrackTimeline::setEnd(double frac)
     m_end = v;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::clearStart()
@@ -64,6 +67,7 @@ void TrackTimeline::clearStart()
     m_start = 0.0;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::clearEnd()
@@ -73,6 +77,7 @@ void TrackTimeline::clearEnd()
     m_end = 1.0;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::reset()
@@ -84,6 +89,7 @@ void TrackTimeline::reset()
     m_end = 1.0;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::bindVoice(int voiceId)

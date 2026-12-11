@@ -165,7 +165,7 @@ Popup {
                 active: progressDialog.tl && progressDialog.tl.hasStart
                 onMoved: f => {
                     if (progressDialog.tl)
-                        progressDialog.tl.setStart(f);
+                        ControlCommands.setRegionStart(progressDialog.channel.id, f);
                 }
             }
 
@@ -174,7 +174,7 @@ Popup {
                 active: progressDialog.tl && progressDialog.tl.hasEnd
                 onMoved: f => {
                     if (progressDialog.tl)
-                        progressDialog.tl.setEnd(f);
+                        ControlCommands.setRegionEnd(progressDialog.channel.id, f);
                 }
             }
         }
@@ -190,26 +190,26 @@ Popup {
                 Layout.preferredWidth: 70
                 onToggled: {
                     if (progressDialog.tl)
-                        progressDialog.tl.regionEnabled = checked;
+                        ControlCommands.setRegionEnabled(progressDialog.channel.id, checked);
                 }
             }
             CButton {
                 symbol: qsTr("Clear start")
                 enabled: progressDialog.tl && progressDialog.tl.hasStart
                 Layout.preferredWidth: 110
-                onClicked: progressDialog.tl.clearStart()
+                onClicked: ControlCommands.clearRegionStart(progressDialog.channel.id)
             }
             CButton {
                 symbol: qsTr("Clear end")
                 enabled: progressDialog.tl && progressDialog.tl.hasEnd
                 Layout.preferredWidth: 110
-                onClicked: progressDialog.tl.clearEnd()
+                onClicked: ControlCommands.clearRegionEnd(progressDialog.channel.id)
             }
             CButton {
                 iconName: "reset"
                 enabled: progressDialog.tl && (progressDialog.tl.hasStart || progressDialog.tl.hasEnd)
                 Layout.preferredWidth: 90
-                onClicked: progressDialog.tl.reset()
+                onClicked: ControlCommands.resetRegion(progressDialog.channel.id)
             }
         }
     }

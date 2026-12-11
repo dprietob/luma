@@ -8,6 +8,8 @@
 
 class AudioDeviceManager;
 class FlowManager;
+class CueList;
+class AudioEngine;
 class PresetManager;
 class TrackLibrary;
 class QJsonObject;
@@ -21,7 +23,9 @@ class SessionManager final : public QObject
 public:
     // Versión del formato del proyecto que escribe esta build. Los archivos sin
     // el campo "schemaVersion" son de Luma 1.0 (esquema 1).
-    static constexpr int k_SchemaVersion = 1;
+    // 2 (Luma 2.0): cues, volúmenes hasta +6 dB (por encima de 1,0), mute y
+    // solo por canal, nombre y color de los presets y sonoridad por pista.
+    static constexpr int k_SchemaVersion = 2;
 
     explicit SessionManager(TrackLibrary* trackLibrary, PresetManager* presetManager,
                             QString sessionFilePath = {}, QObject* parent = nullptr);
@@ -31,11 +35,18 @@ public:
 
     void setAudioDeviceManager(AudioDeviceManager* audioDevices);
     void setFlowManager(FlowManager* flowManager);
+    void setCueList(CueList* cues);
+    void setAudioEngine(AudioEngine* engine);
 
     void setFilePath(const QString& filePath);
     void setProjectDir(const QString& projectDir);
 
     Q_INVOKABLE bool save();
+    // Escribe el proyecto en otro archivo (autoguardado) sin tocar el estado
+    // de "cambios sin guardar".
+    bool writeCopy(const QString& filePath);
+    // El documento tal como se guardaría (rutas relativas al proyecto).
+    [[nodiscard]] QByteArray serialize() const;
 
     Q_INVOKABLE bool load();
 
@@ -49,6 +60,7 @@ public:
 signals:
     void errorOccurred(const QString& message);
     void loadProgressChanged();
+    void saved();
 
 private:
     [[nodiscard]] QJsonObject toJson() const;
@@ -65,6 +77,8 @@ private:
     PresetManager* m_presetManager;
     AudioDeviceManager* m_audioDevices { nullptr };
     FlowManager* m_flowManager { nullptr };
+    CueList* m_cues { nullptr };
+    AudioEngine* m_engine { nullptr };
     QString m_filePath;
     QString m_projectDir;
     qreal m_loadProgress { 0.0 };

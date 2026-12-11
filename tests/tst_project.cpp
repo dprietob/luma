@@ -43,6 +43,8 @@ private slots:
     void should_listRecentProjects();
     void should_keepMissingTracks_withSavedDuration();
     void should_detectAndRelocateMissingTracks_fromFolder();
+    void autosave_shouldWriteOnlyWhenChanged_andBeRemovedOnSave();
+    void autosave_shouldOfferRecovery_afterUnexpectedExit();
 };
 
 void TstProject::should_createProjectDirsAndFile()
@@ -245,6 +247,87 @@ void TstProject::should_detectAndRelocateMissingTracks_fromFolder()
     QVERIFY(relocated.startsWith(QDir(projDir).filePath(QStringLiteral("tracklist"))));
     QVERIFY(QFileInfo::exists(relocated));
     QTRY_VERIFY(engine.channelAt(0)->isReady());
+}
+
+void TstProject::autosave_shouldWriteOnlyWhenChanged_andBeRemovedOnSave()
+{
+    QTemporaryDir dir;
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+    SessionManager session(&lib, &presets);
+    AppSettings settings;
+    ProjectManager pm(&session, &lib, &settings);
+    pm.setPresetManager(&presets);
+
+    QVERIFY(pm.createProject(dir.path(), QStringLiteral("A")));
+    const QString autosave = pm.autosavePath();
+    QVERIFY(autosave.endsWith(QStringLiteral("A.luma.autosave")));
+
+    QVERIFY(!pm.autosaveNow()); // sin cambios: no escribe
+    QVERIFY(!QFileInfo::exists(autosave));
+
+    engine.channelAt(0)->setName(QStringLiteral("Cambiado"));
+    QVERIFY(pm.autosaveNow());
+    QVERIFY(QFileInfo::exists(autosave));
+    QVERIFY(!pm.autosaveNow()); // ya está escrito
+
+    QVERIFY(pm.save());
+    QVERIFY(!QFileInfo::exists(autosave)); // al guardar se borra
+    QVERIFY(!pm.recoveryAvailable());
+}
+
+void TstProject::autosave_shouldOfferRecovery_afterUnexpectedExit()
+{
+    QTemporaryDir dir;
+    QString projectFile;
+    {
+        MockAudioBackend backend;
+        MasterBus master(&backend);
+        TrackLibrary lib;
+        AudioEngine engine(&backend, &master, &lib);
+        PresetManager presets(&engine, &master);
+        SessionManager session(&lib, &presets);
+        AppSettings settings;
+        ProjectManager pm(&session, &lib, &settings);
+        QVERIFY(pm.createProject(dir.path(), QStringLiteral("B")));
+        projectFile = pm.projectPath();
+        QTest::qWait(1100); // el autoguardado debe ser más nuevo que el proyecto
+        engine.channelAt(0)->setName(QStringLiteral("Sin guardar"));
+        QVERIFY(pm.autosaveNow());
+        // Cierre inesperado: no se llama a closeProject() ni a save().
+    }
+
+    for (const bool recover : { true, false }) {
+        MockAudioBackend backend;
+        MasterBus master(&backend);
+        TrackLibrary lib;
+        AudioEngine engine(&backend, &master, &lib);
+        PresetManager presets(&engine, &master);
+        SessionManager session(&lib, &presets);
+        AppSettings settings;
+        ProjectManager pm(&session, &lib, &settings);
+        QVERIFY(pm.openProject(projectFile));
+        QVERIFY(pm.recoveryAvailable());
+        QVERIFY(engine.channelAt(0)->name() != QStringLiteral("Sin guardar"));
+        QVERIFY(!pm.save()); // no se pisa el proyecto mientras se decide
+
+        if (recover) {
+            QVERIFY(pm.recoverAutosave());
+            QCOMPARE(engine.channelAt(0)->name(), QStringLiteral("Sin guardar"));
+            QVERIFY(!pm.recoveryAvailable());
+            // El autoguardado se conserva hasta guardar: un nuevo cierre
+            // inesperado vuelve a ofrecerlo (por eso la siguiente vuelta lo ve).
+            QVERIFY(QFileInfo::exists(pm.autosavePath()));
+        } else {
+            pm.discardAutosave();
+            QVERIFY(!QFileInfo::exists(pm.autosavePath()));
+            QVERIFY(engine.channelAt(0)->name() != QStringLiteral("Sin guardar"));
+            QVERIFY(pm.save());
+        }
+    }
 }
 
 QTEST_MAIN(TstProject)

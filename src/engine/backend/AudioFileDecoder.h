@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <limits>
 #include <vector>
 
 struct DecodedAudio
@@ -17,6 +18,8 @@ struct DecodedAudio
     // Picos precalculados para la forma de onda (k_WaveformBuckets valores),
     // calculados al decodificar, fuera del hilo de la interfaz.
     std::vector<float> waveform;
+    // Sonoridad integrada (BS.1770) medida al decodificar; NaN si no se ha medido.
+    double loudnessLufs { std::numeric_limits<double>::quiet_NaN() };
 
     static constexpr int k_WaveformBuckets = 512;
 

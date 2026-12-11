@@ -12,6 +12,8 @@
 #include <QColor>
 #include <QFileInfo>
 #include <QHash>
+#include <QScopedValueRollback>
+#include <QVariantMap>
 #include <QJsonArray>
 #include <QLoggingCategory>
 
@@ -41,8 +43,12 @@ PresetManager::PresetManager(AudioEngine* engine, MasterBus* masterBus, QObject*
     , m_engine(engine)
     , m_masterBus(masterBus)
     , m_scenes(k_PresetCount)
+    , m_meta(k_PresetCount)
 {
     Q_ASSERT_X(m_engine && m_masterBus, "PresetManager", "all dependencies must be injected");
+    for (int i = 0; i < k_PresetCount; ++i) m_meta[i].name = defaultPresetName(i);
+    connect(m_masterBus, &MasterBus::channelMasterVolumeChanged, this,
+            &PresetManager::markActiveDirty);
 
     wireChannelBindings();
     connect(m_engine, &AudioEngine::channelCountChanged, this,
@@ -57,8 +63,89 @@ void PresetManager::wireChannelBindings()
                     Qt::UniqueConnection);
             connect(ch, &AudioChannel::loadStateChanged, this, &PresetManager::updateLoadTracking,
                     Qt::UniqueConnection);
+            // Cualquier cambio de configuración marca el preset activo.
+            for (const auto sig : { &AudioChannel::filePathChanged, &AudioChannel::volumeChanged,
+                                    &AudioChannel::panChanged, &AudioChannel::nameChanged,
+                                    &AudioChannel::colorChanged, &AudioChannel::loopChanged,
+                                    &AudioChannel::auxChanged, &AudioChannel::mutedChanged,
+                                    &AudioChannel::soloChanged, &AudioChannel::fadeSecondsChanged,
+                                    &AudioChannel::fadeModeChanged, &AudioChannel::fadeMaxChanged,
+                                    &AudioChannel::fadeMinChanged })
+                connect(ch, sig, this, &PresetManager::markActiveDirty, Qt::UniqueConnection);
+            const ChannelEffects* fx = ch->effects();
+            for (const auto sig :
+                 { &ChannelEffects::reverbChanged, &ChannelEffects::delayChanged,
+                   &ChannelEffects::distortionChanged, &ChannelEffects::pitchChanged,
+                   &ChannelEffects::speedChanged, &ChannelEffects::eqChanged })
+                connect(fx, sig, this, &PresetManager::markActiveDirty, Qt::UniqueConnection);
+            connect(ch->timeline(), &TrackTimeline::regionEdited, this,
+                    &PresetManager::markActiveDirty, Qt::UniqueConnection);
         }
     }
+}
+
+// --- Nombre, color y cambios pendientes ---
+
+QString PresetManager::defaultPresetName(int index) { return tr("Preset %1").arg(index + 1); }
+
+QVariantList PresetManager::presets() const
+{
+    QVariantList out;
+    for (const PresetMeta& m : m_meta)
+        out.append(QVariantMap { { QStringLiteral("name"), m.name },
+                                 { QStringLiteral("color"), m.color },
+                                 { QStringLiteral("dirty"), m.dirty } });
+    return out;
+}
+
+QString PresetManager::presetName(int index) const
+{
+    return index >= 0 && index < k_PresetCount ? m_meta.at(index).name : QString();
+}
+
+QColor PresetManager::presetColor(int index) const
+{
+    return index >= 0 && index < k_PresetCount ? m_meta.at(index).color : QColor();
+}
+
+bool PresetManager::presetDirty(int index) const
+{
+    return index >= 0 && index < k_PresetCount && m_meta.at(index).dirty;
+}
+
+void PresetManager::setPresetName(int index, const QString& name)
+{
+    if (index < 0 || index >= k_PresetCount) return;
+    const QString trimmed = name.trimmed().isEmpty() ? defaultPresetName(index) : name.trimmed();
+    if (m_meta[index].name == trimmed) return;
+    m_meta[index].name = trimmed;
+    m_meta[index].dirty = true;
+    emit presetsChanged();
+}
+
+void PresetManager::setPresetColor(int index, const QColor& color)
+{
+    if (index < 0 || index >= k_PresetCount || m_meta[index].color == color) return;
+    m_meta[index].color = color;
+    m_meta[index].dirty = true;
+    emit presetsChanged();
+}
+
+void PresetManager::markActiveDirty()
+{
+    if (m_applying || m_meta[m_activeIndex].dirty) return;
+    m_meta[m_activeIndex].dirty = true;
+    emit presetsChanged();
+}
+
+void PresetManager::markAllClean()
+{
+    bool changed = false;
+    for (PresetMeta& m : m_meta) {
+        changed = changed || m.dirty;
+        m.dirty = false;
+    }
+    if (changed) emit presetsChanged();
 }
 
 double PresetManager::crossfadeSeconds() const { return m_crossfadeSeconds; }
@@ -221,6 +308,7 @@ void PresetManager::selectPreset(int index)
 
     qCInfo(lcPreset) << "active preset:" << m_activeIndex;
     emit activePresetChanged();
+    emit presetsChanged();
     bumpBindings();
 }
 
@@ -305,6 +393,8 @@ QJsonObject PresetManager::captureScene() const
         o[QStringLiteral("fadeMin")] = ch->fadeMin();
         o[QStringLiteral("loop")] = ch->loop();
         o[QStringLiteral("aux")] = ch->aux();
+        o[QStringLiteral("muted")] = ch->muted();
+        o[QStringLiteral("solo")] = ch->solo();
         o[QStringLiteral("effects")] = ch->effects()->toJson();
         o[QStringLiteral("region")] = ch->timeline()->toJson();
         channels.append(o);
@@ -316,6 +406,7 @@ QJsonObject PresetManager::captureScene() const
 
 void PresetManager::applyScene(const QJsonObject& scene)
 {
+    const QScopedValueRollback<bool> applying(m_applying, true);
     // Sin processEvents ni esperas: las pistas nuevas se cargan en segundo
     // plano (AudioChannel::bindTrack) y la configuración se aplica ya; las
     // órdenes se acumulan en la voz hasta que su audio está listo.
@@ -347,6 +438,8 @@ void PresetManager::applyScene(const QJsonObject& scene)
             ch->setPan(static_cast<float>(o.value(QStringLiteral("pan")).toDouble(0.0)));
             ch->setLoop(o.value(QStringLiteral("loop")).toBool(false));
             ch->setAux(o.value(QStringLiteral("aux")).toBool(false));
+            ch->setMuted(o.value(QStringLiteral("muted")).toBool(false));
+            ch->setSolo(o.value(QStringLiteral("solo")).toBool(false));
             ch->effects()->applyJson(o.value(QStringLiteral("effects")).toObject());
             ch->timeline()->applyJson(o.value(QStringLiteral("region")).toObject());
             if (sounding && m_crossfadeSeconds > 0.0)
@@ -367,6 +460,8 @@ void PresetManager::applyScene(const QJsonObject& scene)
             ch->setPan(static_cast<float>(o.value(QStringLiteral("pan")).toDouble(0.0)));
             ch->setLoop(o.value(QStringLiteral("loop")).toBool(false));
             ch->setAux(o.value(QStringLiteral("aux")).toBool(false));
+            ch->setMuted(o.value(QStringLiteral("muted")).toBool(false));
+            ch->setSolo(o.value(QStringLiteral("solo")).toBool(false));
             ch->effects()->applyJson(o.value(QStringLiteral("effects")).toObject());
             ch->timeline()->applyJson(o.value(QStringLiteral("region")).toObject());
         }
@@ -412,11 +507,34 @@ QJsonObject PresetManager::toJson() const
     root[QStringLiteral("gridMode")] = m_engine->gridMode();
     root[QStringLiteral("presetCrossfadeSeconds")] = m_crossfadeSeconds;
 
+    QJsonArray meta;
+    for (int i = 0; i < k_PresetCount; ++i) {
+        QJsonObject m;
+        if (m_meta.at(i).name != defaultPresetName(i))
+            m[QStringLiteral("name")] = m_meta.at(i).name;
+        if (m_meta.at(i).color.isValid())
+            m[QStringLiteral("color")] = m_meta.at(i).color.name(QColor::HexRgb);
+        meta.append(m);
+    }
+    root[QStringLiteral("presetMeta")] = meta;
+
     return root;
 }
 
 void PresetManager::applyJson(const QJsonObject& root)
 {
+    const QScopedValueRollback<bool> applying(m_applying, true);
+    const QJsonArray meta = root.value(QStringLiteral("presetMeta")).toArray();
+    for (int i = 0; i < k_PresetCount; ++i) {
+        const QJsonObject m = i < meta.size() ? meta.at(i).toObject() : QJsonObject();
+        const QString name = m.value(QStringLiteral("name")).toString();
+        m_meta[i].name = name.isEmpty() ? defaultPresetName(i) : name;
+        m_meta[i].color = m.contains(QStringLiteral("color"))
+                              ? QColor(m.value(QStringLiteral("color")).toString())
+                              : QColor();
+        m_meta[i].dirty = false;
+    }
+
     m_engine->setChannelCount(
         root.value(QStringLiteral("channelCount")).toInt(AudioEngine::k_DefaultChannelCount));
 
@@ -440,5 +558,6 @@ void PresetManager::applyJson(const QJsonObject& root)
     m_engine->setGridMode(root.value(QStringLiteral("gridMode")).toBool(false));
 
     emit activePresetChanged();
+    emit presetsChanged();
     bumpBindings();
 }

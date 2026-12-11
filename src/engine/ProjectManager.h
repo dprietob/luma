@@ -10,6 +10,7 @@
 #include <QUrl>
 #include <QVariantList>
 
+class QTimer;
 class SessionManager;
 class TrackLibrary;
 class AppSettings;
@@ -26,6 +27,8 @@ class ProjectManager final : public QObject
     Q_PROPERTY(bool loading READ loading NOTIFY loadingChanged FINAL)
     // Pistas del proyecto cuyo archivo no está en disco al abrirlo.
     Q_PROPERTY(QStringList missingTracks READ missingTracks NOTIFY missingTracksChanged FINAL)
+    // Hay un autoguardado más reciente que el proyecto (cierre inesperado).
+    Q_PROPERTY(bool recoveryAvailable READ recoveryAvailable NOTIFY recoveryAvailableChanged FINAL)
 
 public:
     ProjectManager(SessionManager* session, TrackLibrary* trackLibrary, AppSettings* settings,
@@ -42,6 +45,18 @@ public:
 
     [[nodiscard]] QStringList missingTracks() const;
     // Sustituye una pista que falta por otro archivo (se copia al proyecto).
+    static constexpr int k_AutosaveIntervalMs = 30000;
+
+    [[nodiscard]] bool recoveryAvailable() const;
+    [[nodiscard]] QString autosavePath() const;
+    // Carga el autoguardado en lugar del proyecto (queda sin guardar hasta
+    // el siguiente guardado) o lo descarta.
+    Q_INVOKABLE bool recoverAutosave();
+    Q_INVOKABLE void discardAutosave();
+    // Escribe el autoguardado si el documento ha cambiado (lo llama el
+    // temporizador cada 30 s; público para las pruebas).
+    bool autosaveNow();
+
     Q_INVOKABLE bool relocateTrack(const QString& oldPath, const QUrl& newFile);
     // Busca en una carpeta (y subcarpetas) archivos con el mismo nombre que
     // las pistas que faltan y los recoloca. Devuelve cuántas ha encontrado.
@@ -64,6 +79,7 @@ signals:
     void recentProjectsChanged();
     void loadingChanged();
     void missingTracksChanged();
+    void recoveryAvailableChanged();
     void errorOccurred(const QString& message);
 
 private:
@@ -71,6 +87,8 @@ private:
     void pushRecent(const QString& projectFile);
     void refreshMissingTracks();
     bool relocatePath(const QString& oldPath, const QString& newFile);
+    void setRecoveryAvailable(bool available);
+    void removeAutosave();
 
     SessionManager* m_session;
     TrackLibrary* m_trackLibrary;
@@ -82,4 +100,7 @@ private:
     QString m_projectDir;
     QString m_projectName;
     bool m_loading { false };
+    bool m_recoveryAvailable { false };
+    QTimer* m_autosaveTimer { nullptr };
+    QByteArray m_lastWritten; // documento del último guardado o autoguardado
 };

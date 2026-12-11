@@ -1,26 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2025 Luma Contributors
 
-#include "engine/AppSettings.h"
-#include "engine/AudioChannel.h"
-#include "engine/AudioDeviceManager.h"
-#include "engine/AudioEngine.h"
-#include "engine/ChannelEffects.h"
-#include "engine/MasterBus.h"
-#include "engine/PresetManager.h"
-#include "engine/ProjectManager.h"
-#include "engine/SessionManager.h"
-#include "engine/TrackLibrary.h"
-#include "engine/TrackTimeline.h"
+#include "QmlTypes.h"
 #include "engine/backend/PortAudioBackend.h"
-#include "engine/flows/FlowManager.h"
-#include "engine/flows/FlowNodeConfig.h"
 
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlApplicationEngine>
-#include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QTimer>
@@ -65,6 +52,14 @@ int main(int argc, char* argv[])
     sessionManager->setAudioDeviceManager(audioDevices.get());
     projectManager->setPresetManager(presetManager.get());
     sessionManager->setFlowManager(flowManager.get());
+    auto undoManager = std::make_unique<UndoManager>();
+    auto cueList =
+        std::make_unique<CueList>(audioEngine.get(), presetManager.get(), flowManager.get());
+    auto controlCommands =
+        std::make_unique<ControlCommands>(audioEngine.get(), presetManager.get(), cueList.get(),
+                                          flowManager.get(), undoManager.get());
+    sessionManager->setCueList(cueList.get());
+    sessionManager->setAudioEngine(audioEngine.get());
 
     auto translator = std::make_unique<QTranslator>();
     const QString languagePref = appSettings->language();
@@ -102,45 +97,26 @@ int main(int argc, char* argv[])
 
     QObject::connect(projectManager.get(), &ProjectManager::projectChanged, &app, [&]() {
         if (!projectManager->hasProject()) audioEngine->stopAll();
+        undoManager->clear(); // el historial no cruza proyectos
+        cueList->cancel();
     });
 
-    // --- Registro de tipos en QML (uncreatable: instancias vienen de C++) ---
-    qmlRegisterUncreatableType<AudioEngine>(k_QmlUri, 1, 0, "AudioEngine",
-                                            QStringLiteral("AudioEngine se inyecta desde C++"));
-    qmlRegisterUncreatableType<AudioChannel>(
-        k_QmlUri, 1, 0, "AudioChannel",
-        QStringLiteral("AudioChannel se obtiene de AudioEngine.channels"));
-    qmlRegisterUncreatableType<ChannelEffects>(
-        k_QmlUri, 1, 0, "ChannelEffects",
-        QStringLiteral("ChannelEffects se obtiene de AudioChannel.effects"));
-    qmlRegisterUncreatableType<TrackTimeline>(
-        k_QmlUri, 1, 0, "TrackTimeline",
-        QStringLiteral("TrackTimeline se obtiene de AudioChannel.timeline"));
-    qmlRegisterUncreatableType<MasterBus>(k_QmlUri, 1, 0, "MasterBus",
-                                          QStringLiteral("MasterBus se inyecta desde C++"));
-    qmlRegisterUncreatableType<TrackLibrary>(k_QmlUri, 1, 0, "TrackLibrary",
-                                             QStringLiteral("TrackLibrary se inyecta desde C++"));
-    qmlRegisterUncreatableType<PresetManager>(k_QmlUri, 1, 0, "PresetManager",
-                                              QStringLiteral("PresetManager se inyecta desde C++"));
-    qmlRegisterUncreatableType<FlowNodeConfig>(
-        k_QmlUri, 1, 0, "FlowNodeConfig", QStringLiteral("FlowNodeConfig se inyecta desde C++"));
-    qmlRegisterUncreatableType<ProjectManager>(
-        k_QmlUri, 1, 0, "ProjectManager", QStringLiteral("ProjectManager se inyecta desde C++"));
+    // --- Objetos para QML: singletons declarados en QmlTypes.h ---
+    AudioEngineForeign::s_instance = audioEngine.get();
+    MasterBusForeign::s_instance = masterBus.get();
+    TrackLibraryForeign::s_instance = trackLibrary.get();
+    PresetManagerForeign::s_instance = presetManager.get();
+    FlowManagerForeign::s_instance = flowManager.get();
+    FlowNodeConfigForeign::s_instance = flowNodeConfig.get();
+    ProjectManagerForeign::s_instance = projectManager.get();
+    SessionManagerForeign::s_instance = sessionManager.get();
+    AppSettingsForeign::s_instance = appSettings.get();
+    AudioDeviceManagerForeign::s_instance = audioDevices.get();
+    CueListForeign::s_instance = cueList.get();
+    ControlCommandsForeign::s_instance = controlCommands.get();
+    UndoManagerForeign::s_instance = undoManager.get();
 
     QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty(QStringLiteral("audioEngine"), audioEngine.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("masterBus"), masterBus.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("trackLibrary"), trackLibrary.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("presetManager"), presetManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("audioDevices"), audioDevices.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("flowManager"), flowManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("flowNodeConfig"),
-                                             flowNodeConfig.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("projectManager"),
-                                             projectManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("sessionManager"),
-                                             sessionManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), appSettings.get());
 
     QObject::connect(&app, &QGuiApplication::aboutToQuit, [&]() {
         projectManager->save();

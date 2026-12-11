@@ -11,8 +11,10 @@
 
 #include <QDir>
 #include <QDirIterator>
+#include <QFile>
 #include <QFileInfo>
 #include <QLoggingCategory>
+#include <QTimer>
 
 Q_LOGGING_CATEGORY(lcProject, "luma.project")
 
@@ -31,6 +33,9 @@ ProjectManager::ProjectManager(SessionManager* session, TrackLibrary* trackLibra
 {
     Q_ASSERT_X(m_session && m_trackLibrary && m_settings, "ProjectManager",
                "dependencies must be injected");
+    m_autosaveTimer = new QTimer(this);
+    m_autosaveTimer->setInterval(k_AutosaveIntervalMs);
+    connect(m_autosaveTimer, &QTimer::timeout, this, &ProjectManager::autosaveNow);
     emit recentProjectsChanged();
 }
 
@@ -99,6 +104,9 @@ bool ProjectManager::createProject(const QString& location, const QString& name)
     pushRecent(m_projectPath);
     m_settings->setLastProject(m_projectPath);
     qCInfo(lcProject) << "created project" << m_projectPath;
+    m_lastWritten = m_session->serialize();
+    setRecoveryAvailable(false);
+    m_autosaveTimer->start();
     return true;
 }
 
@@ -134,7 +142,75 @@ bool ProjectManager::openProject(const QString& projectFile)
     qCInfo(lcProject) << "opened project" << m_projectPath;
     setLoading(false);
     refreshMissingTracks();
+
+    // Un autoguardado más nuevo que el proyecto indica que Luma se cerró sin
+    // guardar (fallo, corte de luz): se ofrece recuperarlo.
+    m_lastWritten = m_session->serialize();
+    const QFileInfo autosave(autosavePath());
+    setRecoveryAvailable(autosave.exists() &&
+                         autosave.lastModified() > QFileInfo(m_projectPath).lastModified());
+    if (m_recoveryAvailable) qCWarning(lcProject) << "newer autosave found:" << autosave.filePath();
+    m_autosaveTimer->start();
     return true;
+}
+
+// --- Autoguardado ---
+
+bool ProjectManager::recoveryAvailable() const { return m_recoveryAvailable; }
+
+QString ProjectManager::autosavePath() const
+{
+    return m_projectPath.isEmpty() ? QString() : m_projectPath + QStringLiteral(".autosave");
+}
+
+void ProjectManager::setRecoveryAvailable(bool available)
+{
+    if (m_recoveryAvailable == available) return;
+    m_recoveryAvailable = available;
+    emit recoveryAvailableChanged();
+}
+
+bool ProjectManager::autosaveNow()
+{
+    if (!hasProject() || m_loading || m_recoveryAvailable) return false;
+    const QByteArray doc = m_session->serialize();
+    if (doc == m_lastWritten) return false;
+    if (!m_session->writeCopy(autosavePath())) {
+        qCWarning(lcProject) << "autosave failed:" << autosavePath();
+        return false;
+    }
+    m_lastWritten = doc;
+    qCDebug(lcProject) << "autosaved" << autosavePath();
+    return true;
+}
+
+bool ProjectManager::recoverAutosave()
+{
+    if (!m_recoveryAvailable) return false;
+    setRecoveryAvailable(false);
+    m_session->setFilePath(autosavePath());
+    const bool ok = m_session->load();
+    m_session->setFilePath(m_projectPath);
+    if (!ok) {
+        emit errorOccurred(tr("Could not recover the autosave."));
+        return false;
+    }
+    m_lastWritten.clear(); // lo recuperado no está en el proyecto: el próximo tick lo guarda
+    refreshMissingTracks();
+    qCInfo(lcProject) << "recovered autosave for" << m_projectPath;
+    return true;
+}
+
+void ProjectManager::discardAutosave()
+{
+    setRecoveryAvailable(false);
+    removeAutosave();
+}
+
+void ProjectManager::removeAutosave()
+{
+    const QString path = autosavePath();
+    if (!path.isEmpty() && QFileInfo::exists(path)) QFile::remove(path);
 }
 
 void ProjectManager::setPresetManager(PresetManager* presets) { m_presets = presets; }
@@ -220,7 +296,9 @@ bool ProjectManager::openProjectFromUrl(const QUrl& url)
 void ProjectManager::closeProject()
 {
     if (!hasProject()) return;
-    m_session->save();
+    m_autosaveTimer->stop();
+    if (!m_recoveryAvailable && m_session->save()) removeAutosave();
+    setRecoveryAvailable(false);
     dismissMissingTracks();
     m_projectPath.clear();
     m_projectDir.clear();
@@ -232,7 +310,13 @@ void ProjectManager::closeProject()
 bool ProjectManager::save()
 {
     if (!hasProject()) return false;
-    return m_session->save();
+    // Con un autoguardado pendiente de decidir no se pisa el proyecto: se
+    // perdería la opción de recuperarlo.
+    if (m_recoveryAvailable) return false;
+    if (!m_session->save()) return false;
+    m_lastWritten = m_session->serialize();
+    removeAutosave();
+    return true;
 }
 
 bool ProjectManager::openLastProject()

@@ -4,6 +4,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language: es\n"
 "X-Qt-Contexts: true\n"
 
 #: ../src/engine/AppSettings.cpp:23
@@ -60,6 +62,26 @@ msgstr "Pánico"
 msgctxt "AppSettings|"
 msgid "Preferences"
 msgstr "Preferencias"
+
+#: ../src/engine/AppSettings.cpp:48
+msgctxt "AppSettings|"
+msgid "Undo"
+msgstr "Deshacer"
+
+#: ../src/engine/AppSettings.cpp:50
+msgctxt "AppSettings|"
+msgid "Redo"
+msgstr "Rehacer"
+
+#: ../src/engine/AppSettings.cpp:52
+msgctxt "AppSettings|"
+msgid "GO (next cue)"
+msgstr "GO (siguiente cue)"
+
+#: ../src/engine/AppSettings.cpp:54
+msgctxt "AppSettings|"
+msgid "Back one cue"
+msgstr "Retroceder un cue"
 
 #: ../src/engine/AppSettings.cpp:51
 #, qt-format
@@ -200,6 +222,297 @@ msgctxt "ConfirmDialog|"
 msgid "Yes"
 msgstr "Sí"
 
+#: ../src/engine/control/ControlCommands.cpp:285
+msgctxt "ControlCommands|"
+msgid "Rename preset"
+msgstr "Renombrar preset"
+
+#: ../src/engine/control/ControlCommands.cpp:295 ../src/engine/control/ControlCommands.cpp:305
+msgctxt "ControlCommands|"
+msgid "Preset color"
+msgstr "Color del preset"
+
+#: ../src/engine/control/ControlCommands.cpp:295 ../src/engine/control/ControlCommands.cpp:305
+msgctxt "ControlCommands|"
+msgid "Preset colour"
+msgstr ""
+
+#: ../src/engine/control/ControlCommands.cpp:370
+msgctxt "ControlCommands|"
+msgid "Add cue"
+msgstr "Añadir cue"
+
+#: ../src/engine/control/ControlCommands.cpp:379
+msgctxt "ControlCommands|"
+msgid "Edit cue"
+msgstr "Editar cue"
+
+#: ../src/engine/control/ControlCommands.cpp:384
+msgctxt "ControlCommands|"
+msgid "Remove cue"
+msgstr "Quitar cue"
+
+#: ../src/engine/control/ControlCommands.cpp:389
+msgctxt "ControlCommands|"
+msgid "Move cue"
+msgstr "Mover cue"
+
+#: ../src/engine/control/ControlCommands.cpp:425
+msgctxt "ControlCommands|"
+msgid "New flow"
+msgstr "Nuevo flow"
+
+#: ../src/engine/control/ControlCommands.cpp:434
+msgctxt "ControlCommands|"
+msgid "Edit flow"
+msgstr "Editar flow"
+
+#: ../src/engine/control/ControlCommands.cpp:442
+msgctxt "ControlCommands|"
+msgid "Rename flow"
+msgstr "Renombrar flow"
+
+#: ../src/engine/control/ControlCommands.cpp:450
+msgctxt "ControlCommands|"
+msgid "Remove flow"
+msgstr "Eliminar flow"
+
+#: ../src/engine/control/ControlCommands.cpp:479
+msgctxt "ControlCommands|"
+msgid "Rename channel"
+msgstr "Renombrar canal"
+
+#: ../src/engine/control/ControlCommands.cpp:485 ../src/engine/control/ControlCommands.cpp:490
+msgctxt "ControlCommands|"
+msgid "Channel color"
+msgstr "Color del canal"
+
+#: ../src/engine/control/ControlCommands.cpp:485 ../src/engine/control/ControlCommands.cpp:490
+msgctxt "ControlCommands|"
+msgid "Channel colour"
+msgstr ""
+
+#: ../src/engine/control/ControlCommands.cpp:496
+msgctxt "ControlCommands|"
+msgid "Loop"
+msgstr "Bucle"
+
+#: ../src/engine/control/ControlCommands.cpp:501
+msgctxt "ControlCommands|"
+msgid "AUX output"
+msgstr "Salida AUX"
+
+#: ../src/engine/control/ControlCommands.cpp:507
+msgctxt "ControlCommands|"
+msgid "Fade time"
+msgstr "Tiempo de fundido"
+
+#: ../src/engine/control/ControlCommands.cpp:512
+msgctxt "ControlCommands|"
+msgid "Fade curve"
+msgstr "Curva de fundido"
+
+#: ../src/engine/control/ControlCommands.cpp:518
+msgctxt "ControlCommands|"
+msgid "Fade-in level"
+msgstr "Nivel de fade in"
+
+#: ../src/engine/control/ControlCommands.cpp:524
+msgctxt "ControlCommands|"
+msgid "Fade-out level"
+msgstr "Nivel de fade out"
+
+#: ../src/engine/control/ControlCommands.cpp:557
+msgctxt "ControlCommands|"
+msgid "Effect"
+msgstr "Efecto"
+
+#: ../src/engine/control/ControlCommands.cpp:567
+msgctxt "ControlCommands|"
+msgid "Equalizer"
+msgstr "Ecualizador"
+
+#: ../src/engine/control/ControlCommands.cpp:567
+msgctxt "ControlCommands|"
+msgid "Equaliser"
+msgstr ""
+
+#: ../src/engine/control/ControlCommands.cpp:585
+msgctxt "ControlCommands|"
+msgid "Reset effect"
+msgstr "Restablecer efecto"
+
+#: ../src/engine/control/ControlCommands.cpp:614 ../src/engine/control/ControlCommands.cpp:628
+msgctxt "ControlCommands|"
+msgid "Region start"
+msgstr "Inicio de la región"
+
+#: ../src/engine/control/ControlCommands.cpp:621 ../src/engine/control/ControlCommands.cpp:634
+msgctxt "ControlCommands|"
+msgid "Region end"
+msgstr "Fin de la región"
+
+#: ../src/engine/control/ControlCommands.cpp:640
+msgctxt "ControlCommands|"
+msgid "Reset region"
+msgstr "Restablecer región"
+
+#: ../src/engine/control/ControlCommands.cpp:646
+msgctxt "ControlCommands|"
+msgid "Region"
+msgstr "Región"
+
+#: ../src/engine/control/ControlCommands.cpp:659
+msgctxt "ControlCommands|"
+msgid "Assign track"
+msgstr "Asignar pista"
+
+#: ../src/engine/control/ControlCommands.cpp:683
+msgctxt "ControlCommands|"
+msgid "Remove track from channel"
+msgstr "Quitar pista del canal"
+
+#: ../src/engine/control/ControlCommands.cpp:694
+msgctxt "ControlCommands|"
+msgid "Normalize loudness"
+msgstr "Normalizar sonoridad"
+
+#: ../src/engine/control/ControlCommands.cpp:694
+msgctxt "ControlCommands|"
+msgid "Normalise loudness"
+msgstr ""
+
+#: ../src/engine/control/ControlCommands.cpp:733
+msgctxt "ControlCommands|"
+msgid "Reorder channels"
+msgstr "Reordenar canales"
+
+#: ../src/engine/cues/CueList.cpp:163
+#, qt-format
+msgctxt "CueList|"
+msgid "Cue %1"
+msgstr "Cue %1"
+
+#: ../src/qml/components/CueListDialog.qml:14
+msgctxt "CueListDialog|"
+msgid "Cue list"
+msgstr "Lista de cues"
+
+#: ../src/qml/components/CueListDialog.qml:17
+msgctxt "CueListDialog|"
+msgid "Play"
+msgstr "Reproducir"
+
+#: ../src/qml/components/CueListDialog.qml:17
+msgctxt "CueListDialog|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/qml/components/CueListDialog.qml:17
+msgctxt "CueListDialog|"
+msgid "Fade to"
+msgstr "Fundir a"
+
+#: ../src/qml/components/CueListDialog.qml:17
+msgctxt "CueListDialog|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/qml/components/CueListDialog.qml:18
+msgctxt "CueListDialog|"
+msgid "Stop"
+msgstr "Detener"
+
+#: ../src/qml/components/CueListDialog.qml:18
+msgctxt "CueListDialog|"
+msgid "Pause"
+msgstr "Pausa"
+
+#: ../src/qml/components/CueListDialog.qml:18
+msgctxt "CueListDialog|"
+msgid "Preset"
+msgstr "Preset"
+
+#: ../src/qml/components/CueListDialog.qml:18
+msgctxt "CueListDialog|"
+msgid "Flow"
+msgstr "Flow"
+
+#: ../src/qml/components/CueListDialog.qml:18
+msgctxt "CueListDialog|"
+msgid "Stop all"
+msgstr "Detener todo"
+
+#: ../src/qml/components/CueListDialog.qml:19
+msgctxt "CueListDialog|"
+msgid "Wait for GO"
+msgstr "Esperar GO"
+
+#: ../src/qml/components/CueListDialog.qml:19
+msgctxt "CueListDialog|"
+msgid "Auto-continue"
+msgstr "Continuar a la vez"
+
+#: ../src/qml/components/CueListDialog.qml:19
+msgctxt "CueListDialog|"
+msgid "Auto-follow"
+msgstr "Continuar al acabar"
+
+#: ../src/qml/components/CueListDialog.qml:49
+msgctxt "CueListDialog|"
+msgid "BACK"
+msgstr "ATRÁS"
+
+#: ../src/qml/components/CueListDialog.qml:57
+msgctxt "CueListDialog|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/qml/components/CueListDialog.qml:71
+msgctxt "CueListDialog|"
+msgid "Name"
+msgstr "Nombre"
+
+#: ../src/qml/components/CueListDialog.qml:71
+msgctxt "CueListDialog|"
+msgid "Action"
+msgstr "Acción"
+
+#: ../src/qml/components/CueListDialog.qml:71
+msgctxt "CueListDialog|"
+msgid "Channel / preset"
+msgstr "Canal / preset"
+
+#: ../src/qml/components/CueListDialog.qml:72
+msgctxt "CueListDialog|"
+msgid "Level dB"
+msgstr "Nivel dB"
+
+#: ../src/qml/components/CueListDialog.qml:72
+msgctxt "CueListDialog|"
+msgid "Time s"
+msgstr "Tiempo s"
+
+#: ../src/qml/components/CueListDialog.qml:72
+msgctxt "CueListDialog|"
+msgid "Wait s"
+msgstr "Espera s"
+
+#: ../src/qml/components/CueListDialog.qml:73
+msgctxt "CueListDialog|"
+msgid "Then"
+msgstr "Después"
+
+#: ../src/qml/components/CueListDialog.qml:202
+msgctxt "CueListDialog|"
+msgid "Add cue"
+msgstr "Añadir cue"
+
+#: ../src/qml/components/CueListDialog.qml:208
+msgctxt "CueListDialog|"
+msgid "Ctrl+click a cue to put it on standby."
+msgstr "Ctrl+clic en un cue para dejarlo en espera."
+
 #: ../src/qml/components/channels/EqDialog.qml:36
 #, qt-format
 msgctxt "EqDialog|"
@@ -263,13 +576,28 @@ msgstr "Tras tiempo"
 
 #: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:103
 msgctxt "FlowEdgeConfigDialog|"
+msgid "Before end"
+msgstr "Antes del final"
+
+#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:103
+msgctxt "FlowEdgeConfigDialog|"
 msgid "On finish"
 msgstr "Al terminar"
+
+#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:121
+msgctxt "FlowEdgeConfigDialog|"
+msgid "Start"
+msgstr "Empezar"
 
 #: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:115
 msgctxt "FlowEdgeConfigDialog|"
 msgid "After"
 msgstr "Tras"
+
+#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:147
+msgctxt "FlowEdgeConfigDialog|"
+msgid "seconds before the source ends."
+msgstr "segundos antes de que acabe el origen."
 
 #: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:138
 msgctxt "FlowEdgeConfigDialog|"
@@ -325,7 +653,7 @@ msgstr "Editor de flujo — %1"
 #: ../src/qml/components/flows/FlowEditorDialog.qml:371
 msgctxt "FlowEditorDialog|"
 msgid "Preset"
-msgstr ""
+msgstr "Preset"
 
 #: ../src/qml/components/flows/FlowEditorDialog.qml:386
 #, qt-format
@@ -628,6 +956,16 @@ msgctxt "Main|"
 msgid "Loading tracks…"
 msgstr "Cargando pistas…"
 
+#: ../src/qml/Main.qml:280
+msgctxt "Main|"
+msgid "Recover unsaved changes?"
+msgstr "¿Recuperar cambios sin guardar?"
+
+#: ../src/qml/Main.qml:281
+msgctxt "Main|"
+msgid "Luma closed without saving this project. An autosave with more recent changes was found. Recover it?"
+msgstr "Luma se cerró sin guardar este proyecto. Hay un autoguardado con cambios más recientes. ¿Quieres recuperarlo?"
+
 #: ../src/qml/components/MissingTracksDialog.qml:16
 msgctxt "MissingTracksDialog|"
 msgid "Missing tracks"
@@ -818,6 +1156,12 @@ msgctxt "PresetButton|"
 msgid "P%1"
 msgstr ""
 
+#: ../src/qml/components/presets/PresetButton.qml:22
+#, qt-format
+msgctxt "PresetButton|"
+msgid "%1 (unsaved changes)"
+msgstr "%1 (cambios sin guardar)"
+
 #: ../src/qml/components/presets/PresetDialog.qml:5
 msgctxt "PresetDialog|"
 msgid "Change preset"
@@ -828,6 +1172,32 @@ msgstr "Cambiar preset"
 msgctxt "PresetDialog|"
 msgid "Switch to preset %1? Current playback will stop."
 msgstr "¿Cambiar al preset %1? La reproducción actual se detendrá."
+
+#: ../src/engine/PresetManager.cpp:90
+#, qt-format
+msgctxt "PresetManager|"
+msgid "Preset %1"
+msgstr "Preset %1"
+
+#: ../src/qml/components/presets/PresetsArea.qml:64
+msgctxt "PresetsArea|"
+msgid "Rename…"
+msgstr "Renombrar…"
+
+#: ../src/qml/components/presets/PresetsArea.qml:73
+msgctxt "PresetsArea|"
+msgid "Set color…"
+msgstr "Cambiar color…"
+
+#: ../src/qml/components/presets/PresetsArea.qml:77
+msgctxt "PresetsArea|"
+msgid "Reset color"
+msgstr "Restablecer color"
+
+#: ../src/qml/components/presets/PresetsArea.qml:106
+msgctxt "PresetsArea|"
+msgid "Preset color"
+msgstr "Color del preset"
 
 #: ../src/qml/components/channels/ProgressDialog.qml:45
 #, qt-format
@@ -897,6 +1267,11 @@ msgctxt "ProjectManager|"
 msgid "Could not open the project: %1"
 msgstr "No se pudo abrir el proyecto: %1"
 
+#: ../src/engine/ProjectManager.cpp:195
+msgctxt "ProjectManager|"
+msgid "Could not recover the autosave."
+msgstr "No se pudo recuperar el autoguardado."
+
 #: ../src/engine/ProjectManager.cpp:139
 msgctxt "ProjectManager|"
 msgid "Only local files are supported."
@@ -963,6 +1338,60 @@ msgstr "Cerrar el proyecto e ir a la pantalla de bienvenida"
 msgctxt "Toolbar|"
 msgid "MASTER"
 msgstr ""
+
+#: ../src/qml/components/toolbar/Toolbar.qml:99
+#, qt-format
+msgctxt "Toolbar|"
+msgid "%1 dB"
+msgstr "%1 dB"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:105
+#, qt-format
+msgctxt "Toolbar|"
+msgid "pk %1"
+msgstr "pico %1"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:114
+#, qt-format
+msgctxt "Toolbar|"
+msgid "%1 LUFS"
+msgstr "%1 LUFS"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:115
+msgctxt "Toolbar|"
+msgid "— LUFS"
+msgstr "— LUFS"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:126
+msgctxt "Toolbar|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:129
+msgctxt "Toolbar|"
+msgid "Fire the next cue"
+msgstr "Disparar el siguiente cue"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:133
+msgctxt "Toolbar|"
+msgid "No cues"
+msgstr "Sin cues"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:135
+#, qt-format
+msgctxt "Toolbar|"
+msgid "Next: %1"
+msgstr "Siguiente: %1"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:136
+msgctxt "Toolbar|"
+msgid "End of cues"
+msgstr "Fin de los cues"
+
+#: ../src/qml/components/toolbar/Toolbar.qml:144
+msgctxt "Toolbar|"
+msgid "CUES"
+msgstr "CUES"
 
 #: ../src/engine/TrackLibrary.cpp:73
 #, qt-format
@@ -1047,10 +1476,36 @@ msgctxt "TrackList|"
 msgid "%1 (missing)"
 msgstr "%1 (falta)"
 
+#: ../src/qml/components/TrackList.qml:204
+#, qt-format
+msgctxt "TrackList|"
+msgid "%1 LUFS"
+msgstr "%1 LUFS"
+
 #: ../src/qml/components/TrackList.qml:235
 msgctxt "TrackList|"
 msgid "Bind"
 msgstr "Vincular"
+
+#: ../src/qml/components/TrackList.qml:251
+msgctxt "TrackList|"
+msgid "Stop normalizing loudness"
+msgstr "Dejar de normalizar sonoridad"
+
+#: ../src/qml/components/TrackList.qml:251
+msgctxt "TrackList|"
+msgid "Normalize loudness"
+msgstr "Normalizar sonoridad"
+
+#: ../src/qml/components/TrackList.qml:251
+msgctxt "TrackList|"
+msgid "Stop normalising loudness"
+msgstr ""
+
+#: ../src/qml/components/TrackList.qml:251
+msgctxt "TrackList|"
+msgid "Normalise loudness"
+msgstr ""
 
 #: ../src/qml/components/TrackList.qml:239
 msgctxt "TrackList|"

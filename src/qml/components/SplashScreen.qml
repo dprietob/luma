@@ -49,7 +49,7 @@ Rectangle {
 
             Rectangle {
                 height: parent.height
-                width: parent.width * Math.max(0, Math.min(1, sessionManager.loadProgress))
+                width: parent.width * Math.max(0, Math.min(1, SessionManager.loadProgress))
                 radius: parent.radius
                 color: Theme.accent
             }

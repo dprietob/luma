@@ -39,8 +39,8 @@ Popup {
     readonly property real maxZoom: 2.5
 
     function channelLabel(id) {
-        if (editor.editorPreset === presetManager.activePreset) {
-            const ch = audioEngine.channelAt(id);
+        if (editor.editorPreset === PresetManager.activePreset) {
+            const ch = AudioEngine.channelAt(id);
             if (ch)
                 return ch.name;
         }
@@ -49,7 +49,7 @@ Popup {
 
     function load(id) {
         editor.flowId = id;
-        const data = flowManager.flowData(id);
+        const data = FlowManager.flowData(id);
         editor.flowName = data.name !== undefined ? data.name : "";
         editor.editorPreset = data.preset !== undefined ? data.preset : 0;
 
@@ -128,14 +128,14 @@ Popup {
                 "targetAction": e.targetAction
             });
         }
-        const data = flowManager.flowData(editor.flowId);
+        const data = FlowManager.flowData(editor.flowId);
         data.name = editor.flowName;
         data.preset = editor.editorPreset;
         data.nodes = nodes;
         data.edges = edges;
         data.startX = Math.round(startNode.x);
         data.startY = Math.round(startNode.y);
-        flowManager.updateFlow(editor.flowId, data);
+        ControlCommands.updateFlow(editor.flowId, data);
         editor.close();
     }
 
@@ -170,14 +170,14 @@ Popup {
         const n = editor.nodeById(id);
         if (!n)
             return;
-        flowNodeConfig.loadFromMap(n.config !== undefined ? n.config : ({}));
+        FlowNodeConfig.loadFromMap(n.config !== undefined ? n.config : ({}));
         nodeConfig.loadNode(id, editor.channelLabel(n.channelId));
     }
 
     function applyNodeConfig(id) {
         const n = editor.nodeById(id);
         if (n)
-            n.config = flowNodeConfig.toMap();
+            n.config = FlowNodeConfig.toMap();
     }
 
     function removeNode(id) {
@@ -243,6 +243,8 @@ Popup {
         let when = "";
         if (e.triggerType === "elapsed")
             when = " " + e.triggerSeconds + "s";
+        else if (e.triggerType === "beforeEnd")
+            when = " end−" + e.triggerSeconds + "s";
         else if (e.triggerType === "finish")
             when = " end";
         return origin + target + when;
@@ -395,8 +397,8 @@ Popup {
                 iconName: "right"
                 Layout.preferredWidth: 30
                 visible: editor.nodeList.length === 0
-                enabled: editor.editorPreset < presetManager.count - 1
-                onClicked: editor.editorPreset = Math.min(presetManager.count - 1, editor.editorPreset + 1)
+                enabled: editor.editorPreset < PresetManager.count - 1
+                onClicked: editor.editorPreset = Math.min(PresetManager.count - 1, editor.editorPreset + 1)
             }
 
             CButton {
@@ -461,7 +463,7 @@ Popup {
                         Layout.fillHeight: true
                         clip: true
                         spacing: Theme.spacingXS
-                        model: audioEngine.channelCount
+                        model: AudioEngine.channelCount
                         boundsBehavior: Flickable.StopAtBounds
 
                         ScrollBar.vertical: ScrollBar {

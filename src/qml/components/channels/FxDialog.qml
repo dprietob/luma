@@ -12,6 +12,22 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     property ChannelEffects effects: null
+    // Canal de la mezcla (los cambios pasan por ControlCommands y se pueden
+    // deshacer) o −1 si se edita la configuración de un nodo de flow.
+    property int channelId: -1
+
+    function setFx(name, value) {
+        if (fxDialog.channelId >= 0)
+            ControlCommands.setEffect(fxDialog.channelId, name, value);
+        else
+            fxDialog.effects[name] = value; // borrador del nodo de flow
+    }
+    function resetFx(which) {
+        if (fxDialog.channelId >= 0)
+            ControlCommands.resetEffect(fxDialog.channelId, which);
+        else
+            fxDialog.effects["reset" + which.charAt(0).toUpperCase() + which.slice(1)](); // borrador del nodo de flow
+    }
     property string channelName: ""
 
     readonly property int sliderHeight: 200
@@ -47,8 +63,8 @@ Popup {
                 EffectHead {
                     title: qsTr("Reverb")
                     active: fxDialog.effects && fxDialog.effects.reverbEnabled
-                    onToggled: on => fxDialog.effects.reverbEnabled = on
-                    onResetRequested: fxDialog.effects.resetReverb()
+                    onToggled: on => fxDialog.setFx("reverbEnabled", on)
+                    onResetRequested: fxDialog.resetFx("reverb")
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
@@ -56,17 +72,17 @@ Popup {
                     ParamSlider {
                         label: qsTr("Room")
                         value: fxDialog.effects ? fxDialog.effects.reverbRoomSize : 0
-                        onMoved: v => fxDialog.effects.reverbRoomSize = v
+                        onMoved: v => fxDialog.setFx("reverbRoomSize", v)
                     }
                     ParamSlider {
                         label: qsTr("Damping")
                         value: fxDialog.effects ? fxDialog.effects.reverbDamping : 0
-                        onMoved: v => fxDialog.effects.reverbDamping = v
+                        onMoved: v => fxDialog.setFx("reverbDamping", v)
                     }
                     ParamSlider {
                         label: qsTr("Mix")
                         value: fxDialog.effects ? fxDialog.effects.reverbMix : 0
-                        onMoved: v => fxDialog.effects.reverbMix = v
+                        onMoved: v => fxDialog.setFx("reverbMix", v)
                     }
                 }
             }
@@ -79,8 +95,8 @@ Popup {
                 EffectHead {
                     title: qsTr("Delay")
                     active: fxDialog.effects && fxDialog.effects.delayEnabled
-                    onToggled: on => fxDialog.effects.delayEnabled = on
-                    onResetRequested: fxDialog.effects.resetDelay()
+                    onToggled: on => fxDialog.setFx("delayEnabled", on)
+                    onResetRequested: fxDialog.resetFx("delay")
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
@@ -93,19 +109,19 @@ Popup {
                         decimals: 0
                         suffix: " ms"
                         value: fxDialog.effects ? fxDialog.effects.delayTime : 0
-                        onMoved: v => fxDialog.effects.delayTime = v
+                        onMoved: v => fxDialog.setFx("delayTime", v)
                     }
                     ParamSlider {
                         label: qsTr("Feedback")
                         from: 0
                         to: 0.95
                         value: fxDialog.effects ? fxDialog.effects.delayFeedback : 0
-                        onMoved: v => fxDialog.effects.delayFeedback = v
+                        onMoved: v => fxDialog.setFx("delayFeedback", v)
                     }
                     ParamSlider {
                         label: qsTr("Mix")
                         value: fxDialog.effects ? fxDialog.effects.delayMix : 0
-                        onMoved: v => fxDialog.effects.delayMix = v
+                        onMoved: v => fxDialog.setFx("delayMix", v)
                     }
                 }
             }
@@ -118,8 +134,8 @@ Popup {
                 EffectHead {
                     title: qsTr("Distortion")
                     active: fxDialog.effects && fxDialog.effects.distortionEnabled
-                    onToggled: on => fxDialog.effects.distortionEnabled = on
-                    onResetRequested: fxDialog.effects.resetDistortion()
+                    onToggled: on => fxDialog.setFx("distortionEnabled", on)
+                    onResetRequested: fxDialog.resetFx("distortion")
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
@@ -131,12 +147,12 @@ Popup {
                         step: 0.1
                         decimals: 1
                         value: fxDialog.effects ? fxDialog.effects.distortionDrive : 1
-                        onMoved: v => fxDialog.effects.distortionDrive = v
+                        onMoved: v => fxDialog.setFx("distortionDrive", v)
                     }
                     ParamSlider {
                         label: qsTr("Mix")
                         value: fxDialog.effects ? fxDialog.effects.distortionMix : 0
-                        onMoved: v => fxDialog.effects.distortionMix = v
+                        onMoved: v => fxDialog.setFx("distortionMix", v)
                     }
                 }
             }
@@ -149,8 +165,8 @@ Popup {
                 EffectHead {
                     title: qsTr("Pitch")
                     active: fxDialog.effects && fxDialog.effects.pitchEnabled
-                    onToggled: on => fxDialog.effects.pitchEnabled = on
-                    onResetRequested: fxDialog.effects.resetPitch()
+                    onToggled: on => fxDialog.setFx("pitchEnabled", on)
+                    onResetRequested: fxDialog.resetFx("pitch")
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
@@ -163,7 +179,7 @@ Popup {
                         decimals: 0
                         suffix: " st"
                         value: fxDialog.effects ? fxDialog.effects.pitchSemitones : 0
-                        onMoved: v => fxDialog.effects.pitchSemitones = v
+                        onMoved: v => fxDialog.setFx("pitchSemitones", v)
                     }
                 }
             }
@@ -176,8 +192,8 @@ Popup {
                 EffectHead {
                     title: qsTr("Speed")
                     active: fxDialog.effects && fxDialog.effects.speedEnabled
-                    onToggled: on => fxDialog.effects.speedEnabled = on
-                    onResetRequested: fxDialog.effects.resetSpeed()
+                    onToggled: on => fxDialog.setFx("speedEnabled", on)
+                    onResetRequested: fxDialog.resetFx("speed")
                 }
                 RowLayout {
                     Layout.alignment: Qt.AlignHCenter
@@ -189,7 +205,7 @@ Popup {
                         step: 0.01
                         suffix: "x"
                         value: fxDialog.effects ? fxDialog.effects.speedTempo : 1
-                        onMoved: v => fxDialog.effects.speedTempo = v
+                        onMoved: v => fxDialog.setFx("speedTempo", v)
                     }
                 }
             }

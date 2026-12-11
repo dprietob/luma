@@ -8,6 +8,7 @@
 #include "backend/AudioFileDecoder.h"
 #include "backend/DecodeService.h"
 #include "dsp/Limiter.h"
+#include "dsp/Loudness.h"
 #include "dsp/SmoothedValue.h"
 #include "rt/SpscQueue.h"
 
@@ -76,6 +77,12 @@ public:
     void setVoicePan(int voiceId, float pan) override;
     void setVoiceLooping(int voiceId, bool looping) override;
     void setVoiceAux(int voiceId, bool aux) override;
+    void setVoiceMute(int voiceId, bool muted) override;
+    void setVoicePfl(int voiceId, bool pfl) override;
+    void setVoiceTrim(int voiceId, float gain) override;
+    void armVoiceStart(int voiceId, int watchVoiceId, int mode, double seconds) override;
+    void cancelVoiceArm(int voiceId) override;
+    [[nodiscard]] double voiceLoudness(int voiceId) const override;
 
     void setVoiceReverb(int voiceId, bool enabled, float roomSize, float damping,
                         float mix) override;
@@ -115,6 +122,8 @@ public:
 
     // Volumen real de una voz (el del motor, incluido un fundido en curso).
     [[nodiscard]] float voiceCurrentVolume(int voiceId) const;
+    // Sonoridad a corto plazo de la salida principal (para tests y diagnóstico).
+    [[nodiscard]] float masterShortTermLufs() const;
 
 private slots:
     void onVuTimerTick();
@@ -122,10 +131,21 @@ private slots:
 private:
     struct VoiceCommand
     {
-        enum Type : std::uint8_t { Play, Pause, Stop, Seek, SetVolume, Ramp, CancelRamp };
+        enum Type : std::uint8_t {
+            Play,
+            Pause,
+            Stop,
+            Seek,
+            SetVolume,
+            Ramp,
+            CancelRamp,
+            ArmStart,
+            CancelArm
+        };
         Type type { Play };
         bool restart { false };
-        int curve { 0 };
+        int curve { 0 };       // curva del fundido o modo del arranque armado
+        int watchVoice { -1 }; // voz observada por ArmStart
         float value { 0.0f };  // volumen o destino del fundido
         double amount { 0.0 }; // segundos del salto o del fundido
     };
@@ -142,6 +162,15 @@ private:
         std::atomic<float> pan { 0.0f };
         std::atomic<bool> looping { false };
         std::atomic<bool> aux { false };
+        std::atomic<bool> muted { false };
+        std::atomic<bool> pfl { false };
+        std::atomic<float> trim { 1.0f };
+        std::atomic<float> tempo { 1.0f };
+        // Para los arranques armados de otras voces (se leen desde la otra ruta).
+        std::atomic<bool> playingNow { false };
+        std::atomic<double> playedSeconds { 0.0 };     // desde el último arranque
+        std::atomic<double> remainingSeconds { -1.0 }; // −1: en bucle o desconocido
+        std::atomic<bool> armedStartFired { false };
         std::atomic<double> regionStart { 0.0 };
         std::atomic<double> regionEnd { 1.0 };
 
@@ -178,6 +207,12 @@ private:
 
         // --- Solo hilo de control ---
         bool queueFullWarned { false };
+        dsp::SmoothedValue postGain { 1.0f }; // mute × trim
+        bool armed { false };
+        int armWatchId { -1 };
+        int armMode { 0 };
+        double armSeconds { 0.0 };
+        unsigned long startDelay { 0 }; // muestras de silencio al empezar el bloque
         bool releaseAfterRamp { false };
     };
 
@@ -209,6 +244,9 @@ private:
         std::vector<float> scratch;
         std::vector<float> feed;
         std::atomic<float> reductionDb { 0.0f };
+        std::vector<float> pflBus;
+        dsp::ShortTermLoudness loudness;
+        std::atomic<float> shortTermLufs { -70.0f };
     };
 
     struct StreamContext
@@ -224,7 +262,9 @@ private:
     void renderBlock(const VoiceList& list, float* output, unsigned long frameCount, bool auxRoute);
     void applyCommands(Voice& voice);
     void renderVoice(Voice& voice, float* output, unsigned long frames, double outRate,
-                     float* scratch, float* feed);
+                     float* scratch, float* feed, float* pflBus);
+    void resolveArmedStarts(const VoiceList& list, unsigned long frameCount, double outRate,
+                            bool auxRoute);
     void computePanGains(float volume, float pan, float& left, float& right) const;
 
     [[nodiscard]] std::shared_ptr<Voice> voiceFor(int voiceId) const;
@@ -283,6 +323,10 @@ private:
     std::atomic<float> m_channelBusPeakRight { 0.0f };
 
     RouteState m_route[2];
+    // PFL: la ruta principal deja aquí la escucha previa (estéreo intercalado)
+    // y la ruta AUX la mezcla en su salida.
+    rt::SpscQueue<float, 32768> m_pflRing;
+    float m_lastReportedLufs { -70.0f };
 
     double m_outputSampleRate { static_cast<double>(k_SampleRate) };
     double m_auxSampleRate { static_cast<double>(k_SampleRate) };

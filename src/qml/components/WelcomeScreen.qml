@@ -95,7 +95,7 @@ Rectangle {
                 anchors.margins: Theme.spacingS
                 clip: true
                 spacing: Theme.spacingXS
-                model: projectManager.recentProjects
+                model: ProjectManager.recentProjects
                 boundsBehavior: Flickable.StopAtBounds
 
                 ScrollBar.vertical: ScrollBar {
@@ -168,7 +168,7 @@ Rectangle {
                         cursorShape: Qt.PointingHandCursor
                         acceptedButtons: Qt.LeftButton
                         z: -1
-                        onClicked: projectManager.openProject(recentItem.modelData.path)
+                        onClicked: ProjectManager.openProject(recentItem.modelData.path)
                     }
                 }
             }
@@ -192,7 +192,7 @@ Rectangle {
         id: removeRecentDialog
         title: qsTr("Remove from recent")
         message: qsTr("Remove “%1” from the recent projects list? The project files will not be deleted.").arg(removeRecentDialog.pendingName)
-        onAccepted: projectManager.removeRecent(removeRecentDialog.pendingPath)
+        onAccepted: ProjectManager.removeRecent(removeRecentDialog.pendingPath)
 
         property string pendingPath: ""
         property string pendingName: ""

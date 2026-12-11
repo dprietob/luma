@@ -48,7 +48,7 @@ ColumnLayout {
             SplitView.fillWidth: true
             SplitView.minimumWidth: 1000
             reorderMode: mainToolbar.reorderMode
-            gridMode: audioEngine.gridMode
+            gridMode: AudioEngine.gridMode
         }
     }
 }
