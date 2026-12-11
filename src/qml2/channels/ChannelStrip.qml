@@ -35,17 +35,6 @@ Rectangle {
     Accessible.role: Accessible.Grouping
     Accessible.name: qsTr("Channel %1").arg(strip.channel.name)
 
-    // Franja superior con el color del canal.
-    Rectangle {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.margins: 1
-        height: 4
-        radius: 2
-        color: strip.hasColor ? strip.channel.color : Theme.borderActive
-    }
-
     // Estado del canal: siempre texto y color.
     readonly property var status: {
         const ch = strip.channel;
@@ -108,8 +97,16 @@ Rectangle {
         id: content
         anchors.fill: parent
         anchors.margins: Theme.s3
-        anchors.topMargin: Theme.s3 + 4
         spacing: strip.compact ? Theme.s2 : 10
+
+        // Franja con el color del canal, dentro de la caja con el mismo margen
+        // que el resto de elementos.
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 7
+            radius: 3.5
+            color: strip.hasColor ? strip.channel.color : Theme.borderActive
+        }
 
         // 1 · Nombre, salida y estado
         Item {
