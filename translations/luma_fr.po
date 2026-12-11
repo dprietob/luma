@@ -400,6 +400,51 @@ msgctxt "ChannelStrip|"
 msgid "Ready"
 msgstr "Prête"
 
+#: ../src/qml2/channels/ChannelStrip.qml:593
+msgctxt "ChannelStrip|"
+msgid "Loop"
+msgstr "Boucle"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop on · click to turn it off"
+msgstr "Boucle activée · clic pour la désactiver"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop off · click to turn it on"
+msgstr "Boucle désactivée · clic pour l'activer"
+
+#: ../src/qml2/channels/ChannelStrip.qml:169
+msgctxt "ChannelStrip|"
+msgid "EQ"
+msgstr "EQ"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer modified · click to edit it"
+msgstr "Égaliseur modifié · clic pour le modifier"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer flat · click to edit it"
+msgstr "Égaliseur à plat · clic pour le modifier"
+
+#: ../src/qml2/channels/ChannelStrip.qml:175
+msgctxt "ChannelStrip|"
+msgid "FX"
+msgstr "FX"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "Effects on · click to edit them"
+msgstr "Effets actifs · clic pour les modifier"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "No effects · click to add one"
+msgstr "Aucun effet · clic pour en ajouter un"
+
 #: ../src/qml2/channels/ChannelStrip.qml:162
 msgctxt "ChannelStrip|"
 msgid "Channel name"
@@ -568,11 +613,6 @@ msgstr "Région…"
 msgctxt "ChannelStrip|"
 msgid "Stop looping"
 msgstr "Arrêter la boucle"
-
-#: ../src/qml2/channels/ChannelStrip.qml:593
-msgctxt "ChannelStrip|"
-msgid "Loop"
-msgstr "Boucle"
 
 #: ../src/engine/control/ControlCommands.cpp:285
 msgctxt "ControlCommands|"
@@ -1994,8 +2034,8 @@ msgid "Pan law"
 msgstr "Loi de panoramique"
 
 msgctxt "PreferencesDialog|"
-msgid "Constant power keeps the level when panning."
-msgstr "La puissance constante conserve le niveau lors du panoramique."
+msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
+msgstr "La puissance constante conserve le niveau lors du panoramique. Balance correspond au panoramique de Luma 1.0."
 
 msgctxt "PreferencesDialog|"
 msgid "Constant power"

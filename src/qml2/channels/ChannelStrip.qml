@@ -21,6 +21,8 @@ Rectangle {
     readonly property real elapsed: running ? strip.channel.progress * duration : startFraction * duration
     readonly property real remaining: Math.max(0, endFraction * duration - elapsed)
     readonly property bool hasColor: strip.channel.color.a > 0
+    // EQ activo con alguna banda fuera de 0 dB.
+    readonly property bool eqModified: strip.channel.effects.eqEnabled && strip.channel.effects.eqBands.some(g => Math.abs(g) > 0.01)
 
     signal openPanel(string tab)
 
@@ -148,6 +150,32 @@ Rectangle {
                         text: strip.status.text
                         tone: strip.status.tone
                         textColor: strip.status.textTone
+                    }
+                }
+                // Bucle, EQ modificado y efectos activos (clic: cambia el bucle
+                // o abre la pestaña correspondiente del panel).
+                Row {
+                    spacing: 6
+                    LIndicator {
+                        text: qsTr("Loop")
+                        iconPath: Icons.loop
+                        active: strip.channel.loop
+                        tone: Theme.fading
+                        textTone: Theme.fadingText
+                        tip: strip.channel.loop ? qsTr("Loop on · click to turn it off") : qsTr("Loop off · click to turn it on")
+                        onClicked: ControlCommands.setLoop(strip.channel.id, !strip.channel.loop)
+                    }
+                    LIndicator {
+                        text: qsTr("EQ")
+                        active: strip.eqModified
+                        tip: strip.eqModified ? qsTr("Equalizer modified · click to edit it") : qsTr("Equalizer flat · click to edit it")
+                        onClicked: strip.openPanel("eq")
+                    }
+                    LIndicator {
+                        text: qsTr("FX")
+                        active: strip.channel.effects.anyEnabled
+                        tip: strip.channel.effects.anyEnabled ? qsTr("Effects on · click to edit them") : qsTr("No effects · click to add one")
+                        onClicked: strip.openPanel("effects")
                     }
                 }
             }

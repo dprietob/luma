@@ -400,6 +400,51 @@ msgctxt "ChannelStrip|"
 msgid "Ready"
 msgstr "Bereit"
 
+#: ../src/qml2/channels/ChannelStrip.qml:593
+msgctxt "ChannelStrip|"
+msgid "Loop"
+msgstr "Schleife"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop on · click to turn it off"
+msgstr "Schleife an · Klick zum Ausschalten"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop off · click to turn it on"
+msgstr "Schleife aus · Klick zum Einschalten"
+
+#: ../src/qml2/channels/ChannelStrip.qml:169
+msgctxt "ChannelStrip|"
+msgid "EQ"
+msgstr "EQ"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer modified · click to edit it"
+msgstr "Equalizer geändert · Klick zum Bearbeiten"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer flat · click to edit it"
+msgstr "Equalizer linear · Klick zum Bearbeiten"
+
+#: ../src/qml2/channels/ChannelStrip.qml:175
+msgctxt "ChannelStrip|"
+msgid "FX"
+msgstr "FX"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "Effects on · click to edit them"
+msgstr "Effekte an · Klick zum Bearbeiten"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "No effects · click to add one"
+msgstr "Keine Effekte · Klick zum Hinzufügen"
+
 #: ../src/qml2/channels/ChannelStrip.qml:162
 msgctxt "ChannelStrip|"
 msgid "Channel name"
@@ -568,11 +613,6 @@ msgstr "Bereich…"
 msgctxt "ChannelStrip|"
 msgid "Stop looping"
 msgstr "Schleife beenden"
-
-#: ../src/qml2/channels/ChannelStrip.qml:593
-msgctxt "ChannelStrip|"
-msgid "Loop"
-msgstr "Schleife"
 
 #: ../src/engine/control/ControlCommands.cpp:285
 msgctxt "ControlCommands|"
@@ -1994,8 +2034,8 @@ msgid "Pan law"
 msgstr "Pan-Gesetz"
 
 msgctxt "PreferencesDialog|"
-msgid "Constant power keeps the level when panning."
-msgstr "Konstante Leistung hält den Pegel beim Panning."
+msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
+msgstr "Konstante Leistung hält den Pegel beim Panning. Balance entspricht dem Panning von Luma 1.0."
 
 msgctxt "PreferencesDialog|"
 msgid "Constant power"

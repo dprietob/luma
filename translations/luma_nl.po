@@ -400,6 +400,51 @@ msgctxt "ChannelStrip|"
 msgid "Ready"
 msgstr "Klaar"
 
+#: ../src/qml2/channels/ChannelStrip.qml:593
+msgctxt "ChannelStrip|"
+msgid "Loop"
+msgstr "Herhalen"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop on · click to turn it off"
+msgstr "Herhaling aan · klik om uit te zetten"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop off · click to turn it on"
+msgstr "Herhaling uit · klik om aan te zetten"
+
+#: ../src/qml2/channels/ChannelStrip.qml:169
+msgctxt "ChannelStrip|"
+msgid "EQ"
+msgstr "EQ"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer modified · click to edit it"
+msgstr "Equalizer gewijzigd · klik om te bewerken"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer flat · click to edit it"
+msgstr "Equalizer vlak · klik om te bewerken"
+
+#: ../src/qml2/channels/ChannelStrip.qml:175
+msgctxt "ChannelStrip|"
+msgid "FX"
+msgstr "FX"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "Effects on · click to edit them"
+msgstr "Effecten aan · klik om te bewerken"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "No effects · click to add one"
+msgstr "Geen effecten · klik om er een toe te voegen"
+
 #: ../src/qml2/channels/ChannelStrip.qml:162
 msgctxt "ChannelStrip|"
 msgid "Channel name"
@@ -568,11 +613,6 @@ msgstr "Gebied…"
 msgctxt "ChannelStrip|"
 msgid "Stop looping"
 msgstr "Herhaling stoppen"
-
-#: ../src/qml2/channels/ChannelStrip.qml:593
-msgctxt "ChannelStrip|"
-msgid "Loop"
-msgstr "Herhalen"
 
 #: ../src/engine/control/ControlCommands.cpp:285
 msgctxt "ControlCommands|"
@@ -1994,8 +2034,8 @@ msgid "Pan law"
 msgstr "Panwet"
 
 msgctxt "PreferencesDialog|"
-msgid "Constant power keeps the level when panning."
-msgstr "Constant vermogen behoudt het niveau bij pannen."
+msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
+msgstr "Constant vermogen behoudt het niveau bij pannen. Balans is hoe Luma 1.0 pande."
 
 msgctxt "PreferencesDialog|"
 msgid "Constant power"
