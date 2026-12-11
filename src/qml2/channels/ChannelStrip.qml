@@ -25,7 +25,7 @@ Rectangle {
 
     signal openPanel(string tab)
 
-    implicitWidth: compact ? 184 : 232
+    implicitWidth: compact ? 176 : 200
     radius: Theme.radiusCard + 2
     color: Theme.panel
     border.width: selected ? 1.5 : 1
@@ -253,7 +253,7 @@ Rectangle {
             regionStart: strip.tl && strip.tl.regionEnabled && strip.tl.hasStart ? strip.tl.start : -1
             regionEnd: strip.tl && strip.tl.regionEnabled && strip.tl.hasEnd ? strip.tl.end : -1
             regionEditable: true
-            bars: 48
+            bars: 40
             playedColor: strip.hasColor ? strip.channel.color : Theme.fading
             pendingColor: Theme.borderActive
             cursorColor: Theme.text
@@ -431,8 +431,11 @@ Rectangle {
                 spacing: 6
                 LButton {
                     Layout.fillWidth: true
-                    text: qsTr("Fade in")
-                    fontSize: 12
+                    iconPath: Icons.fadeIn
+                    iconSize: 18
+                    accessibleName: qsTr("Fade in")
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Fade in")
                     checkable: true
                     checked: strip.channel.fadeState === 1
                     activeColor: Theme.fading
@@ -448,8 +451,11 @@ Rectangle {
                 }
                 LButton {
                     Layout.fillWidth: true
-                    text: qsTr("Fade out")
-                    fontSize: 12
+                    iconPath: Icons.fadeOut
+                    iconSize: 18
+                    accessibleName: qsTr("Fade out")
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Fade out")
                     checkable: true
                     checked: strip.channel.fadeState === 2
                     activeColor: Theme.fading
@@ -481,7 +487,7 @@ Rectangle {
             spacing: 6
             LButton {
                 Layout.fillWidth: true
-                Layout.preferredWidth: 2
+                Layout.preferredWidth: 3
                 implicitHeight: strip.compact ? 38 : 46
                 variant: strip.channel.isPlaying ? "primary" : "secondary"
                 iconPath: strip.channel.isPlaying ? Icons.pause : Icons.play
@@ -503,7 +509,7 @@ Rectangle {
             }
             LButton {
                 Layout.fillWidth: true
-                Layout.preferredWidth: 1
+                Layout.preferredWidth: 2
                 implicitHeight: strip.compact ? 38 : 46
                 iconPath: Icons.stop
                 iconSize: 14

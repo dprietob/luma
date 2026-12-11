@@ -185,10 +185,6 @@ ApplicationWindow {
             screen.item.newFlow()
     }
     Act {
-        action: "grid"
-        onActivated: ControlCommands.setGridMode(!AudioEngine.gridMode)
-    }
-    Act {
         action: "masterMin"
         onActivated: ControlCommands.setMasterVolume(0)
     }

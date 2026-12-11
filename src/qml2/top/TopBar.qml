@@ -164,7 +164,11 @@ Rectangle {
         // Estado del audio
         LButton {
             variant: "secondary"
-            implicitHeight: 36
+            // Mismo margen interior en vertical y en horizontal.
+            padding: 6
+            leftPadding: 6
+            rightPadding: 6
+            implicitHeight: implicitContentHeight + topPadding + bottomPadding
             accessibleName: qsTr("Audio status: %1").arg(AudioEngine.audioRunning ? AudioEngine.audioDevice : qsTr("stopped"))
             onClicked: bar.preferencesRequested(0)
             contentItem: Row {

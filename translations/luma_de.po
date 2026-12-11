@@ -43,11 +43,6 @@ msgctxt "AppSettings|"
 msgid "Reorder channels"
 msgstr "Kanäle neu anordnen"
 
-#: ../src/engine/AppSettings.cpp:39
-msgctxt "AppSettings|"
-msgid "Grid mode"
-msgstr "Rastermodus"
-
 #: ../src/engine/AppSettings.cpp:42
 msgctxt "AppSettings|"
 msgid "Master to minimum"
@@ -182,11 +177,6 @@ msgstr "Normal"
 msgctxt "ChannelGrid|"
 msgid "Compact"
 msgstr "Kompakt"
-
-#: ../src/qml2/channels/ChannelGrid.qml:72 ../src/qml2/channels/ChannelGrid.qml:74
-msgctxt "ChannelGrid|"
-msgid "Two rows"
-msgstr "Zwei Reihen"
 
 #: ../src/qml2/channels/ChannelGrid.qml:80
 msgctxt "ChannelGrid|"

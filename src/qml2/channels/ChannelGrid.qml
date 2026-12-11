@@ -11,12 +11,9 @@ Item {
 
     property bool editMode: false
     readonly property bool compact: AppSettings.compactStrips
-    // Dos filas solo si caben dos tiras completas en altura.
-    readonly property int minStripHeight: compact ? 470 : 600
-    readonly property int rows: AudioEngine.gridMode && channelsView.height >= 2 * minStripHeight ? 2 : 1
     readonly property int gap: Theme.s3
-    readonly property int stripWidth: compact ? 184 : 232
-    readonly property int visibleCount: Math.max(0, Math.min(AudioEngine.channelCount, Math.floor((channelsView.width + gap) / (stripWidth + gap)) * rows))
+    readonly property int stripWidth: compact ? 176 : 200
+    readonly property int visibleCount: Math.max(0, Math.min(AudioEngine.channelCount, Math.floor((channelsView.width + gap) / (stripWidth + gap))))
 
     signal openPanel(int channelId, string tab)
 
@@ -66,16 +63,6 @@ Item {
             }
             LButton {
                 compact: true
-                iconPath: Icons.grid
-                checkable: true
-                checked: AudioEngine.gridMode
-                accessibleName: qsTr("Two rows")
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("Two rows")
-                onToggled: ControlCommands.setGridMode(checked)
-            }
-            LButton {
-                compact: true
                 iconPath: Icons.edit
                 text: qsTr("Edit mode")
                 checkable: true
@@ -103,7 +90,7 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             snapMode: GridView.SnapToRow
             cellWidth: area.stripWidth + area.gap
-            cellHeight: Math.floor(height / area.rows)
+            cellHeight: height
             ScrollBar.horizontal: ScrollBar {
                 policy: ScrollBar.AsNeeded
             }

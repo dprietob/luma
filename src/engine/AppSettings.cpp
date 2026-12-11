@@ -36,8 +36,6 @@ QVector<ShortcutCommand> shortcutCommands()
           QCoreApplication::translate("AppSettings", "Channel count"), QStringLiteral("Ctrl+H") },
         { QStringLiteral("reorder"), QCoreApplication::translate("AppSettings", "Reorder channels"),
           QStringLiteral("Ctrl+R") },
-        { QStringLiteral("grid"), QCoreApplication::translate("AppSettings", "Grid mode"),
-          QStringLiteral("Ctrl+G") },
         { QStringLiteral("masterMin"),
           QCoreApplication::translate("AppSettings", "Master to minimum"),
           QStringLiteral("Ctrl+M") },
