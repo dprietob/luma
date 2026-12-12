@@ -14,6 +14,7 @@ Item {
     signal saveRequested
     signal showModeToggleRequested
     signal closeProjectRequested
+    signal toastRequested(string text, bool error)
 
     function openPanel(channelId, tab) {
         ControlCommands.selectChannel(channelId);
@@ -77,7 +78,9 @@ Item {
                         LibraryPanel {
                             id: library
                         }
-                        CuePanel {}
+                        CuePanel {
+                            onExported: ok => ws.toastRequested(ok ? qsTr("Cue sheet exported") : qsTr("The cue sheet could not be written."), !ok)
+                        }
                         FlowListPanel {
                             id: flowList
                             onEditRequested: id => ws.editFlow(id)

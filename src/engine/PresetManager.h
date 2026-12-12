@@ -51,6 +51,9 @@ public:
 
     [[nodiscard]] QVariantList presets() const;
     [[nodiscard]] Q_INVOKABLE QString presetName(int index) const;
+    // Volumen de un canal tal como está guardado en el preset (al activarlo o al
+    // abrir el proyecto), sin los cambios en directo; −1 si no hay dato.
+    [[nodiscard]] double storedVolume(int preset, int channel) const;
     [[nodiscard]] Q_INVOKABLE QColor presetColor(int index) const;
     [[nodiscard]] Q_INVOKABLE bool presetDirty(int index) const;
     void setPresetName(int index, const QString& name);

@@ -76,16 +76,17 @@ private slots:
 void TstCommands::qml_shouldNotMutateEngineDirectly()
 {
     // Llamadas de solo lectura permitidas sobre los singletons del motor.
-    const QStringList readOnly { QStringLiteral("channelAt"), QStringLiteral("channelOrder"),
-                                 QStringLiteral("bindingsFor"), QStringLiteral("flowData"),
-                                 QStringLiteral("presetName"), QStringLiteral("presetColor"),
-                                 QStringLiteral("presetDirty"), QStringLiteral("cueData"),
-                                 QStringLiteral("normalizeOf"), QStringLiteral("tagsOf"),
-                                 QStringLiteral("channelInfo"), QStringLiteral("allTags"),
-                                 // Lectura de filas del modelo (biblioteca ordenada y filtrada).
-                                 QStringLiteral("index"), QStringLiteral("data"),
-                                 // Mantenimiento de la caché (Preferencias), no es de la mezcla.
-                                 QStringLiteral("warmTrackCache") };
+    const QStringList readOnly {
+        QStringLiteral("channelAt"), QStringLiteral("channelOrder"), QStringLiteral("bindingsFor"),
+        QStringLiteral("flowData"), QStringLiteral("presetName"), QStringLiteral("presetColor"),
+        QStringLiteral("presetDirty"), QStringLiteral("cueData"), QStringLiteral("normalizeOf"),
+        QStringLiteral("tagsOf"), QStringLiteral("channelInfo"), QStringLiteral("allTags"),
+        QStringLiteral("describe"), QStringLiteral("exportCsv"), QStringLiteral("exportPdf"),
+        // Lectura de filas del modelo (biblioteca ordenada y filtrada).
+        QStringLiteral("index"), QStringLiteral("data"),
+        // Mantenimiento de la caché (Preferencias), no es de la mezcla.
+        QStringLiteral("warmTrackCache")
+    };
     const QRegularExpression call(QStringLiteral(
         R"(\b(AudioEngine|MasterBus|PresetManager|FlowManager|TrackLibrary|CueList)\.(\w+)\s*\()"));
     const QRegularExpression assign(QStringLiteral(
@@ -374,6 +375,7 @@ static const QStringList k_LiveCommands {
     QStringLiteral("back"),
     QStringLiteral("cancelCues"),
     QStringLiteral("setCueStandby"),
+    QStringLiteral("rehearseFrom"),
     QStringLiteral("runFlow"),
     QStringLiteral("stopFlow"),
     QStringLiteral("previewTrack"),

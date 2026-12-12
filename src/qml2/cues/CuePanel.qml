@@ -2,9 +2,11 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
-// Lista de cues: estado de cada uno (hecho, en curso, siguiente), arrastrar
-// para reordenar, doble clic para editar y el GO grande (también con Espacio).
+// Lista de cues: estado de cada uno (hecho, en curso, siguiente), notas,
+// arrastrar para reordenar, doble clic para editar, clic derecho para ensayar
+// desde un cue, exportar la hoja de cues y el GO grande (también con Espacio).
 Item {
     id: panel
     // Reordenación con el asa: cue que se arrastra y posición de destino.
@@ -13,6 +15,8 @@ Item {
     CueNames {
         id: names
     }
+    // Fila del cue en espera (la lista sigue al standby): nombre y notas al día.
+    readonly property var standbyRow: list.currentItem
 
     ColumnLayout {
         anchors.fill: parent
@@ -23,6 +27,39 @@ Item {
             LSectionTitle {
                 Layout.fillWidth: true
                 text: qsTr("%n cue(s)", "", CueList.count)
+            }
+            LButton {
+                compact: true
+                variant: "tertiary"
+                iconPath: Icons.list
+                iconSize: 14
+                implicitWidth: 28
+                enabled: CueList.count > 0
+                accessibleName: qsTr("Cue list options")
+                onClicked: listMenu.popup()
+                LMenu {
+                    id: listMenu
+                    LMenuItem {
+                        text: qsTr("Rehearse from the cue in standby")
+                        enabled: CueList.standby < CueList.count
+                        onTriggered: ControlCommands.rehearseFrom(CueList.standby)
+                    }
+                    MenuSeparator {}
+                    LMenuItem {
+                        text: qsTr("Export cue sheet (PDF)…")
+                        onTriggered: {
+                            sheetDialog.pdf = true;
+                            sheetDialog.open();
+                        }
+                    }
+                    LMenuItem {
+                        text: qsTr("Export cue sheet (CSV)…")
+                        onTriggered: {
+                            sheetDialog.pdf = false;
+                            sheetDialog.open();
+                        }
+                    }
+                }
             }
             LButton {
                 compact: true
@@ -94,11 +131,14 @@ Item {
                 required property double preWait
                 required property int continueMode
                 required property bool running
+                required property var channels
+                required property string notes
+                required property bool fadeAll
                 readonly property bool next: index === CueList.standby
                 readonly property bool done: index < CueList.standby && !running
 
                 width: ListView.view.width
-                height: 54
+                height: row.notes.length > 0 ? 70 : 54
                 radius: Theme.radiusButton
                 color: next ? Theme.tint(Theme.accent, 0.1) : (hover.hovered ? Theme.raised : "transparent")
                 border.color: next ? Theme.accent : (running ? Theme.playing : "transparent")
@@ -118,6 +158,13 @@ Item {
                     color: Theme.accent
                     y: panel.dragTo > panel.dragFrom ? parent.height - height : 0
                     z: 5
+                }
+                TapHandler {
+                    acceptedButtons: Qt.RightButton
+                    onTapped: {
+                        rowMenu.target = row.index;
+                        rowMenu.popup();
+                    }
                 }
                 TapHandler {
                     onTapped: ControlCommands.setCueStandby(row.index)
@@ -193,9 +240,19 @@ Item {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: names.summary(row) + (row.preWait > 0 ? " · " + qsTr("wait %1 s").arg(Fmt.number(row.preWait, 1)) : "") + (row.continueMode > 0 ? " · " + names.continues[row.continueMode] : "")
+                            // Las propiedades del cue, delante, para que el texto se actualice.
+                            text: (row.action, row.channels, row.seconds, row.targetDb, row.preset, row.flowId, row.fadeAll, AudioEngine.channelCount, CueList.describe(row.index)) + (row.preWait > 0 ? " · " + qsTr("wait %1 s").arg(Fmt.number(row.preWait, 1)) : "") + (row.continueMode > 0 ? " · " + names.continues[row.continueMode] : "")
                             color: Theme.textSecondary
                             font.pixelSize: Theme.fontSmall
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            visible: row.notes.length > 0
+                            text: row.notes.replace(/\n/g, " · ")
+                            color: Theme.accentText
+                            font.pixelSize: Theme.fontSmall
+                            font.italic: true
                             elide: Text.ElideRight
                         }
                     }
@@ -212,9 +269,21 @@ Item {
         // GO y BACK
         Text {
             Layout.fillWidth: true
-            text: CueList.count === 0 ? "" : (CueList.standby < CueList.count ? qsTr("Next · %1").arg(CueList.standby + 1) + "  " + CueList.cueData(CueList.standby).name : qsTr("End of the list"))
+            text: CueList.count === 0 ? "" : (CueList.standby < CueList.count ? qsTr("Next · %1").arg(CueList.standby + 1) + "  " + (panel.standbyRow ? panel.standbyRow.name : "") : qsTr("End of the list"))
             color: Theme.textSecondary
             font.pixelSize: 12
+            elide: Text.ElideRight
+        }
+        // Notas del cue en espera: lo que hay que mirar antes de pulsar GO.
+        Text {
+            Layout.fillWidth: true
+            visible: text.length > 0
+            text: CueList.standby < CueList.count && panel.standbyRow ? panel.standbyRow.notes : ""
+            color: Theme.accentText
+            font.pixelSize: Theme.fontBase
+            font.italic: true
+            wrapMode: Text.WordWrap
+            maximumLineCount: 3
             elide: Text.ElideRight
         }
         RowLayout {
@@ -256,4 +325,35 @@ Item {
         id: editor
         names: names
     }
+
+    LMenu {
+        id: rowMenu
+        property int target: -1
+        LMenuItem {
+            text: qsTr("Rehearse from this cue")
+            onTriggered: ControlCommands.rehearseFrom(rowMenu.target)
+        }
+        LMenuItem {
+            text: qsTr("Edit…")
+            enabled: !ControlCommands.showMode
+            onTriggered: editor.openFor(rowMenu.target)
+        }
+    }
+
+    FileDialog {
+        id: sheetDialog
+        property bool pdf: true
+        title: pdf ? qsTr("Export cue sheet as PDF") : qsTr("Export cue sheet as CSV")
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: pdf ? "pdf" : "csv"
+        // Junto al proyecto, con su nombre.
+        currentFolder: "file://" + ProjectManager.projectPath.substring(0, ProjectManager.projectPath.lastIndexOf("/"))
+        currentFile: currentFolder + "/" + (ProjectManager.projectName || "Luma") + " - " + qsTr("cue sheet") + (pdf ? ".pdf" : ".csv")
+        nameFilters: pdf ? [qsTr("PDF (*.pdf)")] : [qsTr("CSV (*.csv)")]
+        onAccepted: {
+            const ok = pdf ? CueList.exportPdf(selectedFile, ProjectManager.projectName || "Luma") : CueList.exportCsv(selectedFile);
+            panel.exported(ok);
+        }
+    }
+    signal exported(bool ok)
 }

@@ -820,15 +820,37 @@ msgctxt "CueEditDialog|"
 msgid "Flow"
 msgstr "Flow"
 
-#: ../src/qml2/cues/CueEditDialog.qml:65
-msgctxt "CueEditDialog|"
-msgid "Channel"
-msgstr "Canale"
-
 #: ../src/qml2/cues/CueEditDialog.qml:71
 msgctxt "CueEditDialog|"
 msgid "Target"
 msgstr "Destinazione"
+
+#: ../src/qml2/cues/CueEditDialog.qml:114
+msgctxt "CueEditDialog|"
+msgid "Channels"
+msgstr "Canali"
+
+#: ../src/qml2/cues/CueEditDialog.qml:136
+#, qt-format
+msgctxt "CueEditDialog|"
+msgid "Channel %1 · %2"
+msgstr "Canale %1 · %2"
+
+#: ../src/qml2/cues/CueEditDialog.qml:136 ../src/qml2/cues/CueEditDialog.qml:151
+#, qt-format
+msgctxt "CueEditDialog|"
+msgid "Channel %1"
+msgstr "Canale %1"
+
+#: ../src/qml2/cues/CueEditDialog.qml:161
+msgctxt "CueEditDialog|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/qml2/cues/CueEditDialog.qml:167
+msgctxt "CueEditDialog|"
+msgid "Fade everything out instead of cutting"
+msgstr "Sfuma tutto invece di tagliare"
 
 #: ../src/qml2/cues/CueEditDialog.qml:94
 msgctxt "CueEditDialog|"
@@ -900,6 +922,21 @@ msgctxt "CueEditDialog|"
 msgid "This action is instantaneous: the next cue fires right away."
 msgstr "Questa azione è istantanea: il cue successivo parte subito."
 
+#: ../src/qml2/cues/CueEditDialog.qml:255
+msgctxt "CueEditDialog|"
+msgid "Notes"
+msgstr "Note"
+
+#: ../src/qml2/cues/CueEditDialog.qml:270
+msgctxt "CueEditDialog|"
+msgid "Cue line, what to watch for…"
+msgstr "Battuta, cosa tenere d'occhio…"
+
+#: ../src/qml2/cues/CueEditDialog.qml:276
+msgctxt "CueEditDialog|"
+msgid "Cue notes"
+msgstr "Note del cue"
+
 #: ../src/qml2/cues/CueEditDialog.qml:150
 msgctxt "CueEditDialog|"
 msgid "Delete cue"
@@ -910,6 +947,132 @@ msgstr "Elimina cue"
 msgctxt "CueList|"
 msgid "Cue %1"
 msgstr "Cue %1"
+
+#: ../src/engine/cues/CueSheet.cpp:59
+msgctxt "CueList|"
+msgid "Play"
+msgstr "Riproduci"
+
+#: ../src/engine/cues/CueSheet.cpp:59
+msgctxt "CueList|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/engine/cues/CueSheet.cpp:60
+msgctxt "CueList|"
+msgid "Fade to"
+msgstr "Dissolvi a"
+
+#: ../src/engine/cues/CueSheet.cpp:60
+msgctxt "CueList|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/engine/cues/CueSheet.cpp:61
+msgctxt "CueList|"
+msgid "Stop"
+msgstr "Ferma"
+
+#: ../src/engine/cues/CueSheet.cpp:61
+msgctxt "CueList|"
+msgid "Pause"
+msgstr "Pausa"
+
+#: ../src/engine/cues/CueSheet.cpp:62
+msgctxt "CueList|"
+msgid "Preset"
+msgstr "Preset"
+
+#: ../src/engine/cues/CueSheet.cpp:62
+msgctxt "CueList|"
+msgid "Flow"
+msgstr "Flow"
+
+#: ../src/engine/cues/CueSheet.cpp:63
+msgctxt "CueList|"
+msgid "Stop all"
+msgstr "Ferma tutto"
+
+#: ../src/engine/cues/CueSheet.cpp:69
+#, qt-format
+msgctxt "CueList|"
+msgid "P%1"
+msgstr "P%1"
+
+#: ../src/engine/cues/CueSheet.cpp:73
+msgctxt "CueList|"
+msgid "No flow"
+msgstr "Nessun flow"
+
+#: ../src/engine/cues/CueSheet.cpp:83
+msgctxt "CueList|"
+msgid "All channels"
+msgstr "Tutti i canali"
+
+#: ../src/engine/cues/CueSheet.cpp:88
+#, qt-format
+msgctxt "CueList|"
+msgid "Channel %1"
+msgstr "Canale %1"
+
+#: ../src/engine/cues/CueSheet.cpp:108
+msgctxt "CueList|"
+msgid "Auto-continue"
+msgstr "Continua subito"
+
+#: ../src/engine/cues/CueSheet.cpp:109
+msgctxt "CueList|"
+msgid "Auto-follow"
+msgstr "Continua alla fine"
+
+#: ../src/engine/cues/CueSheet.cpp:110
+msgctxt "CueList|"
+msgid "Wait for GO"
+msgstr "Attendi GO"
+
+#: ../src/engine/cues/CueSheet.cpp:121 ../src/engine/cues/CueSheet.cpp:170
+msgctxt "CueList|"
+msgid "#"
+msgstr "#"
+
+#: ../src/engine/cues/CueSheet.cpp:121 ../src/engine/cues/CueSheet.cpp:170
+msgctxt "CueList|"
+msgid "Name"
+msgstr "Nome"
+
+#: ../src/engine/cues/CueSheet.cpp:121 ../src/engine/cues/CueSheet.cpp:170
+msgctxt "CueList|"
+msgid "Action"
+msgstr "Azione"
+
+#: ../src/engine/cues/CueSheet.cpp:121
+msgctxt "CueList|"
+msgid "Wait before (s)"
+msgstr "Attesa prima (s)"
+
+#: ../src/engine/cues/CueSheet.cpp:122 ../src/engine/cues/CueSheet.cpp:171
+msgctxt "CueList|"
+msgid "Then"
+msgstr "Poi"
+
+#: ../src/engine/cues/CueSheet.cpp:122 ../src/engine/cues/CueSheet.cpp:171
+msgctxt "CueList|"
+msgid "Notes"
+msgstr "Note"
+
+#: ../src/engine/cues/CueSheet.cpp:163
+#, qt-format
+msgctxt "CueList|"
+msgid "Cue sheet · %n cue(s) · %1"
+msgid_plural "Cue sheet · %n cue(s) · %1"
+msgstr[0] "Lista dei cue · %n cue · %1"
+msgstr[1] "Lista dei cue · %n cue · %1"
+
+#: ../src/engine/cues/CueSheet.cpp:175
+#, qt-format
+msgctxt "CueList|"
+msgid "Wait %1 s · %2"
+msgstr "Attesa %1 s · %2"
 
 #: ../src/qml2/cues/CueNames.qml:5
 msgctxt "CueNames|"
@@ -971,28 +1134,6 @@ msgctxt "CueNames|"
 msgid "Auto-follow"
 msgstr "Continua alla fine"
 
-#: ../src/qml2/cues/CueNames.qml:11
-#, qt-format
-msgctxt "CueNames|"
-msgid "P%1"
-msgstr "P%1"
-
-#: ../src/qml2/cues/CueNames.qml:15
-msgctxt "CueNames|"
-msgid "No flow"
-msgstr "Nessun flow"
-
-#: ../src/qml2/cues/CueNames.qml:18
-msgctxt "CueNames|"
-msgid "All channels"
-msgstr "Tutti i canali"
-
-#: ../src/qml2/cues/CueNames.qml:22
-#, qt-format
-msgctxt "CueNames|"
-msgid "Channel %1"
-msgstr "Canale %1"
-
 #: ../src/qml2/cues/CuePanel.qml:22
 #, qt-format
 msgctxt "CuePanel|"
@@ -1000,6 +1141,26 @@ msgid "%n cue(s)"
 msgid_plural "%n cue(s)"
 msgstr[0] "%n cue"
 msgstr[1] "%n cue"
+
+#: ../src/qml2/cues/CuePanel.qml:38
+msgctxt "CuePanel|"
+msgid "Cue list options"
+msgstr "Opzioni della lista dei cue"
+
+#: ../src/qml2/cues/CuePanel.qml:43
+msgctxt "CuePanel|"
+msgid "Rehearse from the cue in standby"
+msgstr "Prova dal cue in attesa"
+
+#: ../src/qml2/cues/CuePanel.qml:49
+msgctxt "CuePanel|"
+msgid "Export cue sheet (PDF)…"
+msgstr "Esporta lista dei cue (PDF)…"
+
+#: ../src/qml2/cues/CuePanel.qml:56
+msgctxt "CuePanel|"
+msgid "Export cue sheet (CSV)…"
+msgstr "Esporta lista dei cue (CSV)…"
 
 #: ../src/qml2/cues/CuePanel.qml:27
 msgctxt "CuePanel|"
@@ -1086,6 +1247,41 @@ msgstr "%1 avvia il cue successivo · modalità spettacolo"
 msgctxt "CuePanel|"
 msgid "%1 fires the next cue · double-click to edit"
 msgstr "%1 avvia il cue successivo · doppio clic per modificare"
+
+#: ../src/qml2/cues/CuePanel.qml:333
+msgctxt "CuePanel|"
+msgid "Rehearse from this cue"
+msgstr "Prova da questo cue"
+
+#: ../src/qml2/cues/CuePanel.qml:337
+msgctxt "CuePanel|"
+msgid "Edit…"
+msgstr "Modifica…"
+
+#: ../src/qml2/cues/CuePanel.qml:346
+msgctxt "CuePanel|"
+msgid "Export cue sheet as PDF"
+msgstr "Esporta lista dei cue in PDF"
+
+#: ../src/qml2/cues/CuePanel.qml:346
+msgctxt "CuePanel|"
+msgid "Export cue sheet as CSV"
+msgstr "Esporta lista dei cue in CSV"
+
+#: ../src/qml2/cues/CuePanel.qml:351
+msgctxt "CuePanel|"
+msgid "cue sheet"
+msgstr "lista dei cue"
+
+#: ../src/qml2/cues/CuePanel.qml:352
+msgctxt "CuePanel|"
+msgid "PDF (*.pdf)"
+msgstr "PDF (*.pdf)"
+
+#: ../src/qml2/cues/CuePanel.qml:352
+msgctxt "CuePanel|"
+msgid "CSV (*.csv)"
+msgstr "CSV (*.csv)"
 
 #: ../src/qml2/flows/EdgeProperties.qml:21
 msgctxt "EdgeProperties|"
@@ -2173,6 +2369,19 @@ msgstr "Chiudi progetto"
 msgctxt "Main|"
 msgid "Show mode: editing is locked (%1 to unlock)"
 msgstr "Modalità spettacolo: modifica bloccata (%1 per sbloccare)"
+
+#: ../src/qml2/Main.qml:147
+#, qt-format
+msgctxt "Main|"
+msgid "Rehearsal from cue %1 · %n channel(s) sounding"
+msgid_plural "Rehearsal from cue %1 · %n channel(s) sounding"
+msgstr[0] "Prova dal cue %1 · %n canale in riproduzione"
+msgstr[1] "Prova dal cue %1 · %n canali in riproduzione"
+
+#: ../src/qml2/Main.qml:149
+msgctxt "Main|"
+msgid "earlier flows are not restored"
+msgstr "i flussi precedenti non vengono ripristinati"
 
 #: ../src/qml2/Main.qml:141
 msgctxt "Main|"
@@ -3362,6 +3571,16 @@ msgstr "Cue"
 msgctxt "Workspace|"
 msgid "Flows"
 msgstr "Flow"
+
+#: ../src/qml2/screens/Workspace.qml:82
+msgctxt "Workspace|"
+msgid "Cue sheet exported"
+msgstr "Lista dei cue esportata"
+
+#: ../src/qml2/screens/Workspace.qml:82
+msgctxt "Workspace|"
+msgid "The cue sheet could not be written."
+msgstr "Impossibile scrivere la lista dei cue."
 
 #: ../src/qml2/screens/Workspace.qml:125
 msgctxt "Workspace|"

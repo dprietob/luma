@@ -116,6 +116,7 @@ ApplicationWindow {
             onShowModeToggleRequested: root.toggleShowMode()
             onEditingFlowChanged: root.flowEditorOpen = editingFlow !== ""
             Component.onDestruction: root.flowEditorOpen = false
+            onToastRequested: (text, error) => toast.show(text, error)
             onCloseProjectRequested: root.guardShow(qsTr("Close the project during the show?"), qsTr("Show mode is on. Closing the project stops all the audio."), qsTr("Close project"), () => ProjectManager.closeProject())
         }
     }
@@ -138,6 +139,15 @@ ApplicationWindow {
         // Una edición que llega en modo función (teclado, OSC, mesa…).
         function onRejectedInShowMode(name) {
             toast.show(qsTr("Show mode: editing is locked (%1 to unlock)").arg(AppSettings.shortcut("showMode")), true);
+        }
+    }
+    Connections {
+        target: CueList
+        function onRehearsalStarted(index, sounding, skippedFlows) {
+            let text = qsTr("Rehearsal from cue %1 · %n channel(s) sounding", "", sounding).arg(index + 1);
+            if (skippedFlows > 0)
+                text += " · " + qsTr("earlier flows are not restored");
+            toast.show(text, false);
         }
     }
     LDialog {

@@ -56,6 +56,7 @@ add_library(mixer_engine STATIC
     src/engine/flows/FlowNodeConfig.cpp
     src/engine/flows/FlowPlayer.cpp
     src/engine/cues/CueList.cpp
+    src/engine/cues/CueSheet.cpp
     src/engine/UndoManager.cpp
     src/engine/control/ControlCommands.cpp
     src/engine/control/ExternalControl.cpp

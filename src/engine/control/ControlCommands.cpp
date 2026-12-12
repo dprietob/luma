@@ -391,6 +391,12 @@ bool ControlCommands::cancelCues()
     return done("cancelCues");
 }
 
+bool ControlCommands::rehearseFrom(int index)
+{
+    if (!m_cues || !m_cues->rehearseFrom(index)) return false;
+    return done("rehearseFrom");
+}
+
 bool ControlCommands::setCueStandby(int index)
 {
     if (!m_cues || index < 0 || index > m_cues->count()) return false;

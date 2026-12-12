@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2025 Luma Contributors
 
-// Lista de cues (fase 3): una función completa se ejecuta solo con GO,
-// continuaciones automáticas, espera previa, BACK, pánico y persistencia.
+// Lista de cues (fases 3 y 7): una función completa se ejecuta solo con GO,
+// continuaciones automáticas, espera previa, BACK, pánico y persistencia;
+// cues multicanal, «Parar todo» con fundido, notas, hoja de cues y ensayo.
 
 #include "AudioChannel.h"
 #include "AudioEngine.h"
@@ -61,6 +62,12 @@ private slots:
     void editing_shouldKeepStandbyOnSameCue();
     void json_shouldRoundTrip();
     void fadeInFollow_shouldWaitForTrackEnd();
+    void multiChannel_shouldActOnAll_andFinishWhenAllDo();
+    void stopAllFade_shouldFadeEverythingOut();
+    void notesAndChannels_shouldRoundTrip();
+    void cueSheet_shouldExportCsvAndPdf();
+    void rehearsal_shouldRebuildSoundingChannels();
+    void rehearsal_shouldFollowPresetChanges();
 };
 
 void TstCues::fullShow_shouldRunWithGoOnly()
@@ -205,5 +212,223 @@ void TstCues::fadeInFollow_shouldWaitForTrackEnd()
     QCOMPARE(r.cues.standby(), 2);
 }
 
-QTEST_GUILESS_MAIN(TstCues)
+void TstCues::multiChannel_shouldActOnAll_andFinishWhenAllDo()
+{
+    Rig r;
+    for (int i = 0; i < 4; ++i)
+        QVERIFY(r.engine.bindTrack(i, makeFile(QStringLiteral("m%1.wav").arg(i))));
+    QTRY_VERIFY(r.ch(3)->isReady());
+    const QVariantList three { 0, 1, 2 };
+    QVariantMap play = cue(CueList::ActionPlay, 0);
+    play.insert(QStringLiteral("channels"), three);
+    QVariantMap out = cue(CueList::ActionFadeOut, 0, CueList::ContinueFollow, 0.0, 1.0);
+    out.insert(QStringLiteral("channels"), three);
+    r.cues.addCue(play);
+    r.cues.addCue(out);
+    r.cues.addCue(cue(CueList::ActionPlay, 3));
+    QCOMPARE(r.cues.cueData(0).value(QStringLiteral("channels")).toList().size(), 3);
+
+    QVERIFY(r.cues.go());
+    QTRY_VERIFY(r.ch(0)->isPlaying() && r.ch(1)->isPlaying() && r.ch(2)->isPlaying());
+    QVERIFY(!r.ch(3)->isPlaying());
+
+    // Fade out de los tres; uno termina antes (se cancela su fundido a mano):
+    // el siguiente cue espera a que terminen todos.
+    QVERIFY(r.cues.go());
+    QTRY_VERIFY(r.ch(0)->fadeState() == AudioChannel::FadeOut);
+    QTRY_VERIFY(!r.ch(0)->isPlaying() && !r.ch(1)->isPlaying() && !r.ch(2)->isPlaying());
+    QTRY_VERIFY(r.ch(3)->isPlaying());
+    QCOMPARE(r.cues.standby(), 3);
+    QVERIFY(!r.cues.active() || r.ch(3)->isPlaying());
+
+    // Elegir un canal suelto deja de ser multicanal.
+    const QString id = r.cues.cueData(0).value(QStringLiteral("cueId")).toString();
+    QVERIFY(r.cues.updateCue(id, { { QStringLiteral("channel"), 2 } }));
+    QCOMPARE(r.cues.cueData(0).value(QStringLiteral("channels")).toList(), QVariantList { 2 });
+}
+
+void TstCues::stopAllFade_shouldFadeEverythingOut()
+{
+    Rig r;
+    for (int i = 0; i < 2; ++i)
+        QVERIFY(r.engine.bindTrack(i, makeFile(QStringLiteral("s%1.wav").arg(i))));
+    QTRY_VERIFY(r.ch(1)->isReady());
+    r.ch(0)->play();
+    r.ch(1)->play();
+    r.ch(1)->pause();
+    QTRY_VERIFY(r.ch(0)->isPlaying() && r.ch(1)->isPaused());
+
+    QVariantMap stop = cue(CueList::ActionStopAll, 0, CueList::ContinueNone, 0.0, 1.0);
+    stop.insert(QStringLiteral("fadeAll"), true);
+    r.cues.addCue(stop);
+    QSignalSpy finished(&r.cues, &CueList::cueFinished);
+    QVERIFY(r.cues.go());
+    // Lo pausado se para ya; lo que suena se funde y termina después.
+    QVERIFY(!r.ch(1)->isPaused());
+    QCOMPARE(r.ch(0)->fadeState(), AudioChannel::FadeOut);
+    QVERIFY(r.ch(0)->isPlaying());
+    QCOMPARE(finished.count(), 0);
+    QTRY_VERIFY(!r.ch(0)->isPlaying());
+    QTRY_COMPARE(finished.count(), 1);
+    QVERIFY(r.cues.describe(0).contains(QStringLiteral("1 s")));
+
+    // Sin fundido: corte inmediato (como antes).
+    r.ch(0)->play();
+    QTRY_VERIFY(r.ch(0)->isPlaying());
+    r.cues.addCue(cue(CueList::ActionStopAll, 0));
+    QVERIFY(r.cues.go());
+    QVERIFY(!r.ch(0)->isPlaying());
+}
+
+void TstCues::notesAndChannels_shouldRoundTrip()
+{
+    Rig r;
+    QVariantMap c = cue(CueList::ActionFadeTo, 0, CueList::ContinueNone, -12.0);
+    c.insert(QStringLiteral("channels"), QVariantList { 3, 1, 3, -2 });
+    c.insert(QStringLiteral("notes"), QStringLiteral("Al apagón.\nPie: «buenas noches»"));
+    r.cues.addCue(c);
+    QVariantMap stop = cue(CueList::ActionStopAll, 0, CueList::ContinueNone, 0.0, 4.0);
+    stop.insert(QStringLiteral("fadeAll"), true);
+    r.cues.addCue(stop);
+    // Proyecto antiguo: solo «channel», sin notas.
+    QJsonArray json = r.cues.toJson();
+    QJsonObject legacy { { QStringLiteral("id"), QStringLiteral("c9") },
+                         { QStringLiteral("action"), CueList::ActionStop },
+                         { QStringLiteral("channel"), 5 } };
+    json.append(legacy);
+
+    Rig other;
+    other.cues.applyJson(json);
+    QCOMPARE(other.cues.count(), 3);
+    const QVariantMap a = other.cues.cueData(0);
+    QCOMPARE(a.value(QStringLiteral("channels")).toList(), (QVariantList { 3, 1 }));
+    QCOMPARE(a.value(QStringLiteral("channel")).toInt(), 3);
+    QCOMPARE(a.value(QStringLiteral("notes")).toString(),
+             QStringLiteral("Al apagón.\nPie: «buenas noches»"));
+    QVERIFY(other.cues.cueData(1).value(QStringLiteral("fadeAll")).toBool());
+    const QVariantMap old = other.cues.cueData(2);
+    QCOMPARE(old.value(QStringLiteral("channels")).toList(), QVariantList { 5 });
+    QVERIFY(old.value(QStringLiteral("notes")).toString().isEmpty());
+    QVERIFY(!old.value(QStringLiteral("fadeAll")).toBool());
+}
+
+void TstCues::cueSheet_shouldExportCsvAndPdf()
+{
+    Rig r;
+    QVariantMap a = cue(CueList::ActionPlay, 0);
+    a.insert(QStringLiteral("name"), QStringLiteral("Lluvia, fuerte"));
+    a.insert(QStringLiteral("notes"), QStringLiteral("Cuando dice \"ya\""));
+    r.cues.addCue(a);
+    QVariantMap b = cue(CueList::ActionFadeOut, 0, CueList::ContinueFollow, 0.0, 3.0, 2.0);
+    b.insert(QStringLiteral("channels"), QVariantList { 0, 1 });
+    r.cues.addCue(b);
+
+    const QString csv = m_dir.filePath(QStringLiteral("hoja.csv"));
+    QVERIFY(r.cues.exportCsv(QUrl::fromLocalFile(csv)));
+    QFile f(csv);
+    QVERIFY(f.open(QIODevice::ReadOnly));
+    const QString text = QString::fromUtf8(f.readAll());
+    const QStringList lines = text.trimmed().split(QLatin1Char('\n'));
+    QCOMPARE(lines.size(), 3);
+    QVERIFY(lines.at(1).startsWith(QStringLiteral("1,\"Lluvia, fuerte\"")));
+    QVERIFY(lines.at(1).endsWith(QStringLiteral("\"Cuando dice \"\"ya\"\"\"")));
+    QVERIFY(lines.at(2).contains(QStringLiteral("CH 01, CH 02")) ||
+            lines.at(2).contains(QStringLiteral(", ")));
+    QVERIFY(lines.at(2).contains(QStringLiteral("2.0")));
+
+    const QString pdf = m_dir.filePath(QStringLiteral("hoja.pdf"));
+    QVERIFY(r.cues.exportPdf(QUrl::fromLocalFile(pdf), QStringLiteral("Gira 2026")));
+    QFile p(pdf);
+    QVERIFY(p.open(QIODevice::ReadOnly));
+    QVERIFY(p.read(5) == "%PDF-");
+    QVERIFY(!r.cues.exportCsv(QUrl::fromLocalFile(QStringLiteral("/nonexistent/dir/x.csv"))));
+}
+
+void TstCues::rehearsal_shouldRebuildSoundingChannels()
+{
+    Rig r;
+    for (int i = 0; i < 5; ++i)
+        QVERIFY(r.engine.bindTrack(i, makeFile(QStringLiteral("r%1.wav").arg(i))));
+    QTRY_VERIFY(r.ch(4)->isReady());
+    r.cues.addCue(cue(CueList::ActionPlay, 0));                                // 0
+    r.cues.addCue(cue(CueList::ActionFadeIn, 1, CueList::ContinueNone, -6.0)); // 1
+    r.cues.addCue(cue(CueList::ActionFadeOut, 0));                             // 2
+    QVariantMap both = cue(CueList::ActionPlay, 2);
+    both.insert(QStringLiteral("channels"), QVariantList { 2, 3 });
+    r.cues.addCue(both);                         // 3
+    r.cues.addCue(cue(CueList::ActionPause, 3)); // 4
+    r.cues.addCue(cue(CueList::ActionStop, 2));  // 5
+    r.cues.addCue(cue(CueList::ActionPlay, 4));  // 6
+
+    // Desde el cue 5 (índice 4): suenan 1 (a −6 dB), 2 y 3; el 0 ya se fundió.
+    r.ch(4)->play(); // algo que sonaba de antes se para
+    QTRY_VERIFY(r.ch(4)->isPlaying());
+    QSignalSpy started(&r.cues, &CueList::rehearsalStarted);
+    QVERIFY(r.cues.rehearseFrom(4));
+    QCOMPARE(r.cues.standby(), 4);
+    QTRY_VERIFY(r.ch(1)->isPlaying() && r.ch(2)->isPlaying() && r.ch(3)->isPlaying());
+    QVERIFY(!r.ch(0)->isPlaying());
+    QVERIFY(!r.ch(4)->isPlaying());
+    QVERIFY(std::abs(r.ch(1)->volumeDb() + 6.0f) < 0.05f);
+    QCOMPARE(r.ch(0)->volume(), 0.0f);
+    QCOMPARE(started.count(), 1);
+    QCOMPARE(started.at(0).at(1).toInt(), 3);
+
+    // Seguir con GO desde ahí da lo mismo que haber llegado desde el principio.
+    QVERIFY(r.cues.go());
+    QTRY_VERIFY(r.ch(3)->isPaused());
+
+    // Desde el cue 7: el 3 está en pausa y el 2 parado.
+    QVERIFY(r.cues.rehearseFrom(6));
+    QTRY_VERIFY(r.ch(3)->isPaused());
+    QVERIFY(!r.ch(2)->isPlaying());
+    QVERIFY(r.ch(1)->isPlaying());
+    QCOMPARE(r.cues.lastRehearsal().sounding, 1);
+
+    // Desde el principio: silencio.
+    QVERIFY(r.cues.rehearseFrom(0));
+    QVERIFY(!r.ch(1)->isPlaying() && !r.ch(3)->isPaused());
+    QCOMPARE(r.cues.standby(), 0);
+    QVERIFY(!r.cues.rehearseFrom(99));
+}
+
+void TstCues::rehearsal_shouldFollowPresetChanges()
+{
+    Rig r;
+    // Preset 2: el canal 0 conserva la pista, el 1 cambia.
+    const QString keep = makeFile(QStringLiteral("keep.wav"));
+    QVERIFY(r.engine.bindTrack(0, keep));
+    QVERIFY(r.engine.bindTrack(1, makeFile(QStringLiteral("a.wav"))));
+    QTRY_VERIFY(r.ch(1)->isReady());
+    r.presets.selectPreset(1);
+    QVERIFY(r.engine.bindTrack(0, keep));
+    QVERIFY(r.engine.bindTrack(1, makeFile(QStringLiteral("b.wav"))));
+    QTRY_VERIFY(r.ch(1)->isReady());
+    r.presets.selectPreset(0);
+    QTRY_VERIFY(r.ch(1)->isReady());
+    r.ch(0)->setVolume(0.5f);
+
+    r.cues.addCue(cue(CueList::ActionPlay, 0));
+    r.cues.addCue(cue(CueList::ActionPlay, 1));
+    QVariantMap preset = cue(CueList::ActionPreset, 0);
+    preset.insert(QStringLiteral("preset"), 1);
+    r.cues.addCue(preset);
+    r.cues.addCue(cue(CueList::ActionStopAll, 0));
+
+    QVERIFY(r.cues.rehearseFrom(3));
+    QCOMPARE(r.presets.activePreset(), 1);
+    QTRY_VERIFY(r.ch(0)->isPlaying());
+    QVERIFY(!r.ch(1)->isPlaying());
+
+    // Fader abajo por un fundido anterior: se recupera el nivel guardado.
+    r.presets.selectPreset(0);
+    QTRY_VERIFY(r.ch(0)->isReady());
+    r.ch(0)->setVolume(0.0f);
+    QVERIFY(r.cues.rehearseFrom(1));
+    QTRY_VERIFY(r.ch(0)->isPlaying());
+    QVERIFY(r.ch(0)->volume() > 0.4f);
+}
+
+// Con aplicación gráfica: la hoja de cues en PDF necesita fuentes.
+QTEST_MAIN(TstCues)
 #include "tst_cues.moc"

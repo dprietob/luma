@@ -25,6 +25,9 @@ Luma lets you:
 - Save up to 10 presets (scenes) and switch between them instantly
 - Automate playback with node-graph flows: chain channels with triggers and
   crossfades for hands-free sequences
+- Run the show from a cue list with GO: cues on one or several channels,
+  notes for each cue, a printable cue sheet (PDF or CSV) and rehearsal from any
+  cue with the sound that would be playing at that point
 - Fire cues and control channels from a lighting desk, a tablet or a MIDI
   controller (OSC and MIDI, see [External control](#external-control))
 - Lock the project during the performance with show mode: transport, faders

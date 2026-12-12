@@ -106,6 +106,8 @@ public:
     Q_INVOKABLE bool back();
     Q_INVOKABLE bool cancelCues();
     Q_INVOKABLE bool setCueStandby(int index);
+    // Ensayo: empieza desde un cue con el estado que habría en ese punto.
+    Q_INVOKABLE bool rehearseFrom(int index);
     Q_INVOKABLE QString addCue(const QVariantMap& data, int index = -1);
     Q_INVOKABLE bool updateCue(const QString& id, const QVariantMap& data);
     Q_INVOKABLE bool removeCue(const QString& id);

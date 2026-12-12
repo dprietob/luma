@@ -1,5 +1,7 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Controls.Basic
 
 // Edición de un cue. Cada cambio se aplica al momento (y se puede deshacer).
 LDialog {
@@ -28,9 +30,29 @@ LDialog {
     title: qsTr("Cue %1").arg(dialog.index + 1)
     acceptText: qsTr("Done")
     showReject: false
+    // Las notas se guardan al salir del campo; al cerrar, también.
+    onAboutToHide: if (notesArea.text !== (dialog.cue.notes || "") && dialog.index >= 0)
+        dialog.update("notes", notesArea.text)
     width: 520
 
     readonly property int action: cue.action !== undefined ? cue.action : 0
+    // Acciones de canal (0–5): pueden afectar a varios canales.
+    readonly property bool channelAction: action <= 5
+    readonly property var selectedChannels: cue.channels || [cue.channel || 0]
+
+    function toggleChannel(ch) {
+        const list = dialog.selectedChannels.slice();
+        const at = list.indexOf(ch);
+        if (at >= 0) {
+            if (list.length === 1)
+                return; // siempre al menos uno
+            list.splice(at, 1);
+        } else {
+            list.push(ch);
+        }
+        list.sort((a, b) => a - b);
+        dialog.update("channels", list);
+    }
 
     GridLayout {
         Layout.fillWidth: true
@@ -61,12 +83,12 @@ LDialog {
             onActivated: i => dialog.update("action", i)
         }
         Text {
-            visible: dialog.action !== 8
-            text: dialog.action === 6 ? qsTr("Preset") : (dialog.action === 7 ? qsTr("Flow") : qsTr("Channel"))
+            visible: dialog.action === 6 || dialog.action === 7
+            text: dialog.action === 6 ? qsTr("Preset") : qsTr("Flow")
             color: Theme.textSecondary
         }
         LComboBox {
-            visible: dialog.action !== 8
+            visible: dialog.action === 6 || dialog.action === 7
             Layout.fillWidth: true
             accessibleName: qsTr("Target")
             model: {
@@ -74,20 +96,76 @@ LDialog {
                     return PresetManager.presets.map((p, i) => (i + 1) + " · " + p.name);
                 if (dialog.action === 7)
                     return FlowManager.flows.map(f => f.name);
-                const out = [];
-                for (let i = 0; i < AudioEngine.channelCount; ++i)
-                    out.push((i + 1) + " · " + AudioEngine.channelAt(i).name);
-                return out;
+                return [];
             }
-            currentIndex: dialog.action === 6 ? (dialog.cue.preset || 0) : (dialog.action === 7 ? FlowManager.flows.findIndex(f => f.id === dialog.cue.flowId) : (dialog.cue.channel || 0))
+            currentIndex: dialog.action === 6 ? (dialog.cue.preset || 0) : FlowManager.flows.findIndex(f => f.id === dialog.cue.flowId)
             onActivated: i => {
                 if (dialog.action === 6)
                     dialog.update("preset", i);
-                else if (dialog.action === 7)
-                    dialog.update("flowId", FlowManager.flows[i].id);
                 else
-                    dialog.update("channel", i);
+                    dialog.update("flowId", FlowManager.flows[i].id);
             }
+        }
+        // Canales: uno o varios, todos con el mismo tiempo y curva.
+        Text {
+            visible: dialog.channelAction
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 6
+            text: qsTr("Channels")
+            color: Theme.textSecondary
+        }
+        ColumnLayout {
+            visible: dialog.channelAction
+            Layout.fillWidth: true
+            spacing: 4
+            Flow {
+                Layout.fillWidth: true
+                spacing: 4
+                Repeater {
+                    model: AudioEngine.channelCount
+                    delegate: LButton {
+                        id: chip
+                        required property int index
+                        readonly property var ch: AudioEngine.channelAt(chip.index)
+                        compact: true
+                        checkable: true
+                        mono: true
+                        implicitWidth: 38
+                        text: String(chip.index + 1).padStart(2, "0")
+                        checked: dialog.selectedChannels.indexOf(chip.index) >= 0
+                        accessibleName: chip.ch && chip.ch.name.length > 0 ? qsTr("Channel %1 · %2").arg(chip.index + 1).arg(chip.ch.name) : qsTr("Channel %1").arg(chip.index + 1)
+                        ToolTip.visible: chip.hovered
+                        ToolTip.delay: 400
+                        ToolTip.text: chip.accessibleName
+                        onClicked: {
+                            checked = Qt.binding(() => dialog.selectedChannels.indexOf(chip.index) >= 0);
+                            dialog.toggleChannel(chip.index);
+                        }
+                    }
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                text: dialog.selectedChannels.map(i => {
+                    const ch = AudioEngine.channelAt(i);
+                    return ch && ch.name.length > 0 ? ch.name : qsTr("Channel %1").arg(i + 1);
+                }).join(", ")
+                color: Theme.textSecondary
+                font.pixelSize: Theme.fontSmall
+                wrapMode: Text.WordWrap
+            }
+        }
+        // «Parar todo»: corte o fundido a silencio.
+        Text {
+            visible: dialog.action === 8
+            text: qsTr("Fade out")
+            color: Theme.textSecondary
+        }
+        LSwitch {
+            visible: dialog.action === 8
+            checked: !!dialog.cue.fadeAll
+            accessibleName: qsTr("Fade everything out instead of cutting")
+            onToggled: dialog.update("fadeAll", checked)
         }
         Text {
             visible: dialog.action === 1 || dialog.action === 2
@@ -104,12 +182,12 @@ LDialog {
             onCommitted: v => dialog.update("targetDb", v)
         }
         Text {
-            visible: dialog.action >= 1 && dialog.action <= 3
+            visible: (dialog.action >= 1 && dialog.action <= 3) || (dialog.action === 8 && !!dialog.cue.fadeAll)
             text: qsTr("Fade time")
             color: Theme.textSecondary
         }
         LNumberField {
-            visible: dialog.action >= 1 && dialog.action <= 3
+            visible: (dialog.action >= 1 && dialog.action <= 3) || (dialog.action === 8 && !!dialog.cue.fadeAll)
             value: dialog.cue.seconds || 0
             minimum: 0
             maximum: 600
@@ -166,6 +244,40 @@ LDialog {
             color: Theme.textSecondary
             font.pixelSize: Theme.fontSmall
             wrapMode: Text.WordWrap
+        }
+    }
+
+    // Notas: el pie del guion o lo que haya que vigilar antes del GO.
+    ColumnLayout {
+        Layout.fillWidth: true
+        spacing: 4
+        Text {
+            text: qsTr("Notes")
+            color: Theme.textSecondary
+        }
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 74
+            radius: Theme.radiusControl
+            color: Theme.bg
+            border.color: notesArea.activeFocus ? Theme.accent : Theme.border
+            ScrollView {
+                anchors.fill: parent
+                anchors.margins: 1
+                TextArea {
+                    id: notesArea
+                    text: dialog.cue.notes || ""
+                    placeholderText: qsTr("Cue line, what to watch for…")
+                    placeholderTextColor: Theme.textMuted
+                    color: Theme.text
+                    font.pixelSize: Theme.fontBase
+                    wrapMode: TextEdit.Wrap
+                    background: null
+                    Accessible.name: qsTr("Cue notes")
+                    onActiveFocusChanged: if (!activeFocus && text !== (dialog.cue.notes || ""))
+                        dialog.update("notes", text)
+                }
+            }
         }
     }
 

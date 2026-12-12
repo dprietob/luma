@@ -125,6 +125,17 @@ QVariantMap PresetManager::channelInfo(int preset, int channel) const
     return {};
 }
 
+double PresetManager::storedVolume(int preset, int channel) const
+{
+    if (preset < 0 || preset >= m_scenes.size()) return -1.0;
+    for (const QJsonValue& v : m_scenes.at(preset).value(QStringLiteral("channels")).toArray()) {
+        const QJsonObject ch = v.toObject();
+        if (ch.value(QStringLiteral("id")).toInt(-1) == channel)
+            return ch.value(QStringLiteral("volume")).toDouble(k_DefaultChannelVolume);
+    }
+    return -1.0;
+}
+
 QColor PresetManager::presetColor(int index) const
 {
     return index >= 0 && index < k_PresetCount ? m_meta.at(index).color : QColor();

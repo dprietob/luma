@@ -12,6 +12,14 @@
 //  * ContinueAuto: el siguiente se dispara en cuanto este empieza.
 //  * ContinueFollow: el siguiente se dispara cuando este termina (fin del
 //    fundido, de la pista o del flow).
+//
+// Las acciones de canal pueden afectar a varios canales a la vez (todos con el
+// mismo tiempo y curva); el cue termina cuando terminan todos. «Parar todo»
+// puede fundir a silencio en vez de cortar. Cada cue lleva notas libres (el pie
+// del guion) y la lista se exporta como hoja de cues (CSV o PDF).
+//
+// Ensayo: rehearseFrom() empieza desde un cue reconstruyendo el estado que
+// habría en ese punto (preset, canales sonando y sus niveles).
 
 #include <QAbstractListModel>
 #include <QJsonArray>
@@ -19,6 +27,7 @@
 #include <QList>
 #include <QSet>
 #include <QString>
+#include <QUrl>
 #include <QVariantMap>
 
 class AudioEngine;
@@ -63,7 +72,10 @@ public:
         FlowIdRole,
         PreWaitRole,
         ContinueRole,
-        RunningRole, // el cue está en marcha (espera previa o acción sin terminar)
+        RunningRole,  // el cue está en marcha (espera previa o acción sin terminar)
+        ChannelsRole, // canales efectivos (lista; uno o varios)
+        NotesRole,
+        FadeAllRole, // «Parar todo» con fundido de `seconds`
     };
     Q_ENUM(Roles)
 
@@ -80,6 +92,19 @@ public:
         QString flowId;
         double preWait { 0.0 };
         int continueMode { ContinueNone };
+        // Varios canales: si está vacía, solo `channel`. Si no, `channel` es el
+        // primero (compatibilidad con proyectos y vistas de un solo canal).
+        QList<int> channels;
+        QString notes;
+        bool fadeAll { false };
+    };
+
+    // Resultado del último ensayo (para avisar en la interfaz).
+    struct Rehearsal
+    {
+        int index { -1 };
+        int sounding { 0 };     // canales que se han puesto a sonar
+        int skippedFlows { 0 }; // flujos anteriores que no se reconstruyen
     };
 
     CueList(AudioEngine* engine, PresetManager* presets, FlowManager* flows,
@@ -98,6 +123,16 @@ public:
     [[nodiscard]] Cue cueAt(int index) const;
     [[nodiscard]] int indexOf(const QString& id) const;
     [[nodiscard]] Q_INVOKABLE QVariantMap cueData(int index) const;
+    // Canales a los que afecta un cue (al menos uno para acciones de canal).
+    [[nodiscard]] static QList<int> channelsOf(const Cue& cue);
+    [[nodiscard]] static bool isChannelAction(int action);
+
+    // Hoja de cues para el regidor: número, nombre, acción, espera, después y
+    // notas. Devuelven false si no se puede escribir el archivo.
+    Q_INVOKABLE bool exportCsv(const QUrl& file) const;
+    Q_INVOKABLE bool exportPdf(const QUrl& file, const QString& title) const;
+    // Texto legible de la acción de un cue («Fade out · Lluvia, Viento · 3 s»).
+    [[nodiscard]] Q_INVOKABLE QString describe(int index) const;
 
     // Edición. Las claves del mapa son los nombres de los roles.
     QString addCue(const QVariantMap& data, int index = -1);
@@ -110,6 +145,10 @@ public:
     bool back();
     // Cancela esperas y continuaciones pendientes (no para el audio).
     void cancel();
+    // Ensayo desde un cue: para todo, pone el preset y los canales que estarían
+    // sonando (desde su inicio, con su nivel) y deja ese cue en espera.
+    bool rehearseFrom(int index);
+    [[nodiscard]] Rehearsal lastRehearsal() const;
 
     [[nodiscard]] QJsonArray toJson() const;
     void applyJson(const QJsonArray& cues);
@@ -121,6 +160,7 @@ signals:
     void cueFired(int index);
     void cueFinished(int index);
     void cuesEdited(); // cualquier cambio de la lista (para deshacer y guardar)
+    void rehearsalStarted(int index, int sounding, int skippedFlows);
 
 private:
     void fire(int index);
@@ -143,4 +183,5 @@ private:
     int m_generation { 0 };
     int m_nextId { 1 };
     bool m_active { false };
+    Rehearsal m_rehearsal;
 };

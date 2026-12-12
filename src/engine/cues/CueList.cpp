@@ -20,6 +20,9 @@ Q_LOGGING_CATEGORY(lcCues, "luma.cues")
 
 namespace {
 
+// Por debajo de −60 dB un canal que debería sonar se considera «fader abajo».
+constexpr float k_RehearsalSilentGain = 0.001f;
+
 // Conecta `signal` y se desconecta sola la primera vez que `predicate` se
 // cumple. Devuelve la conexión para poder cancelarla antes.
 template <typename Sender, typename Signal, typename Fn>
@@ -71,6 +74,13 @@ QVariant CueList::data(const QModelIndex& index, int role) const
     case PreWaitRole: return c.preWait;
     case ContinueRole: return c.continueMode;
     case RunningRole: return m_running.contains(c.id);
+    case ChannelsRole: {
+        QVariantList out;
+        for (int ch : channelsOf(c)) out.append(ch);
+        return out;
+    }
+    case NotesRole: return c.notes;
+    case FadeAllRole: return c.fadeAll;
     default: return {};
     }
 }
@@ -90,6 +100,9 @@ QHash<int, QByteArray> CueList::roleNames() const
         { PreWaitRole, "preWait" },
         { ContinueRole, "continueMode" },
         { RunningRole, "running" },
+        { ChannelsRole, "channels" },
+        { NotesRole, "notes" },
+        { FadeAllRole, "fadeAll" },
     };
 }
 
@@ -130,8 +143,24 @@ void CueList::fromMap(Cue& c, const QVariantMap& d)
     if (d.contains(QStringLiteral("action")))
         c.action = std::clamp(d.value(QStringLiteral("action")).toInt(), int(ActionPlay),
                               int(ActionStopAll));
-    if (d.contains(QStringLiteral("channel")))
+    if (d.contains(QStringLiteral("channel"))) {
         c.channel = std::max(0, d.value(QStringLiteral("channel")).toInt());
+        c.channels.clear(); // elegir un canal suelto deja de ser multicanal
+    }
+    if (d.contains(QStringLiteral("channels"))) {
+        QList<int> list;
+        for (const QVariant& v : d.value(QStringLiteral("channels")).toList()) {
+            const int ch = v.toInt();
+            if (ch >= 0 && !list.contains(ch)) list.append(ch);
+        }
+        if (!list.isEmpty()) {
+            c.channel = list.first();
+            c.channels = list.size() > 1 ? list : QList<int> {};
+        }
+    }
+    if (d.contains(QStringLiteral("notes"))) c.notes = d.value(QStringLiteral("notes")).toString();
+    if (d.contains(QStringLiteral("fadeAll")))
+        c.fadeAll = d.value(QStringLiteral("fadeAll")).toBool();
     if (d.contains(QStringLiteral("targetDb")))
         c.targetDb = std::clamp(d.value(QStringLiteral("targetDb")).toDouble(),
                                 double(dsp::k_SilenceDb), double(dsp::k_MaxFaderDb));
@@ -164,7 +193,26 @@ QVariantMap CueList::toMap(const Cue& c)
         { QStringLiteral("flowId"), c.flowId },
         { QStringLiteral("preWait"), c.preWait },
         { QStringLiteral("continueMode"), c.continueMode },
+        { QStringLiteral("channels"),
+          [&c]() {
+              QVariantList out;
+              for (int ch : channelsOf(c)) out.append(ch);
+              return out;
+          }() },
+        { QStringLiteral("notes"), c.notes },
+        { QStringLiteral("fadeAll"), c.fadeAll },
     };
+}
+
+QList<int> CueList::channelsOf(const Cue& cue)
+{
+    return cue.channels.isEmpty() ? QList<int> { cue.channel } : cue.channels;
+}
+
+bool CueList::isChannelAction(int action)
+{
+    return action == ActionPlay || action == ActionFadeIn || action == ActionFadeTo ||
+           action == ActionFadeOut || action == ActionStop || action == ActionPause;
 }
 
 QString CueList::addCue(const QVariantMap& data, int index)
@@ -281,7 +329,6 @@ void CueList::fire(int index)
 void CueList::execute(int index)
 {
     const Cue cue = cueAt(index);
-    AudioChannel* ch = m_engine->channelAt(cue.channel);
     const int gen = m_generation;
     const QString id = cue.id;
     const auto done = [this, gen, id]() {
@@ -289,28 +336,37 @@ void CueList::execute(int index)
         const int row = indexOf(id);
         if (row >= 0) complete(row);
     };
+    // Varios canales: el cue termina cuando terminan todos. La ficha inicial
+    // evita terminar antes de tiempo si un canal acaba en el acto.
+    auto pending = std::make_shared<int>(1);
+    const auto finishOne = [pending, done]() {
+        if (--*pending == 0) done();
+    };
+    const auto watchEnd = [this, pending, finishOne](AudioChannel* ch) {
+        ++*pending;
+        m_watches.append(connectOnce(ch, &AudioChannel::isPlayingChanged, this, [ch, finishOne]() {
+            if (ch->isPlaying() || ch->isPaused()) return false;
+            finishOne();
+            return true;
+        }));
+    };
 
-    bool waitForEnd = false;
     switch (cue.action) {
     case ActionPlay:
-        if (ch && ch->hasTrack()) {
+        for (int id : channelsOf(cue)) {
+            AudioChannel* ch = m_engine->channelAt(id);
+            if (!ch || !ch->hasTrack()) continue;
             ch->play();
             // Termina cuando la pista acaba (en bucle, nunca).
-            if (!ch->loop()) {
-                waitForEnd = true;
-                m_watches.append(
-                    connectOnce(ch, &AudioChannel::isPlayingChanged, this, [ch, done]() {
-                        if (ch->isPlaying() || ch->isPaused()) return false;
-                        done();
-                        return true;
-                    }));
-            }
+            if (!ch->loop()) watchEnd(ch);
         }
         break;
     case ActionFadeIn:
     case ActionFadeTo:
     case ActionFadeOut:
-        if (ch && ch->hasTrack()) {
+        for (int id : channelsOf(cue)) {
+            AudioChannel* ch = m_engine->channelAt(id);
+            if (!ch || !ch->hasTrack()) continue;
             const bool out = cue.action == ActionFadeOut;
             const float target = out ? 0.0f : dsp::dbToGain(static_cast<float>(cue.targetDb));
             if (cue.action == ActionFadeIn && !ch->isPlaying()) {
@@ -321,50 +377,69 @@ void CueList::execute(int index)
             // la pista acaba (en bucle, al acabar el fundido). «Fundir a» y «Fade out»
             // terminan con el fundido.
             const bool untilTrackEnd = cue.action == ActionFadeIn && !ch->loop();
-            waitForEnd = true;
+            if (!untilTrackEnd) ++*pending;
             m_watches.append(connectOnce(ch, &AudioChannel::fadeFinished, this,
-                                         [ch, out, untilTrackEnd, done](bool) {
+                                         [ch, out, untilTrackEnd, finishOne](bool) {
                                              if (out) ch->stop();
-                                             if (!untilTrackEnd) done();
+                                             if (!untilTrackEnd) finishOne();
                                              return true;
                                          }));
-            if (untilTrackEnd)
-                m_watches.append(
-                    connectOnce(ch, &AudioChannel::isPlayingChanged, this, [ch, done]() {
-                        if (ch->isPlaying() || ch->isPaused()) return false;
-                        done();
-                        return true;
-                    }));
+            if (untilTrackEnd) watchEnd(ch);
             ch->fadeTo(target, cue.seconds, cue.curve, out,
                        out ? AudioChannel::FadeOut : AudioChannel::FadeIn);
         }
         break;
     case ActionStop:
-        if (ch) ch->stop();
+        for (int id : channelsOf(cue))
+            if (AudioChannel* ch = m_engine->channelAt(id)) ch->stop();
         break;
     case ActionPause:
-        if (ch) ch->pause();
+        for (int id : channelsOf(cue))
+            if (AudioChannel* ch = m_engine->channelAt(id)) ch->pause();
         break;
     case ActionPreset: m_presets->selectPreset(cue.preset); break;
     case ActionFlow:
         if (m_flows && !cue.flowId.isEmpty()) {
             m_flows->runFlow(cue.flowId);
             if (m_flows->running()) {
-                waitForEnd = true;
+                ++*pending;
                 m_watches.append(
-                    connectOnce(m_flows, &FlowManager::runningChanged, this, [this, done]() {
+                    connectOnce(m_flows, &FlowManager::runningChanged, this, [this, finishOne]() {
                         if (m_flows->running()) return false;
-                        done();
+                        finishOne();
                         return true;
                     }));
             }
         }
         break;
-    case ActionStopAll: m_engine->stopAll(); break;
+    case ActionStopAll:
+        if (cue.fadeAll && cue.seconds > 0.0) {
+            // Fundido a silencio de todo lo que suena; lo pausado se para ya.
+            for (int i = 0; i < m_engine->channelCount(); ++i) {
+                AudioChannel* ch = m_engine->channelAt(i);
+                if (!ch) continue;
+                if (!ch->isPlaying()) {
+                    if (ch->isPaused()) ch->stop();
+                    continue;
+                }
+                ++*pending;
+                m_watches.append(
+                    connectOnce(ch, &AudioChannel::fadeFinished, this, [ch, finishOne](bool) {
+                        ch->stop();
+                        finishOne();
+                        return true;
+                    }));
+                ch->fadeTo(0.0f, cue.seconds, cue.curve, true, AudioChannel::FadeOut);
+            }
+        } else {
+            m_engine->stopAll();
+        }
+        break;
     default: break;
     }
 
     if (gen != m_generation) return; // la acción ha cancelado la lista (pánico)
+    const bool waitForEnd = --*pending > 0;
     if (cue.continueMode == ContinueAuto) continueAfter(index, ContinueAuto);
     if (!waitForEnd) complete(index);
 }
@@ -407,6 +482,130 @@ void CueList::updateActive()
     m_active = active;
     emit activeChanged();
 }
+
+// --- Ensayo ---
+
+bool CueList::rehearseFrom(int index)
+{
+    if (index < 0 || index > m_cues.size()) return false;
+
+    // 1 · Recorrido en seco hasta el cue anterior: qué preset hay y qué canales
+    // suenan (y a qué nivel, si un fundido lo cambió). No se sabe cuánto tiempo
+    // pasó entre GO y GO, así que lo que suena se considera sonando hasta que
+    // un cue lo para; las pistas vuelven a empezar desde su inicio.
+    struct State
+    {
+        bool sounding { false };
+        bool paused { false };
+        double gain { -1.0 }; // −1: el nivel del preset
+    };
+    const int channels = m_engine->channelCount();
+    QList<State> state(channels);
+    int preset = m_presets->activePreset();
+    int skippedFlows = 0;
+    const auto path = [this](int p, int ch) {
+        return m_presets->channelInfo(p, ch).value(QStringLiteral("filePath")).toString();
+    };
+
+    for (int i = 0; i < index; ++i) {
+        const Cue& c = m_cues.at(i);
+        switch (c.action) {
+        case ActionPreset: {
+            if (c.preset == preset) break;
+            // Como al cambiar de preset: sigue sonando el canal que conserva la
+            // pista; el resto se suelta. El nivel pasa a ser el del preset.
+            for (int ch = 0; ch < channels; ++ch) {
+                const QString before = path(preset, ch);
+                const bool same = !before.isEmpty() && before == path(c.preset, ch);
+                if (!same) state[ch] = State {};
+                state[ch].gain = -1.0;
+            }
+            preset = c.preset;
+            break;
+        }
+        case ActionStopAll:
+            for (State& st : state) {
+                if (c.fadeAll && st.sounding) st.gain = 0.0; // el fundido deja el fader abajo
+                st.sounding = false;
+                st.paused = false;
+            }
+            break;
+        case ActionFlow: ++skippedFlows; break;
+        default:
+            for (int ch : channelsOf(c)) {
+                if (ch < 0 || ch >= channels) continue;
+                State& st = state[ch];
+                switch (c.action) {
+                case ActionPlay:
+                    st.sounding = true;
+                    st.paused = false;
+                    break;
+                case ActionFadeIn:
+                    st.sounding = true;
+                    st.paused = false;
+                    st.gain = dsp::dbToGain(static_cast<float>(c.targetDb));
+                    break;
+                case ActionFadeTo:
+                    if (st.sounding) st.gain = dsp::dbToGain(static_cast<float>(c.targetDb));
+                    break;
+                case ActionFadeOut:
+                    if (st.sounding || st.paused) st.gain = 0.0;
+                    st.sounding = false;
+                    st.paused = false;
+                    break;
+                case ActionStop:
+                    st.sounding = false;
+                    st.paused = false;
+                    break;
+                case ActionPause:
+                    if (st.sounding) st.paused = true;
+                    st.sounding = false;
+                    break;
+                default: break;
+                }
+            }
+            break;
+        }
+    }
+
+    // 2 · Aplicarlo: silencio, preset y canales.
+    cancel();
+    if (m_flows) m_flows->stopFlow();
+    m_engine->stopAll();
+    if (preset != m_presets->activePreset()) m_presets->selectPreset(preset);
+
+    int sounding = 0;
+    for (int ch = 0; ch < channels; ++ch) {
+        AudioChannel* channel = m_engine->channelAt(ch);
+        const State& st = state.at(ch);
+        if (!channel) continue;
+        if (st.gain >= 0.0) {
+            channel->setVolume(static_cast<float>(st.gain));
+        } else if ((st.sounding || st.paused) && channel->volume() < k_RehearsalSilentGain) {
+            // Nivel del preset, pero el fader se quedó abajo (un fundido de una
+            // pasada anterior): se usa el nivel guardado del preset.
+            const double stored = m_presets->storedVolume(preset, ch);
+            if (stored > 0.0) channel->setVolume(static_cast<float>(stored));
+        }
+        if (!channel->hasTrack() || (!st.sounding && !st.paused)) continue;
+        channel->play();
+        if (st.paused) {
+            channel->pause();
+        } else {
+            ++sounding;
+        }
+    }
+    m_standby = -1; // fuerza la notificación aunque sea el mismo índice
+    setStandby(index);
+
+    m_rehearsal = { index, sounding, skippedFlows };
+    qCInfo(lcCues) << "rehearsal from" << index << "sounding" << sounding << "skipped flows"
+                   << skippedFlows;
+    emit rehearsalStarted(index, sounding, skippedFlows);
+    return true;
+}
+
+CueList::Rehearsal CueList::lastRehearsal() const { return m_rehearsal; }
 
 // --- Persistencia ---
 
