@@ -7,6 +7,9 @@ import QtQuick.Layouts
 // para reordenar, doble clic para editar y el GO grande (también con Espacio).
 Item {
     id: panel
+    // Reordenación con el asa: cue que se arrastra y posición de destino.
+    property int dragFrom: -1
+    property int dragTo: -1
     CueNames {
         id: names
     }
@@ -98,12 +101,22 @@ Item {
                 radius: Theme.radiusButton
                 color: next ? Theme.tint(Theme.accent, 0.1) : (hover.hovered ? Theme.raised : "transparent")
                 border.color: next ? Theme.accent : (running ? Theme.playing : "transparent")
-                opacity: done ? 0.6 : 1
+                opacity: panel.dragFrom === row.index ? 0.45 : (done ? 0.6 : 1)
                 Accessible.role: Accessible.ListItem
                 Accessible.name: (index + 1) + " " + name
 
                 HoverHandler {
                     id: hover
+                }
+                // Línea de destino al arrastrar: encima o debajo de esta fila.
+                Rectangle {
+                    visible: panel.dragFrom >= 0 && panel.dragTo === row.index && panel.dragTo !== panel.dragFrom
+                    width: parent.width
+                    height: 3
+                    radius: 1.5
+                    color: Theme.accent
+                    y: panel.dragTo > panel.dragFrom ? parent.height - height : 0
+                    z: 5
                 }
                 TapHandler {
                     onTapped: ControlCommands.setCueStandby(row.index)
@@ -126,26 +139,35 @@ Item {
                             size: 14
                             color: Theme.textMuted
                         }
-                        DragHandler {
-                            id: dragHandle
-                            target: null
-                            yAxis.enabled: true
-                            xAxis.enabled: false
-                            property int from: -1
-                            onActiveChanged: {
-                                if (active) {
-                                    from = row.index;
-                                } else if (from >= 0) {
-                                    const delta = Math.round(translation.y / (row.height + list.spacing));
-                                    const to = Math.max(0, Math.min(CueList.count - 1, from + delta));
-                                    if (to !== from)
-                                        ControlCommands.moveCue(from, to);
-                                    from = -1;
-                                }
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -4
+                            cursorShape: pressed ? Qt.ClosedHandCursor : Qt.SizeVerCursor
+                            preventStealing: true
+                            // Dentro de la lista: el punto bajo el ratón decide el destino.
+                            function targetAt(mouse) {
+                                const p = mapToItem(list.contentItem, mouse.x, mouse.y);
+                                const i = list.indexAt(10, Math.max(0, Math.min(list.contentHeight - 1, p.y)));
+                                return i < 0 ? panel.dragTo : i;
                             }
-                        }
-                        HoverHandler {
-                            cursorShape: Qt.SizeVerCursor
+                            onPressed: mouse => {
+                                panel.dragFrom = row.index;
+                                panel.dragTo = row.index;
+                            }
+                            onPositionChanged: mouse => {
+                                if (panel.dragFrom >= 0)
+                                    panel.dragTo = targetAt(mouse);
+                            }
+                            onReleased: {
+                                if (panel.dragFrom >= 0 && panel.dragTo >= 0 && panel.dragTo !== panel.dragFrom)
+                                    ControlCommands.moveCue(panel.dragFrom, panel.dragTo);
+                                panel.dragFrom = -1;
+                                panel.dragTo = -1;
+                            }
+                            onCanceled: {
+                                panel.dragFrom = -1;
+                                panel.dragTo = -1;
+                            }
                         }
                     }
                     Text {
