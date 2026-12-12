@@ -25,6 +25,7 @@
 #include "TrackTimeline.h"
 #include "UndoManager.h"
 #include "control/ControlCommands.h"
+#include "control/ExternalControl.h"
 #include "cues/CueList.h"
 #include "flows/FlowManager.h"
 #include "flows/FlowNodeConfig.h"
@@ -206,6 +207,20 @@ struct UndoManagerForeign
 public:
     inline static UndoManager* s_instance = nullptr;
     static UndoManager* create(QQmlEngine*, QJSEngine* e) { return qmltypes::hand(s_instance, e); }
+};
+
+struct ExternalControlForeign
+{
+    Q_GADGET
+    QML_FOREIGN(ExternalControl)
+    QML_SINGLETON
+    QML_NAMED_ELEMENT(ExternalControl)
+public:
+    inline static ExternalControl* s_instance = nullptr;
+    static ExternalControl* create(QQmlEngine*, QJSEngine* e)
+    {
+        return qmltypes::hand(s_instance, e);
+    }
 };
 
 // Tipos que solo se obtienen a través de los singletons.

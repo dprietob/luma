@@ -37,4 +37,5 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libmpg123-dev \
         libsoundtouch-dev \
         libsoxr-dev \
+        libasound2-dev \
     && rm -rf /var/lib/apt/lists/*

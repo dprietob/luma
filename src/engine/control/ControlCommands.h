@@ -4,9 +4,10 @@
 #pragma once
 
 // Punto de entrada único para todas las acciones sobre la mezcla: la
-// interfaz, los atajos de teclado y la mesa física (fase 5) llaman aquí y no
-// a los objetos del motor. Cada acción valida sus argumentos, la aplica y, si
-// cambia el documento, la registra en el historial de deshacer.
+// interfaz, los atajos de teclado, el control externo (OSC y MIDI) y la mesa
+// física llaman aquí y no a los objetos del motor. Cada acción valida sus
+// argumentos, la aplica y, si cambia el documento, la registra en el historial
+// de deshacer.
 //
 // Fuera de esta capa quedan las preferencias de la aplicación, los
 // dispositivos de audio y las operaciones de archivo del proyecto (abrir,

@@ -1286,6 +1286,428 @@ msgctxt "EqEditor|"
 msgid "Gain in dB · double-click a band to return it to 0"
 msgstr "Ganho em dB · duplo clique numa banda para voltar a 0"
 
+#: ../src/engine/control/ExternalControl.cpp:280
+msgctxt "ExternalControl|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/engine/control/ExternalControl.cpp:281
+msgctxt "ExternalControl|"
+msgid "Back to the previous cue"
+msgstr "Voltar ao cue anterior"
+
+#: ../src/engine/control/ExternalControl.cpp:282
+msgctxt "ExternalControl|"
+msgid "GO from cue"
+msgstr "GO a partir de um cue"
+
+#: ../src/engine/control/ExternalControl.cpp:283
+msgctxt "ExternalControl|"
+msgid "Cancel pending cues"
+msgstr "Cancelar cues pendentes"
+
+#: ../src/engine/control/ExternalControl.cpp:284
+msgctxt "ExternalControl|"
+msgid "Select preset"
+msgstr "Selecionar preset"
+
+#: ../src/engine/control/ExternalControl.cpp:285
+msgctxt "ExternalControl|"
+msgid "Stop all"
+msgstr "Parar tudo"
+
+#: ../src/engine/control/ExternalControl.cpp:286
+msgctxt "ExternalControl|"
+msgid "Panic"
+msgstr "Pânico"
+
+#: ../src/engine/control/ExternalControl.cpp:287
+msgctxt "ExternalControl|"
+msgid "Play / stop"
+msgstr "Reproduzir / parar"
+
+#: ../src/engine/control/ExternalControl.cpp:288
+msgctxt "ExternalControl|"
+msgid "Play"
+msgstr "Reproduzir"
+
+#: ../src/engine/control/ExternalControl.cpp:289
+msgctxt "ExternalControl|"
+msgid "Pause"
+msgstr "Pausa"
+
+#: ../src/engine/control/ExternalControl.cpp:290
+msgctxt "ExternalControl|"
+msgid "Stop"
+msgstr "Parar"
+
+#: ../src/engine/control/ExternalControl.cpp:291
+msgctxt "ExternalControl|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/engine/control/ExternalControl.cpp:292
+msgctxt "ExternalControl|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/engine/control/ExternalControl.cpp:293
+msgctxt "ExternalControl|"
+msgid "Mute"
+msgstr "Silenciar"
+
+#: ../src/engine/control/ExternalControl.cpp:294
+msgctxt "ExternalControl|"
+msgid "Solo"
+msgstr "Solo"
+
+#: ../src/engine/control/ExternalControl.cpp:295
+msgctxt "ExternalControl|"
+msgid "PFL"
+msgstr "PFL"
+
+#: ../src/engine/control/ExternalControl.cpp:296
+msgctxt "ExternalControl|"
+msgid "Channel volume (fader)"
+msgstr "Volume do canal (fader)"
+
+#: ../src/engine/control/ExternalControl.cpp:297
+msgctxt "ExternalControl|"
+msgid "Master volume (fader)"
+msgstr "Volume master (fader)"
+
+#: ../src/engine/control/ExternalControl.cpp:298
+msgctxt "ExternalControl|"
+msgid "Select next channel"
+msgstr "Selecionar o canal seguinte"
+
+#: ../src/engine/control/ExternalControl.cpp:299
+msgctxt "ExternalControl|"
+msgid "Select previous channel"
+msgstr "Selecionar o canal anterior"
+
+#: ../src/engine/control/ExternalControl.cpp:329
+msgctxt "ExternalControl|"
+msgid "any channel"
+msgstr "qualquer canal"
+
+#: ../src/engine/control/ExternalControl.cpp:329
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "channel %1"
+msgstr "canal %1"
+
+#: ../src/engine/control/ExternalControl.cpp:331
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "CC %1 · %2"
+msgstr "CC %1 · %2"
+
+#: ../src/engine/control/ExternalControl.cpp:332
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Program %1 · %2"
+msgstr "Programa %1 · %2"
+
+#: ../src/engine/control/ExternalControl.cpp:333
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Note %1 (%2) · %3"
+msgstr "Nota %1 (%2) · %3"
+
+#: ../src/engine/control/ExternalControl.cpp:464
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Could not listen on port %1: %2"
+msgstr "Não é possível escutar na porta %1: %2"
+
+#: ../src/engine/control/ExternalControl.cpp:481
+msgctxt "ExternalControl|"
+msgid "Malformed packet ignored"
+msgstr "Pacote malformado ignorado"
+
+#: ../src/engine/control/ExternalControl.cpp:756
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Note on %1 (%2) · ch %3 · %4"
+msgstr "Nota on %1 (%2) · can %3 · %4"
+
+#: ../src/engine/control/ExternalControl.cpp:763
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Note off %1 (%2) · ch %3"
+msgstr "Nota off %1 (%2) · can %3"
+
+#: ../src/engine/control/ExternalControl.cpp:766
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "CC %1 · ch %2 · %3"
+msgstr "CC %1 · can %2 · %3"
+
+#: ../src/engine/control/ExternalControl.cpp:768
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Program %1 · ch %2"
+msgstr "Programa %1 · can %2"
+
+#: ../src/engine/control/ExternalControl.cpp:785
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "%1 → learned"
+msgstr "%1 → aprendido"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:29
+msgctxt "ExternalControlTab|"
+msgid "Selected channel"
+msgstr "Canal selecionado"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:32 ../src/qml2/dialogs/ExternalControlTab.qml:36 ../src/qml2/dialogs/ExternalControlTab.qml:40
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:32
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Channel %1"
+msgstr "Canal %1"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:48
+msgctxt "ExternalControlTab|"
+msgid "OSC"
+msgstr "OSC"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:52 ../src/qml2/dialogs/ExternalControlTab.qml:56
+msgctxt "ExternalControlTab|"
+msgid "Receive OSC"
+msgstr "Receber OSC"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:53
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Listening on %1:%2. Type this address and port in the lighting desk or the OSC app."
+msgstr "A escutar em %1:%2. Introduza este endereço e esta porta na mesa de luz ou na app de OSC."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:53
+msgctxt "ExternalControlTab|"
+msgid "A lighting desk, a tablet (TouchOSC, Open Stage Control) or another program can fire cues and control channels over the network."
+msgstr "Uma mesa de luz, um tablet (TouchOSC, Open Stage Control) ou outro programa podem disparar cues e controlar canais pela rede."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:62
+msgctxt "ExternalControlTab|"
+msgid "Port"
+msgstr "Porta"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:75 ../src/qml2/dialogs/ExternalControlTab.qml:79
+msgctxt "ExternalControlTab|"
+msgid "Send state"
+msgstr "Enviar o estado"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:76
+msgctxt "ExternalControlTab|"
+msgid "Sends the cue in standby, the active preset and the state of each channel, so the desk or the tablet can show them."
+msgstr "Envia o cue em espera, o preset ativo e o estado de cada canal, para que a mesa ou o tablet os mostrem."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:86
+msgctxt "ExternalControlTab|"
+msgid "Destination"
+msgstr "Destino"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:87
+msgctxt "ExternalControlTab|"
+msgid "Leave the address empty to reply to the device that sent the last message."
+msgstr "Deixe o endereço vazio para responder ao dispositivo que enviou a última mensagem."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:94
+msgctxt "ExternalControlTab|"
+msgid "Last sender"
+msgstr "Último remetente"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:95
+msgctxt "ExternalControlTab|"
+msgid "Destination address"
+msgstr "Endereço de destino"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:118
+msgctxt "ExternalControlTab|"
+msgid "Addresses (numbers start at 1)"
+msgstr "Endereços (os números começam em 1)"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Previous cue to standby"
+msgstr "Cue anterior em espera"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "GO from cue 3"
+msgstr "GO a partir do cue 3"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Select preset 2"
+msgstr "Selecionar o preset 2"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Stop all · panic"
+msgstr "Parar tudo · pânico"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Also pause, stop, toggle, fadein, fadeout, select"
+msgstr "Também pause, stop, toggle, fadein, fadeout, select"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Also solo, pfl · no value toggles, 1/0 sets"
+msgstr "Também solo, pfl · sem valor alterna, 1/0 define"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Volume in dB · fader takes 0–1"
+msgstr "Volume em dB · fader aceita 0–1"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Master volume in dB · fader takes 0–1"
+msgstr "Volume master em dB · fader aceita 0–1"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:152
+msgctxt "ExternalControlTab|"
+msgid "MIDI"
+msgstr "MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:157 ../src/qml2/dialogs/ExternalControlTab.qml:161
+msgctxt "ExternalControlTab|"
+msgid "Receive MIDI"
+msgstr "Receber MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:158
+msgctxt "ExternalControlTab|"
+msgid "This build of Luma has no MIDI support (ALSA was not found)."
+msgstr "Esta compilação do Luma não tem MIDI (ALSA não encontrado)."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:158
+msgctxt "ExternalControlTab|"
+msgid "Pedals, pads and fader controllers. Notes, CC and program changes can fire any action below."
+msgstr "Pedais, pads e controladores de faders. Notas, CC e mudanças de programa podem disparar qualquer ação abaixo."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:168
+msgctxt "ExternalControlTab|"
+msgid "Source"
+msgstr "Origem"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:173
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Connected to %n source(s)."
+msgid_plural "Connected to %n source(s)."
+msgstr[0] "Ligado a %n origem."
+msgstr[1] "Ligado a %n origens."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:175
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Waiting for “%1”. It connects by itself when plugged in."
+msgstr "À espera de «%1». Liga-se sozinho quando for conectado."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:176
+msgctxt "ExternalControlTab|"
+msgid "No MIDI device found."
+msgstr "Nenhum dispositivo MIDI encontrado."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:183
+msgctxt "ExternalControlTab|"
+msgid "MIDI source"
+msgstr "Origem MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:189
+msgctxt "ExternalControlTab|"
+msgid "All sources"
+msgstr "Todas as origens"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:199
+msgctxt "ExternalControlTab|"
+msgid "Search for MIDI devices"
+msgstr "Procurar dispositivos MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:214
+msgctxt "ExternalControlTab|"
+msgid "Assignments"
+msgstr "Atribuições"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:221
+msgctxt "ExternalControlTab|"
+msgid "Add"
+msgstr "Adicionar"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:234
+msgctxt "ExternalControlTab|"
+msgid "No assignments. Add one and press the pedal, pad or button you want to use."
+msgstr "Sem atribuições. Adicione uma e prima o pedal, pad ou botão que quer usar."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:256
+msgctxt "ExternalControlTab|"
+msgid "Press a control…"
+msgstr "Prima um controlo…"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:257
+msgctxt "ExternalControlTab|"
+msgid "MIDI message · click to learn"
+msgstr "Mensagem MIDI · clique para aprender"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:260
+msgctxt "ExternalControlTab|"
+msgid "Click and press the control on the MIDI device"
+msgstr "Clique e prima o controlo no dispositivo MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:272
+msgctxt "ExternalControlTab|"
+msgid "Action"
+msgstr "Ação"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:290
+msgctxt "ExternalControlTab|"
+msgid "Target"
+msgstr "Destino"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:306
+msgctxt "ExternalControlTab|"
+msgid "Remove assignment"
+msgstr "Remover atribuição"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:314
+msgctxt "ExternalControlTab|"
+msgid "Faders only act after reaching the current volume, so the level never jumps when you touch them."
+msgstr "Os faders só atuam depois de alcançarem o volume atual, assim o nível nunca salta ao tocá-los."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:327
+msgctxt "ExternalControlTab|"
+msgid "Received messages"
+msgstr "Mensagens recebidas"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:332
+msgctxt "ExternalControlTab|"
+msgid "Clear"
+msgstr "Limpar"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:379
+msgctxt "ExternalControlTab|"
+msgid "ignored"
+msgstr "ignorado"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:387
+msgctxt "ExternalControlTab|"
+msgid "Nothing received yet."
+msgstr "Ainda nada recebido."
+
 msgctxt "FadeModes|"
 msgid "Linear"
 msgstr "Linear"
@@ -1765,6 +2187,21 @@ msgctxt "MasterBar|"
 msgid "AUX / PFL · %1"
 msgstr "AUX / PFL · %1"
 
+#: ../src/engine/control/MidiInput.cpp:57
+msgctxt "MidiInput|"
+msgid "The ALSA MIDI sequencer is not available."
+msgstr "O sequenciador MIDI do ALSA não está disponível."
+
+#: ../src/engine/control/MidiInput.cpp:68
+msgctxt "MidiInput|"
+msgid "Could not create the MIDI input port."
+msgstr "Não foi possível criar a porta de entrada MIDI."
+
+#: ../src/engine/control/MidiInput.cpp:220
+msgctxt "MidiInput|"
+msgid "This build of Luma has no MIDI support (ALSA was not found)."
+msgstr "Esta compilação do Luma não tem MIDI (ALSA não encontrado)."
+
 msgctxt "MissingTracksDialog|"
 msgid "Missing tracks"
 msgstr "Faixas em falta"
@@ -2062,6 +2499,11 @@ msgstr "Atalhos"
 msgctxt "PreferencesDialog|"
 msgid "Project"
 msgstr "Projeto"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:32
+msgctxt "PreferencesDialog|"
+msgid "External control"
+msgstr "Controlo externo"
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:51
 msgctxt "PreferencesDialog|"

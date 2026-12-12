@@ -11,6 +11,8 @@
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
+#include "dsp/FaderLaw.h"
+
 #include <array>
 
 namespace ui {
@@ -22,8 +24,7 @@ class DbScale final : public QObject
     QML_SINGLETON
 
 public:
-    static constexpr std::array<float, 7> k_Marks { 6.0f,   0.0f,   -6.0f, -12.0f,
-                                                    -24.0f, -48.0f, -96.0f };
+    static constexpr std::array<float, 7> k_Marks = dsp::fader::k_Marks;
 
     using QObject::QObject;
 

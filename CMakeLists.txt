@@ -17,7 +17,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # --- Dependencias ---
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Network)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # Los .qml del módulo viven en varios subdirectorios (qml/, components/,
@@ -31,6 +31,12 @@ pkg_check_modules(SNDFILE    REQUIRED IMPORTED_TARGET GLOBAL sndfile)
 pkg_check_modules(MPG123     REQUIRED IMPORTED_TARGET GLOBAL libmpg123)
 pkg_check_modules(SOUNDTOUCH REQUIRED IMPORTED_TARGET GLOBAL soundtouch)
 pkg_check_modules(SOXR       REQUIRED IMPORTED_TARGET GLOBAL soxr)
+# Entrada MIDI por el secuenciador ALSA (opcional: sin ella Luma se compila sin
+# MIDI y lo indica en Preferencias). alsa-lib-devel / libasound2-dev / alsa-lib.
+pkg_check_modules(ALSA IMPORTED_TARGET GLOBAL alsa)
+if(NOT ALSA_FOUND)
+    message(WARNING "ALSA (alsa-lib) not found: Luma will be built without MIDI input.")
+endif()
 
 # --- Biblioteca del motor/negocio (reutilizada por app y tests) ---
 add_library(mixer_engine STATIC
@@ -52,6 +58,9 @@ add_library(mixer_engine STATIC
     src/engine/cues/CueList.cpp
     src/engine/UndoManager.cpp
     src/engine/control/ControlCommands.cpp
+    src/engine/control/ExternalControl.cpp
+    src/engine/control/MidiInput.cpp
+    src/engine/control/OscCodec.cpp
     src/engine/backend/AudioFileDecoder.cpp
     src/engine/backend/DecodeService.cpp
     src/engine/backend/PortAudioBackend.cpp
@@ -64,11 +73,15 @@ add_library(mixer_engine STATIC
 set_target_properties(mixer_engine PROPERTIES AUTOMOC ON)
 target_include_directories(mixer_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/engine)
 target_link_libraries(mixer_engine
-    PUBLIC  Qt6::Core Qt6::Gui Qt6::Qml
+    PUBLIC  Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network
     PRIVATE PkgConfig::PORTAUDIO PkgConfig::SNDFILE PkgConfig::MPG123 PkgConfig::SOUNDTOUCH
             PkgConfig::SOXR
 )
 target_compile_options(mixer_engine PRIVATE -Wall -Wextra -Wpedantic)
+if(ALSA_FOUND)
+    target_link_libraries(mixer_engine PRIVATE PkgConfig::ALSA)
+    target_compile_definitions(mixer_engine PRIVATE LUMA_HAVE_ALSA)
+endif()
 # Metatipos del motor: los usa el registro declarativo de QML de la app
 # (src/QmlTypes.h, QML_FOREIGN).
 qt_extract_metatypes(mixer_engine)

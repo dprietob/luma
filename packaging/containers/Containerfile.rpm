@@ -27,4 +27,5 @@ RUN dnf install -y \
         mpg123-devel \
         soundtouch-devel \
         soxr-devel \
+        alsa-lib-devel \
     && dnf clean all

@@ -10,6 +10,9 @@ finish-args:
   - --socket=fallback-x11
   - --device=dri
   - --socket=pulseaudio
+  # Control externo: OSC por la red y MIDI por el secuenciador ALSA (/dev/snd/seq).
+  - --share=network
+  - --device=all
   - --filesystem=home
 
 cleanup:

@@ -44,6 +44,15 @@ TestCase {
         property real committedValue: -1
         onCommitted: v => committedValue = v
     }
+    LNumberField {
+        id: bigNum
+        y: 215
+        value: 4096
+        decimals: 0
+        maximum: 65535
+        property real committedValue: -1
+        onCommitted: v => committedValue = v
+    }
     LTabBar {
         id: tabs
         y: 240
@@ -98,6 +107,14 @@ TestCase {
         keyClick(Qt.Key_9);
         keyClick(Qt.Key_Return);
         compare(num.committedValue, 10);
+    }
+
+    // Miles sin separador: salir del campo sin tocarlo no debe cambiar el valor.
+    function test_number_field_keeps_thousands() {
+        verify(bigNum.text.indexOf(Qt.locale().groupSeparator) < 0 || Qt.locale().groupSeparator === "");
+        bigNum.forceActiveFocus();
+        keyClick(Qt.Key_Return);
+        compare(bigNum.committedValue, 4096);
     }
 
     function test_tabs() {

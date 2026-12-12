@@ -15,10 +15,16 @@ LTextField {
     implicitWidth: 92
     horizontalAlignment: TextInput.AlignRight
     rightPadding: unit.length > 0 ? 10 + unitLabel.implicitWidth + 4 : 10
-    text: Number(field.value).toLocaleString(Qt.locale(), "f", field.decimals)
+    text: field.format(field.value)
     inputMethodHints: Qt.ImhFormattedNumbersOnly
     validator: RegularExpressionValidator {
         regularExpression: /^[-−]?\d*([.,]\d*)?$/
+    }
+
+    // Sin separador de miles: «4.096» o «4,096» se volvería a leer como decimal.
+    function format(v) {
+        const loc = Qt.locale();
+        return Number(v).toLocaleString(loc, "f", field.decimals).split(loc.groupSeparator).join("");
     }
 
     function commit() {
@@ -28,7 +34,7 @@ LTextField {
         field.committed(v);
         // Vuelve a seguir a `value` (una asignación directa rompería el enlace y el
         // campo dejaría de reflejar cambios de fuera, p. ej. al cambiar de nodo).
-        field.text = Qt.binding(() => Number(field.value).toLocaleString(Qt.locale(), "f", field.decimals));
+        field.text = Qt.binding(() => field.format(field.value));
     }
     onEditingFinished: commit()
 

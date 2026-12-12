@@ -25,6 +25,8 @@ Luma lets you:
 - Save up to 10 presets (scenes) and switch between them instantly
 - Automate playback with node-graph flows: chain channels with triggers and
   crossfades for hands-free sequences
+- Fire cues and control channels from a lighting desk, a tablet or a MIDI
+  controller (OSC and MIDI, see [External control](#external-control))
 - Keep your work in portable projects, with imported tracks copied alongside so
   nothing breaks if you move or rename the originals
 
@@ -46,8 +48,42 @@ Luma works with local projects. Each project is a self-contained folder with a
 copied. Track paths are stored relative to the project, so a project folder is
 fully portable — move it or back it up and it just works. App preferences such
 as window size, audio cache size and recent projects are stored natively with
-QSettings. There are no accounts and no online services; nothing leaves your
-computer.
+QSettings. There are no accounts and no online services. Luma only uses the
+network if you turn on OSC control in Preferences, and then it only talks to
+the devices on your network that send it messages or that you choose.
+
+## External control
+
+Preferences › External control lets other equipment drive Luma. Everything they
+send goes through the same commands as the keyboard and the interface.
+
+**OSC** (UDP, port 8000 by default). Numbers start at 1. Buttons that send 1 on
+press and 0 on release act only on press.
+
+| Address | Action |
+|---|---|
+| `/luma/go`, `/luma/back` | GO, previous cue to standby |
+| `/luma/cue/<n>/go`, `/luma/cue/<n>` | GO from cue *n*, put cue *n* in standby |
+| `/luma/preset/<n>` | Select preset *n* |
+| `/luma/stop`, `/luma/panic`, `/luma/cancel` | Stop all, panic, cancel pending cues |
+| `/luma/channel/<n>/play` | Also `pause`, `stop`, `toggle`, `fadein`, `fadeout`, `select` |
+| `/luma/channel/<n>/mute` | Also `solo`, `pfl`; no value toggles, `1`/`0` sets |
+| `/luma/channel/<n>/volume <dB>` | Channel volume; `…/fader <0–1>` uses the fader travel |
+| `/luma/master/volume <dB>` | Master volume; `/luma/master/fader <0–1>` |
+| `/luma/channel/next`, `/luma/channel/previous` | Change the selected channel |
+| `/luma/ping`, `/luma/refresh` | Replies `/luma/pong`; resends the whole state |
+
+With *Send state* on, Luma sends `/luma/standby <n> <name>`, `/luma/preset <n>
+<name>`, `/luma/channel/<n>/name`, `…/playing <0|1>`, `…/fader <0–1>` and
+`/luma/master/fader` whenever they change, to the chosen address or to the last
+device that sent a message.
+
+**MIDI** (ALSA sequencer). Luma appears as the *Luma* client. Choose a source or
+listen to all of them; a device that is unplugged and plugged back in reconnects
+by itself. Each assignment links a note, a CC or a program change to an action;
+click the message and press the control to learn it. Channel actions can target
+the selected channel. CC faders pick up the current volume before acting, so
+the level never jumps.
 
 ## Installing
 
@@ -118,7 +154,8 @@ flatpak run io.github.dprietob.luma
 
 Luma needs a C++17 compiler, CMake >= 3.21, Ninja, **Qt >= 6.8** (Qt Quick and
 Qt SVG) and the development files of PortAudio, libsndfile, libmpg123,
-SoundTouch and libsoxr.
+SoundTouch, libsoxr and ALSA (alsa-lib, for MIDI input; without it Luma builds
+without MIDI).
 
 Install the dependencies for your distribution:
 
@@ -129,20 +166,23 @@ sudo apt install build-essential cmake ninja-build pkg-config \
     qt6-svg-plugins qml6-module-qtquick-controls qml6-module-qtquick-dialogs \
     qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtqml-models \
     qml6-module-qtquick-window qml6-module-qttest \
-    portaudio19-dev libsndfile1-dev libmpg123-dev libsoundtouch-dev libsoxr-dev
+    portaudio19-dev libsndfile1-dev libmpg123-dev libsoundtouch-dev libsoxr-dev \
+    libasound2-dev
 ```
 
 ```shell
 # Fedora 42+
 sudo dnf install gcc-c++ cmake ninja-build pkgconf-pkg-config \
     qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools qt6-qtsvg \
-    qt6-linguist portaudio-devel libsndfile-devel mpg123-devel soundtouch-devel soxr-devel
+    qt6-linguist portaudio-devel libsndfile-devel mpg123-devel soundtouch-devel soxr-devel \
+    alsa-lib-devel
 ```
 
 ```shell
 # Arch Linux
 sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative \
-    qt6-svg qt6-shadertools qt6-tools portaudio libsndfile mpg123 soundtouch libsoxr
+    qt6-svg qt6-shadertools qt6-tools portaudio libsndfile mpg123 soundtouch libsoxr \
+    alsa-lib
 ```
 
 Then configure, build and run:

@@ -12,6 +12,7 @@
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QTimer>
 #include <QTranslator>
 #include <QtQml>
@@ -76,6 +77,10 @@ int main(int argc, char* argv[])
         std::make_unique<ControlCommands>(audioEngine.get(), presetManager.get(), cueList.get(),
                                           flowManager.get(), undoManager.get());
     sessionManager->setCueList(cueList.get());
+    QSettings externalSettings;
+    auto externalControl =
+        std::make_unique<ExternalControl>(controlCommands.get(), audioEngine.get(),
+                                          presetManager.get(), cueList.get(), &externalSettings);
     sessionManager->setAudioEngine(audioEngine.get());
 
     auto translator = std::make_unique<QTranslator>();
@@ -132,6 +137,8 @@ int main(int argc, char* argv[])
     CueListForeign::s_instance = cueList.get();
     ControlCommandsForeign::s_instance = controlCommands.get();
     UndoManagerForeign::s_instance = undoManager.get();
+    ExternalControlForeign::s_instance = externalControl.get();
+    externalControl->start();
 
     QQmlApplicationEngine engine;
 
