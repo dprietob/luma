@@ -9,6 +9,8 @@ Item {
     signal editRequested(string flowId)
 
     function createFlow() {
+        if (ControlCommands.showMode)
+            return;
         panel.editRequested(ControlCommands.createFlow());
     }
 
@@ -26,6 +28,7 @@ Item {
                 compact: true
                 iconPath: Icons.plus
                 text: qsTr("Flow")
+                enabled: !ControlCommands.showMode
                 accessibleName: qsTr("New flow")
                 onClicked: panel.createFlow()
             }
@@ -76,7 +79,7 @@ Item {
                     id: hover
                 }
                 TapHandler {
-                    onDoubleTapped: if (!item.isRunning)
+                    onDoubleTapped: if (!item.isRunning && !ControlCommands.showMode)
                         panel.editRequested(item.modelData.id)
                 }
                 RowLayout {
@@ -123,7 +126,7 @@ Item {
                         iconSize: 14
                         implicitWidth: 28
                         accessibleName: qsTr("Flow options")
-                        enabled: !item.isRunning
+                        enabled: !item.isRunning && !ControlCommands.showMode
                         onClicked: menu.popup()
                         LMenu {
                             id: menu

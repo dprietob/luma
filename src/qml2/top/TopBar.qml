@@ -15,6 +15,7 @@ Rectangle {
     signal preferencesRequested(int tab)
     signal projectsRequested
     signal saveRequested
+    signal showModeToggleRequested
 
     Timer {
         interval: 500
@@ -226,7 +227,7 @@ Rectangle {
         LButton {
             variant: "tertiary"
             iconPath: Icons.undo
-            enabled: UndoManager.canUndo
+            enabled: UndoManager.canUndo && !ControlCommands.showMode
             accessibleName: UndoManager.canUndo ? qsTr("Undo %1").arg(UndoManager.undoText) : qsTr("Undo")
             ToolTip.visible: hovered
             ToolTip.text: accessibleName
@@ -235,7 +236,7 @@ Rectangle {
         LButton {
             variant: "tertiary"
             iconPath: Icons.redo
-            enabled: UndoManager.canRedo
+            enabled: UndoManager.canRedo && !ControlCommands.showMode
             accessibleName: UndoManager.canRedo ? qsTr("Redo %1").arg(UndoManager.redoText) : qsTr("Redo")
             ToolTip.visible: hovered
             ToolTip.text: accessibleName
@@ -250,6 +251,18 @@ Rectangle {
             onClicked: bar.preferencesRequested(1)
         }
 
+        // Modo función: bloquea la edición durante la función.
+        LButton {
+            variant: ControlCommands.showMode ? "primary" : "tertiary"
+            iconPath: ControlCommands.showMode ? Icons.lock : Icons.unlock
+            text: ControlCommands.showMode ? qsTr("Show mode") : ""
+            accessibleName: ControlCommands.showMode ? qsTr("Leave show mode (%1)").arg((AppSettings.shortcutsRevision, AppSettings.shortcut("showMode"))) : qsTr("Show mode: lock editing (%1)").arg((AppSettings.shortcutsRevision, AppSettings.shortcut("showMode")))
+            ToolTip.visible: hovered
+            ToolTip.delay: 500
+            ToolTip.text: accessibleName
+            onClicked: bar.showModeToggleRequested()
+        }
+
         PanicButton {}
 
         WindowButtons {
@@ -260,8 +273,9 @@ Rectangle {
     Rectangle {
         anchors.bottom: parent.bottom
         width: parent.width
-        height: 1
-        color: Theme.border
+        // En modo función, una línea de acento en toda la cabecera.
+        height: ControlCommands.showMode ? 2 : 1
+        color: ControlCommands.showMode ? Theme.accent : Theme.border
     }
 
     LDialog {

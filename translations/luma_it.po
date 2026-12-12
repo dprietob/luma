@@ -68,6 +68,11 @@ msgctxt "AppSettings|"
 msgid "Redo"
 msgstr "Ripeti"
 
+#: ../src/engine/AppSettings.cpp:53
+msgctxt "AppSettings|"
+msgid "Show mode (lock editing)"
+msgstr "Modalità spettacolo (blocca la modifica)"
+
 #: ../src/engine/AppSettings.cpp:50
 msgctxt "AppSettings|"
 msgid "Save project"
@@ -218,6 +223,11 @@ msgstr "EQ"
 msgctxt "ChannelPanel|"
 msgid "Region"
 msgstr "Regione"
+
+#: ../src/qml2/panels/ChannelPanel.qml:97
+msgctxt "ChannelPanel|"
+msgid "Show mode: settings are locked"
+msgstr "Modalità spettacolo: impostazioni bloccate"
 
 #: ../src/qml2/panels/ChannelPanel.qml:86
 msgctxt "ChannelPanel|"
@@ -1064,6 +1074,12 @@ msgstr "Indietro (%1)"
 msgctxt "CuePanel|"
 msgid "Fire the next cue"
 msgstr "Avvia il cue successivo"
+
+#: ../src/qml2/cues/CuePanel.qml:247
+#, qt-format
+msgctxt "CuePanel|"
+msgid "%1 fires the next cue · show mode"
+msgstr "%1 avvia il cue successivo · modalità spettacolo"
 
 #: ../src/qml2/cues/CuePanel.qml:221
 #, qt-format
@@ -2087,6 +2103,26 @@ msgctxt "LibraryPanel|"
 msgid "Save"
 msgstr "Salva"
 
+#: ../src/qml2/Main.qml:39
+msgctxt "Main|"
+msgid "Show mode: editing is locked"
+msgstr "Modalità spettacolo: modifica bloccata"
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Leave show mode?"
+msgstr "Uscire dalla modalità spettacolo?"
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Editing will be unlocked: regions, effects, cues, flows and assignments can be changed again."
+msgstr "La modifica verrà sbloccata: regioni, effetti, cue, flussi e assegnazioni potranno essere cambiati di nuovo."
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Unlock"
+msgstr "Sblocca"
+
 #: ../src/qml2/Main.qml:33
 msgctxt "Main|"
 msgid "Project saved"
@@ -2101,6 +2137,47 @@ msgstr "Decidi prima se recuperare il salvataggio automatico."
 msgctxt "Main|"
 msgid "The project could not be saved."
 msgstr "Impossibile salvare il progetto."
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Close Luma during the show?"
+msgstr "Chiudere Luma durante lo spettacolo?"
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Show mode is on. Closing Luma stops all the audio."
+msgstr "La modalità spettacolo è attiva. Chiudere Luma ferma tutto l'audio."
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Close Luma"
+msgstr "Chiudi Luma"
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Close the project during the show?"
+msgstr "Chiudere il progetto durante lo spettacolo?"
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Show mode is on. Closing the project stops all the audio."
+msgstr "La modalità spettacolo è attiva. Chiudere il progetto ferma tutto l'audio."
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Close project"
+msgstr "Chiudi progetto"
+
+#: ../src/qml2/Main.qml:136
+#, qt-format
+msgctxt "Main|"
+msgid "Show mode: editing is locked (%1 to unlock)"
+msgstr "Modalità spettacolo: modifica bloccata (%1 per sbloccare)"
+
+#: ../src/qml2/Main.qml:141
+msgctxt "Main|"
+msgid "Stay in show mode"
+msgstr "Resta in modalità spettacolo"
 
 #: ../src/qml2/Main.qml:108
 #, qt-format
@@ -2133,6 +2210,26 @@ msgstr "Recupera"
 msgctxt "Main|"
 msgid "Discard"
 msgstr "Scarta"
+
+#: ../src/qml2/Main.qml:229
+msgctxt "Main|"
+msgid "Create a project during the show?"
+msgstr "Creare un progetto durante lo spettacolo?"
+
+#: ../src/qml2/Main.qml:229 ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Show mode is on. Opening another project stops all the audio."
+msgstr "La modalità spettacolo è attiva. Aprire un altro progetto ferma tutto l'audio."
+
+#: ../src/qml2/Main.qml:229 ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Continue"
+msgstr "Continua"
+
+#: ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Open a project during the show?"
+msgstr "Aprire un progetto durante lo spettacolo?"
 
 #: ../src/qml2/master/MasterBar.qml:24
 msgctxt "MasterBar|"
@@ -2623,6 +2720,26 @@ msgctxt "PreferencesDialog|"
 msgid "Open the last project on startup"
 msgstr "Apri l'ultimo progetto all'avvio"
 
+#: ../src/qml2/dialogs/PreferencesDialog.qml:171
+msgctxt "PreferencesDialog|"
+msgid "Show"
+msgstr "Spettacolo"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:175
+msgctxt "PreferencesDialog|"
+msgid "Minimum time between two GOs"
+msgstr "Tempo minimo tra due GO"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:176
+msgctxt "PreferencesDialog|"
+msgid "A second GO that arrives sooner is ignored: double presses, bouncing pedals or two controls at once. 0 turns the protection off."
+msgstr "Un secondo GO che arriva prima viene ignorato: doppie pressioni, pedali che rimbalzano o due controlli insieme. 0 disattiva la protezione."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:184
+msgctxt "PreferencesDialog|"
+msgid "Minimum time between two GOs in milliseconds"
+msgstr "Tempo minimo tra due GO in millisecondi"
+
 #: ../src/qml2/dialogs/PreferencesDialog.qml:164
 msgctxt "PreferencesDialog|"
 msgid "Click a shortcut and press the new keys. Esc cancels."
@@ -2642,6 +2759,11 @@ msgstr "Scorciatoia per %1"
 msgctxt "PreferencesDialog|"
 msgid "Restore default shortcut"
 msgstr "Ripristina la scorciatoia predefinita"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:265
+msgctxt "PreferencesDialog|"
+msgid "Show mode is on: project settings are locked."
+msgstr "La modalità spettacolo è attiva: le impostazioni del progetto sono bloccate."
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:233
 msgctxt "PreferencesDialog|"
@@ -2990,6 +3112,23 @@ msgstr "Ripeti"
 msgctxt "TopBar|"
 msgid "Preferences"
 msgstr "Preferenze"
+
+#: ../src/qml2/top/TopBar.qml:258
+msgctxt "TopBar|"
+msgid "Show mode"
+msgstr "Modalità spettacolo"
+
+#: ../src/qml2/top/TopBar.qml:259
+#, qt-format
+msgctxt "TopBar|"
+msgid "Leave show mode (%1)"
+msgstr "Esci dalla modalità spettacolo (%1)"
+
+#: ../src/qml2/top/TopBar.qml:259
+#, qt-format
+msgctxt "TopBar|"
+msgid "Show mode: lock editing (%1)"
+msgstr "Modalità spettacolo: blocca la modifica (%1)"
 
 #: ../src/qml2/top/TopBar.qml:244
 #, qt-format

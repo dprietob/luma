@@ -59,6 +59,7 @@ Rectangle {
     }
     DragHandler {
         id: drag
+        enabled: !ControlCommands.showMode
         target: proxy
         onActiveChanged: {
             if (active) {
@@ -156,20 +157,24 @@ Rectangle {
         id: menu
         LMenuItem {
             text: qsTr("Bind to channel…")
+            enabled: !ControlCommands.showMode
             onTriggered: Qt.callLater(() => row.bindRequested(row.filePath, 0, 0))
         }
         LMenuItem {
             text: qsTr("Tags…")
+            enabled: !ControlCommands.showMode
             onTriggered: row.tagsRequested(row.filePath, row.tags || [])
         }
         LMenuItem {
             text: row.normalize ? qsTr("Stop normalizing loudness") : qsTr("Normalize loudness")
+            enabled: !ControlCommands.showMode
             onTriggered: ControlCommands.setNormalize(row.filePath, !row.normalize)
         }
         MenuSeparator {}
         LMenuItem {
             text: qsTr("Remove")
             danger: true
+            enabled: !ControlCommands.showMode
             onTriggered: row.removeRequested(row.filePath, row.fileName)
         }
     }

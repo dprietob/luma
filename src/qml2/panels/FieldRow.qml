@@ -15,7 +15,7 @@ RowLayout {
         Text {
             Layout.fillWidth: true
             text: row.label
-            color: Theme.text
+            color: row.enabled ? Theme.text : Theme.textMuted
             font.pixelSize: Theme.fontBase
             wrapMode: Text.WordWrap
         }

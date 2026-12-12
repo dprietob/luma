@@ -22,6 +22,8 @@ class AppSettings final : public QObject
                    FINAL)
     // Ley de panorama: 0 = potencia constante (2.0), 1 = balance (Luma 1.0).
     Q_PROPERTY(int panLaw READ panLaw WRITE setPanLaw NOTIFY panLawChanged FINAL)
+    // Intervalo mínimo entre dos GO (ms; 0 = sin protección).
+    Q_PROPERTY(int goGuardMs READ goGuardMs WRITE setGoGuardMs NOTIFY goGuardMsChanged FINAL)
     Q_PROPERTY(bool openLastOnStartup READ openLastOnStartup WRITE setOpenLastOnStartup NOTIFY
                    openLastOnStartupChanged FINAL)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged FINAL)
@@ -40,6 +42,8 @@ public:
     [[nodiscard]] int audioCacheMB() const;
     [[nodiscard]] int panLaw() const;
     void setPanLaw(int value);
+    [[nodiscard]] int goGuardMs() const;
+    void setGoGuardMs(int ms);
     [[nodiscard]] bool openLastOnStartup() const;
     [[nodiscard]] bool lightTheme() const;
     void setLightTheme(bool light);
@@ -78,6 +82,7 @@ signals:
     void windowMaximizedChanged();
     void audioCacheMBChanged();
     void panLawChanged();
+    void goGuardMsChanged();
     void openLastOnStartupChanged();
     void lightThemeChanged();
     void framelessChanged();

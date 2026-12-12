@@ -41,6 +41,7 @@ ColumnLayout {
             }
             RowLayout {
                 spacing: Theme.s2
+                enabled: !ControlCommands.showMode
                 LButton {
                     compact: true
                     text: settings.channel.hasTrack ? qsTr("Change…") : qsTr("Choose file")
@@ -62,6 +63,7 @@ ColumnLayout {
     }
     FieldRow {
         Layout.fillWidth: true
+        enabled: !ControlCommands.showMode
         label: qsTr("Send to AUX output")
         hint: qsTr("The channel plays on the auxiliary output instead of the main one.")
         LSwitch {
@@ -96,6 +98,7 @@ ColumnLayout {
     }
     FieldRow {
         Layout.fillWidth: true
+        enabled: !ControlCommands.showMode
         label: qsTr("Duration")
         LNumberField {
             value: settings.channel.fadeSeconds
@@ -109,11 +112,13 @@ ColumnLayout {
     }
     FadeCurvePicker {
         Layout.fillWidth: true
+        enabled: !ControlCommands.showMode
         mode: settings.channel.fadeMode
         onSelected: mode => ControlCommands.setFadeMode(settings.channel.id, mode)
     }
     FieldRow {
         Layout.fillWidth: true
+        enabled: !ControlCommands.showMode
         label: qsTr("Fade in to")
         hint: qsTr("Level the fade in reaches.")
         LNumberField {
@@ -128,6 +133,7 @@ ColumnLayout {
     }
     FieldRow {
         Layout.fillWidth: true
+        enabled: !ControlCommands.showMode
         label: qsTr("Fade out to")
         hint: qsTr("At −∞ the channel stops when the fade ends.")
         LNumberField {

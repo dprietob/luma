@@ -28,6 +28,7 @@ Item {
                 compact: true
                 iconPath: Icons.plus
                 text: qsTr("Cue")
+                enabled: !ControlCommands.showMode
                 accessibleName: qsTr("Add cue")
                 onClicked: {
                     const id = ControlCommands.addCue({
@@ -120,7 +121,8 @@ Item {
                 }
                 TapHandler {
                     onTapped: ControlCommands.setCueStandby(row.index)
-                    onDoubleTapped: editor.openFor(row.index)
+                    onDoubleTapped: if (!ControlCommands.showMode)
+                        editor.openFor(row.index)
                 }
 
                 RowLayout {
@@ -133,6 +135,8 @@ Item {
                     Item {
                         Layout.fillHeight: true
                         implicitWidth: 18
+                        enabled: !ControlCommands.showMode
+                        opacity: enabled ? 1 : 0.35
                         LIcon {
                             anchors.centerIn: parent
                             path: Icons.drag
@@ -240,7 +244,7 @@ Item {
         }
         Text {
             Layout.fillWidth: true
-            text: qsTr("%1 fires the next cue · double-click to edit").arg((AppSettings.shortcutsRevision, AppSettings.shortcut("go")))
+            text: ControlCommands.showMode ? qsTr("%1 fires the next cue · show mode").arg((AppSettings.shortcutsRevision, AppSettings.shortcut("go"))) : qsTr("%1 fires the next cue · double-click to edit").arg((AppSettings.shortcutsRevision, AppSettings.shortcut("go")))
             color: Theme.textMuted
             font.pixelSize: Theme.fontSmall
             horizontalAlignment: Text.AlignHCenter

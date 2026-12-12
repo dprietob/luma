@@ -3,6 +3,8 @@
 
 #include "AppSettings.h"
 
+#include <algorithm>
+
 #include <QCoreApplication>
 #include <QKeySequence>
 #include <QPair>
@@ -47,6 +49,9 @@ QVector<ShortcutCommand> shortcutCommands()
           QStringLiteral("Ctrl+Z") },
         { QStringLiteral("redo"), QCoreApplication::translate("AppSettings", "Redo"),
           QStringLiteral("Ctrl+Shift+Z") },
+        { QStringLiteral("showMode"),
+          QCoreApplication::translate("AppSettings", "Show mode (lock editing)"),
+          QStringLiteral("Ctrl+L") },
         { QStringLiteral("saveProject"), QCoreApplication::translate("AppSettings", "Save project"),
           QStringLiteral("Ctrl+S") },
         { QStringLiteral("go"), QCoreApplication::translate("AppSettings", "GO (next cue)"),
@@ -99,6 +104,8 @@ constexpr char k_WindowHeight[] = "window/height";
 constexpr char k_WindowMaximized[] = "window/maximized";
 constexpr char k_AudioCacheMB[] = "audio/cacheMB";
 constexpr char k_PanLaw[] = "audio/panLaw";
+constexpr char k_GoGuardMs[] = "show/goGuardMs";
+constexpr int k_DefaultGoGuardMs = 300;
 constexpr char k_OpenLastOnStartup[] = "startup/openLast";
 constexpr char k_Language[] = "ui/language";
 constexpr char k_LastProject[] = "project/last";
@@ -145,6 +152,20 @@ void AppSettings::setPanLaw(int value)
     if (law == panLaw()) return;
     m_settings.setValue(QLatin1String(k_PanLaw), law);
     emit panLawChanged();
+}
+
+int AppSettings::goGuardMs() const
+{
+    return std::clamp(m_settings.value(QLatin1String(k_GoGuardMs), k_DefaultGoGuardMs).toInt(), 0,
+                      5000);
+}
+
+void AppSettings::setGoGuardMs(int ms)
+{
+    ms = std::clamp(ms, 0, 5000);
+    if (ms == goGuardMs()) return;
+    m_settings.setValue(QLatin1String(k_GoGuardMs), ms);
+    emit goGuardMsChanged();
 }
 
 bool AppSettings::lightTheme() const

@@ -166,6 +166,25 @@ LDialog {
                         onToggled: AppSettings.openLastOnStartup = checked
                     }
                 }
+                LSectionTitle {
+                    Layout.topMargin: Theme.s3
+                    text: qsTr("Show")
+                }
+                FieldRow {
+                    Layout.fillWidth: true
+                    label: qsTr("Minimum time between two GOs")
+                    hint: qsTr("A second GO that arrives sooner is ignored: double presses, bouncing pedals or two controls at once. 0 turns the protection off.")
+                    LNumberField {
+                        value: AppSettings.goGuardMs
+                        decimals: 0
+                        minimum: 0
+                        maximum: 2000
+                        unit: "ms"
+                        implicitWidth: 110
+                        accessibleName: qsTr("Minimum time between two GOs in milliseconds")
+                        onCommitted: v => AppSettings.goGuardMs = Math.round(v)
+                    }
+                }
             }
 
             // --- Atajos ---
@@ -241,14 +260,14 @@ LDialog {
             ColumnLayout {
                 spacing: Theme.s4
                 Text {
-                    visible: !ProjectManager.hasProject
+                    visible: !ProjectManager.hasProject || ControlCommands.showMode
                     Layout.fillWidth: true
-                    text: qsTr("Open a project to change these settings.")
+                    text: ControlCommands.showMode ? qsTr("Show mode is on: project settings are locked.") : qsTr("Open a project to change these settings.")
                     color: Theme.textSecondary
                 }
                 FieldRow {
                     Layout.fillWidth: true
-                    enabled: ProjectManager.hasProject
+                    enabled: ProjectManager.hasProject && !ControlCommands.showMode
                     label: qsTr("Number of channels")
                     hint: qsTr("Between 1 and 40 · applies to every preset. Removing channels unbinds their tracks.")
                     LNumberField {
@@ -270,7 +289,7 @@ LDialog {
                 }
                 FieldRow {
                     Layout.fillWidth: true
-                    enabled: ProjectManager.hasProject
+                    enabled: ProjectManager.hasProject && !ControlCommands.showMode
                     label: qsTr("Preset crossfade")
                     hint: qsTr("Channels that change track fade out over this time; the ones that keep their track glide to the new volume. Saved with the project.")
                     LNumberField {

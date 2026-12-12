@@ -79,6 +79,28 @@ Rectangle {
             color: Theme.border
         }
 
+        // Modo función: los ajustes se ven pero no se editan.
+        RowLayout {
+            visible: ControlCommands.showMode && panel.channel !== null
+            Layout.fillWidth: true
+            Layout.leftMargin: Theme.s4
+            Layout.rightMargin: Theme.s4
+            Layout.topMargin: Theme.s2
+            spacing: Theme.s2
+            LIcon {
+                path: Icons.lock
+                size: 13
+                color: Theme.accentText
+            }
+            Text {
+                Layout.fillWidth: true
+                text: qsTr("Show mode: settings are locked")
+                color: Theme.accentText
+                font.pixelSize: Theme.fontSmall
+                elide: Text.ElideRight
+            }
+        }
+
         Text {
             visible: panel.channel === null
             Layout.fillWidth: true
@@ -124,6 +146,7 @@ Rectangle {
             implicitHeight: e.implicitHeight + 2 * Theme.s4
             EffectsEditor {
                 id: e
+                enabled: !ControlCommands.showMode
                 x: Theme.s4
                 y: Theme.s4
                 width: parent.width - 2 * Theme.s4
@@ -139,6 +162,7 @@ Rectangle {
             implicitHeight: q.implicitHeight + 2 * Theme.s4
             EqEditor {
                 id: q
+                enabled: !ControlCommands.showMode
                 x: Theme.s4
                 y: Theme.s4
                 width: parent.width - 2 * Theme.s4
@@ -153,6 +177,7 @@ Rectangle {
             implicitHeight: r.implicitHeight + 2 * Theme.s4
             RegionEditor {
                 id: r
+                enabled: !ControlCommands.showMode
                 x: Theme.s4
                 y: Theme.s4
                 width: parent.width - 2 * Theme.s4

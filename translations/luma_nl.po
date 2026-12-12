@@ -68,6 +68,11 @@ msgctxt "AppSettings|"
 msgid "Redo"
 msgstr "Opnieuw"
 
+#: ../src/engine/AppSettings.cpp:53
+msgctxt "AppSettings|"
+msgid "Show mode (lock editing)"
+msgstr "Showmodus (bewerken vergrendelen)"
+
 #: ../src/engine/AppSettings.cpp:50
 msgctxt "AppSettings|"
 msgid "Save project"
@@ -218,6 +223,11 @@ msgstr "EQ"
 msgctxt "ChannelPanel|"
 msgid "Region"
 msgstr "Bereik"
+
+#: ../src/qml2/panels/ChannelPanel.qml:97
+msgctxt "ChannelPanel|"
+msgid "Show mode: settings are locked"
+msgstr "Showmodus: instellingen vergrendeld"
 
 #: ../src/qml2/panels/ChannelPanel.qml:86
 msgctxt "ChannelPanel|"
@@ -1064,6 +1074,12 @@ msgstr "Terug (%1)"
 msgctxt "CuePanel|"
 msgid "Fire the next cue"
 msgstr "Volgende cue starten"
+
+#: ../src/qml2/cues/CuePanel.qml:247
+#, qt-format
+msgctxt "CuePanel|"
+msgid "%1 fires the next cue · show mode"
+msgstr "%1 start de volgende cue · showmodus"
 
 #: ../src/qml2/cues/CuePanel.qml:221
 #, qt-format
@@ -2087,6 +2103,26 @@ msgctxt "LibraryPanel|"
 msgid "Save"
 msgstr "Opslaan"
 
+#: ../src/qml2/Main.qml:39
+msgctxt "Main|"
+msgid "Show mode: editing is locked"
+msgstr "Showmodus: bewerken is vergrendeld"
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Leave show mode?"
+msgstr "Showmodus verlaten?"
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Editing will be unlocked: regions, effects, cues, flows and assignments can be changed again."
+msgstr "Bewerken wordt ontgrendeld: regio's, effecten, cues, flows en toewijzingen kunnen weer worden gewijzigd."
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Unlock"
+msgstr "Ontgrendelen"
+
 #: ../src/qml2/Main.qml:33
 msgctxt "Main|"
 msgid "Project saved"
@@ -2101,6 +2137,47 @@ msgstr "Beslis eerst of je de automatische back-up wilt herstellen."
 msgctxt "Main|"
 msgid "The project could not be saved."
 msgstr "Het project kon niet worden opgeslagen."
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Close Luma during the show?"
+msgstr "Luma sluiten tijdens de show?"
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Show mode is on. Closing Luma stops all the audio."
+msgstr "Showmodus staat aan. Luma sluiten stopt alle audio."
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Close Luma"
+msgstr "Luma sluiten"
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Close the project during the show?"
+msgstr "Project sluiten tijdens de show?"
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Show mode is on. Closing the project stops all the audio."
+msgstr "Showmodus staat aan. Het project sluiten stopt alle audio."
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Close project"
+msgstr "Project sluiten"
+
+#: ../src/qml2/Main.qml:136
+#, qt-format
+msgctxt "Main|"
+msgid "Show mode: editing is locked (%1 to unlock)"
+msgstr "Showmodus: bewerken vergrendeld (%1 om te ontgrendelen)"
+
+#: ../src/qml2/Main.qml:141
+msgctxt "Main|"
+msgid "Stay in show mode"
+msgstr "In showmodus blijven"
 
 #: ../src/qml2/Main.qml:108
 #, qt-format
@@ -2133,6 +2210,26 @@ msgstr "Herstellen"
 msgctxt "Main|"
 msgid "Discard"
 msgstr "Verwerpen"
+
+#: ../src/qml2/Main.qml:229
+msgctxt "Main|"
+msgid "Create a project during the show?"
+msgstr "Een project maken tijdens de show?"
+
+#: ../src/qml2/Main.qml:229 ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Show mode is on. Opening another project stops all the audio."
+msgstr "Showmodus staat aan. Een ander project openen stopt alle audio."
+
+#: ../src/qml2/Main.qml:229 ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Continue"
+msgstr "Doorgaan"
+
+#: ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Open a project during the show?"
+msgstr "Een project openen tijdens de show?"
 
 #: ../src/qml2/master/MasterBar.qml:24
 msgctxt "MasterBar|"
@@ -2623,6 +2720,26 @@ msgctxt "PreferencesDialog|"
 msgid "Open the last project on startup"
 msgstr "Laatste project openen bij opstarten"
 
+#: ../src/qml2/dialogs/PreferencesDialog.qml:171
+msgctxt "PreferencesDialog|"
+msgid "Show"
+msgstr "Show"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:175
+msgctxt "PreferencesDialog|"
+msgid "Minimum time between two GOs"
+msgstr "Minimale tijd tussen twee GO's"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:176
+msgctxt "PreferencesDialog|"
+msgid "A second GO that arrives sooner is ignored: double presses, bouncing pedals or two controls at once. 0 turns the protection off."
+msgstr "Een tweede GO die eerder komt wordt genegeerd: dubbel drukken, stuiterende pedalen of twee bedieningen tegelijk. 0 schakelt de bescherming uit."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:184
+msgctxt "PreferencesDialog|"
+msgid "Minimum time between two GOs in milliseconds"
+msgstr "Minimale tijd tussen twee GO's in milliseconden"
+
 #: ../src/qml2/dialogs/PreferencesDialog.qml:164
 msgctxt "PreferencesDialog|"
 msgid "Click a shortcut and press the new keys. Esc cancels."
@@ -2642,6 +2759,11 @@ msgstr "Sneltoets voor %1"
 msgctxt "PreferencesDialog|"
 msgid "Restore default shortcut"
 msgstr "Standaardsneltoets herstellen"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:265
+msgctxt "PreferencesDialog|"
+msgid "Show mode is on: project settings are locked."
+msgstr "Showmodus staat aan: projectinstellingen zijn vergrendeld."
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:233
 msgctxt "PreferencesDialog|"
@@ -2990,6 +3112,23 @@ msgstr "Opnieuw"
 msgctxt "TopBar|"
 msgid "Preferences"
 msgstr "Voorkeuren"
+
+#: ../src/qml2/top/TopBar.qml:258
+msgctxt "TopBar|"
+msgid "Show mode"
+msgstr "Showmodus"
+
+#: ../src/qml2/top/TopBar.qml:259
+#, qt-format
+msgctxt "TopBar|"
+msgid "Leave show mode (%1)"
+msgstr "Showmodus verlaten (%1)"
+
+#: ../src/qml2/top/TopBar.qml:259
+#, qt-format
+msgctxt "TopBar|"
+msgid "Show mode: lock editing (%1)"
+msgstr "Showmodus: bewerken vergrendelen (%1)"
 
 #: ../src/qml2/top/TopBar.qml:244
 #, qt-format

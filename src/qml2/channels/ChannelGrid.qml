@@ -30,6 +30,11 @@ Item {
         function onSelectedChannelChanged() {
             area.ensureVisible(ControlCommands.selectedChannel);
         }
+        // Al entrar en modo función se sale del modo edición.
+        function onShowModeChanged() {
+            if (ControlCommands.showMode)
+                area.editMode = false;
+        }
     }
 
     ColumnLayout {
@@ -59,6 +64,7 @@ Item {
                 text: qsTr("Edit mode")
                 checkable: true
                 checked: area.editMode
+                enabled: !ControlCommands.showMode
                 onToggled: area.editMode = checked
             }
         }

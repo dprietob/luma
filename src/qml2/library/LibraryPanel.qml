@@ -13,6 +13,8 @@ Item {
     property string tagFilter: ""
     property int sortMode: 0 // 0 nombre, 1 duración, 2 formato
     function openImport() {
+        if (ControlCommands.showMode)
+            return;
         importDialog.open();
     }
 
@@ -110,6 +112,7 @@ Item {
                 accessibleName: qsTr("Add files")
                 ToolTip.visible: hovered
                 ToolTip.text: qsTr("Add files")
+                enabled: !ControlCommands.showMode
                 onClicked: importDialog.open()
             }
         }
@@ -212,6 +215,7 @@ Item {
                     anchors.horizontalCenter: parent.horizontalCenter
                     variant: "primary"
                     text: qsTr("Add files")
+                    enabled: !ControlCommands.showMode
                     onClicked: importDialog.open()
                 }
             }
@@ -223,6 +227,7 @@ Item {
     // Archivos soltados desde el gestor de archivos.
     DropArea {
         anchors.fill: parent
+        enabled: !ControlCommands.showMode
         keys: ["text/uri-list"]
         onDropped: drop => {
             for (let i = 0; i < drop.urls.length; ++i)

@@ -28,6 +28,37 @@ ApplicationWindow {
     readonly property bool shortcutsOn: !AppSettings.capturing && ProjectManager.hasProject && !ProjectManager.loading
     readonly property bool keysOn: shortcutsOn && !typing
 
+    // --- Modo función ---
+    // Acción pendiente de confirmar al salir del modo función (cerrar, abrir…).
+    property var afterShowExit: null
+    property bool closeConfirmed: false
+    // El editor de flujos está abierto (no se entra en modo función desde él).
+    property bool flowEditorOpen: false
+
+    function toggleShowMode() {
+        if (!ControlCommands.showMode) {
+            ControlCommands.showMode = true;
+            toast.show(qsTr("Show mode: editing is locked"), false);
+            return;
+        }
+        root.confirmLeaveShow(qsTr("Leave show mode?"), qsTr("Editing will be unlocked: regions, effects, cues, flows and assignments can be changed again."), qsTr("Unlock"), null);
+    }
+    // Ejecuta fn; en modo función, antes pide confirmación y sale del modo.
+    function guardShow(title, message, acceptText, fn) {
+        if (!ControlCommands.showMode) {
+            fn();
+            return;
+        }
+        root.confirmLeaveShow(title, message, acceptText, fn);
+    }
+    function confirmLeaveShow(title, message, acceptText, fn) {
+        root.afterShowExit = fn;
+        showExitDialog.title = title;
+        showExitDialog.message = message;
+        showExitDialog.acceptText = acceptText;
+        showExitDialog.open();
+    }
+
     function saveProject() {
         if (ProjectManager.save())
             toast.show(qsTr("Project saved"), false);
@@ -43,7 +74,16 @@ ApplicationWindow {
         if (AppSettings.windowMaximized)
             root.showMaximized();
     }
-    onClosing: {
+    onClosing: close => {
+        // Cerrar Luma en plena función: solo tras confirmarlo.
+        if (ControlCommands.showMode && !root.closeConfirmed) {
+            close.accepted = false;
+            root.confirmLeaveShow(qsTr("Close Luma during the show?"), qsTr("Show mode is on. Closing Luma stops all the audio."), qsTr("Close Luma"), () => {
+                root.closeConfirmed = true;
+                root.close();
+            });
+            return;
+        }
         AppSettings.windowMaximized = root.visibility === Window.Maximized;
         if (root.visibility !== Window.Maximized) {
             AppSettings.windowWidth = root.width;
@@ -73,6 +113,10 @@ ApplicationWindow {
         Workspace {
             onPreferencesRequested: tab => preferences.openTab(tab)
             onSaveRequested: root.saveProject()
+            onShowModeToggleRequested: root.toggleShowMode()
+            onEditingFlowChanged: root.flowEditorOpen = editingFlow !== ""
+            Component.onDestruction: root.flowEditorOpen = false
+            onCloseProjectRequested: root.guardShow(qsTr("Close the project during the show?"), qsTr("Show mode is on. Closing the project stops all the audio."), qsTr("Close project"), () => ProjectManager.closeProject())
         }
     }
 
@@ -88,6 +132,25 @@ ApplicationWindow {
         function onErrorOccurred(message) {
             toast.show(message, true);
         }
+    }
+    Connections {
+        target: ControlCommands
+        // Una edición que llega en modo función (teclado, OSC, mesa…).
+        function onRejectedInShowMode(name) {
+            toast.show(qsTr("Show mode: editing is locked (%1 to unlock)").arg(AppSettings.shortcut("showMode")), true);
+        }
+    }
+    LDialog {
+        id: showExitDialog
+        rejectText: qsTr("Stay in show mode")
+        onAccepted: {
+            ControlCommands.showMode = false;
+            const fn = root.afterShowExit;
+            root.afterShowExit = null;
+            if (fn)
+                fn();
+        }
+        onRejected: root.afterShowExit = null
     }
     Rectangle {
         id: loadingToast
@@ -167,12 +230,12 @@ ApplicationWindow {
     Shortcut {
         sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("newProject"))
         enabled: !AppSettings.capturing
-        onActivated: newProject.openWith(12)
+        onActivated: root.guardShow(qsTr("Create a project during the show?"), qsTr("Show mode is on. Opening another project stops all the audio."), qsTr("Continue"), () => newProject.openWith(12))
     }
     Shortcut {
         sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("openProject"))
         enabled: !AppSettings.capturing
-        onActivated: openDialog.open()
+        onActivated: root.guardShow(qsTr("Open a project during the show?"), qsTr("Show mode is on. Opening another project stops all the audio."), qsTr("Continue"), () => openDialog.open())
     }
     Shortcut {
         sequence: (AppSettings.shortcutsRevision, AppSettings.shortcut("preferences"))
@@ -189,11 +252,13 @@ ApplicationWindow {
     }
     Act {
         action: "addTrack"
+        enabled: root.shortcutsOn && !ControlCommands.showMode
         onActivated: if (screen.item && screen.item.addTrack)
             screen.item.addTrack()
     }
     Act {
         action: "newFlow"
+        enabled: root.shortcutsOn && !ControlCommands.showMode
         onActivated: if (screen.item && screen.item.newFlow)
             screen.item.newFlow()
     }
@@ -207,17 +272,23 @@ ApplicationWindow {
         onActivated: ControlCommands.panic()
     }
     Act {
+        action: "showMode"
+        // No desde el editor de flujos: se perdería el borrador.
+        enabled: root.shortcutsOn && !root.flowEditorOpen
+        onActivated: root.toggleShowMode()
+    }
+    Act {
         action: "saveProject"
         onActivated: root.saveProject()
     }
     Act {
         action: "undo"
-        enabled: root.shortcutsOn && !root.typing
+        enabled: root.shortcutsOn && !root.typing && !ControlCommands.showMode
         onActivated: ControlCommands.execute("undo")
     }
     Act {
         action: "redo"
-        enabled: root.shortcutsOn && !root.typing
+        enabled: root.shortcutsOn && !root.typing && !ControlCommands.showMode
         onActivated: ControlCommands.execute("redo")
     }
     Act {

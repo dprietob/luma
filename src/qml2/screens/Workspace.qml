@@ -12,6 +12,8 @@ Item {
     property string editingFlow: ""
     signal preferencesRequested(int tab)
     signal saveRequested
+    signal showModeToggleRequested
+    signal closeProjectRequested
 
     function openPanel(channelId, tab) {
         ControlCommands.selectChannel(channelId);
@@ -42,8 +44,9 @@ Item {
         TopBar {
             Layout.fillWidth: true
             onPreferencesRequested: tab => ws.preferencesRequested(tab)
-            onProjectsRequested: ProjectManager.closeProject()
+            onProjectsRequested: ws.closeProjectRequested()
             onSaveRequested: ws.saveRequested()
+            onShowModeToggleRequested: ws.showModeToggleRequested()
         }
 
         RowLayout {

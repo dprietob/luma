@@ -14,6 +14,7 @@
 // guardar, crear), que no son acciones de la mezcla.
 
 #include <QColor>
+#include <QElapsedTimer>
 #include <QObject>
 #include <QString>
 #include <QUrl>
@@ -37,6 +38,12 @@ class ControlCommands final : public QObject
     // Canal seleccionado (−1: ninguno); la mesa y los atajos actúan sobre él.
     Q_PROPERTY(int selectedChannel READ selectedChannel NOTIFY selectedChannelChanged FINAL)
     Q_PROPERTY(UndoManager* undo READ undoManager CONSTANT FINAL)
+    // Modo función: solo se aceptan las acciones de directo (transporte, faders,
+    // mute/solo/PFL, presets, GO, flujos, pánico). Todo lo que edita el proyecto
+    // se rechaza venga de donde venga (interfaz, teclado, OSC, MIDI, mesa).
+    Q_PROPERTY(bool showMode READ showMode WRITE setShowMode NOTIFY showModeChanged FINAL)
+    // Intervalo mínimo entre dos GO aceptados (0: sin protección).
+    Q_PROPERTY(int goGuardMs READ goGuardMs WRITE setGoGuardMs NOTIFY goGuardMsChanged FINAL)
 
 public:
     ControlCommands(AudioEngine* engine, PresetManager* presets, CueList* cues, FlowManager* flows,
@@ -44,6 +51,10 @@ public:
 
     [[nodiscard]] int selectedChannel() const;
     [[nodiscard]] UndoManager* undoManager() const;
+    [[nodiscard]] bool showMode() const;
+    void setShowMode(bool on);
+    [[nodiscard]] int goGuardMs() const;
+    void setGoGuardMs(int ms);
 
     // --- Transporte (no entra en el historial) ---
     Q_INVOKABLE bool play(int channel);
@@ -163,10 +174,18 @@ signals:
     void selectedChannelChanged();
     // Tras cada acción aceptada, con su nombre (registro, pruebas, mesa).
     void commandExecuted(const QString& name);
+    void showModeChanged();
+    void goGuardMsChanged();
+    // Acción de edición rechazada por estar en modo función.
+    void rejectedInShowMode(const QString& name);
+    // GO ignorado por llegar antes del intervalo mínimo.
+    void goIgnored();
 
 private:
     [[nodiscard]] AudioChannel* channel(int id) const;
     bool done(const char* name);
+    // true (y avisa) si la acción está bloqueada por el modo función.
+    bool locked(const char* name);
     bool changeChannel(int id, const char* property, const QVariant& value, const QString& text,
                        const char* name, bool merge = false);
     bool changeEffects(int id, const QString& text, const QString& mergeKey, const char* name,
@@ -184,4 +203,7 @@ private:
     FlowManager* m_flows;
     UndoManager* m_undo;
     int m_selected { -1 };
+    bool m_showMode { false };
+    int m_goGuardMs { 0 };
+    QElapsedTimer m_lastGo;
 };

@@ -11,6 +11,8 @@ Rectangle {
 
     required property var channel
     property bool editMode: false
+    // Modo función: se toca el transporte y los faders, no la configuración.
+    readonly property bool locked: ControlCommands.showMode
     readonly property bool selected: ControlCommands.selectedChannel === strip.channel.id
     readonly property bool flowActive: FlowManager.activeChannels.indexOf(strip.channel.id) >= 0
     readonly property var tl: strip.channel.timeline
@@ -130,7 +132,7 @@ Rectangle {
                     font.weight: Font.DemiBold
                     elide: Text.ElideRight
                     TapHandler {
-                        onDoubleTapped: nameBox.editing = true
+                        onDoubleTapped: nameBox.editing = !strip.locked
                     }
                 }
                 Row {
@@ -140,9 +142,11 @@ Rectangle {
                         dot: false
                         tone: Theme.textSecondary
                         TapHandler {
+                            enabled: !strip.locked
                             onTapped: ControlCommands.setAux(strip.channel.id, !strip.channel.aux)
                         }
                         HoverHandler {
+                            enabled: !strip.locked
                             cursorShape: Qt.PointingHandCursor
                         }
                     }
@@ -261,6 +265,7 @@ Rectangle {
                 }
                 LButton {
                     visible: strip.channel.loadState !== 1
+                    enabled: !strip.locked
                     compact: true
                     variant: "secondary"
                     text: strip.channel.loadState === 3 ? qsTr("Relocate file…") : qsTr("Choose file")
@@ -279,7 +284,7 @@ Rectangle {
             progress: strip.running ? strip.channel.progress : strip.startFraction
             regionStart: strip.tl && strip.tl.regionEnabled && strip.tl.hasStart ? strip.tl.start : -1
             regionEnd: strip.tl && strip.tl.regionEnabled && strip.tl.hasEnd ? strip.tl.end : -1
-            regionEditable: true
+            regionEditable: !strip.locked
             bars: 40
             playedColor: strip.hasColor ? strip.channel.color : Theme.fading
             pendingColor: Theme.borderActive
@@ -560,6 +565,7 @@ Rectangle {
     DropArea {
         id: trackDrop
         anchors.fill: parent
+        enabled: !strip.locked
         keys: ["trackFile", "text/uri-list"]
         onDropped: drop => {
             if (drop.source && drop.source.filePath !== undefined) {
@@ -599,24 +605,28 @@ Rectangle {
         id: contextMenu
         LMenuItem {
             text: qsTr("Bind track…")
+            enabled: !strip.locked
             onTriggered: trackDialog.open()
         }
         LMenuItem {
             text: qsTr("Unbind channel")
-            enabled: strip.channel.hasTrack
+            enabled: strip.channel.hasTrack && !strip.locked
             onTriggered: ControlCommands.unbindChannel(strip.channel.id)
         }
         MenuSeparator {}
         LMenuItem {
             text: qsTr("Rename")
+            enabled: !strip.locked
             onTriggered: nameBox.editing = true
         }
         LMenuItem {
             text: qsTr("Set color…")
+            enabled: !strip.locked
             onTriggered: colorDialog.open()
         }
         LMenuItem {
             text: qsTr("Reset color")
+            enabled: !strip.locked
             onTriggered: ControlCommands.resetChannelColor(strip.channel.id)
         }
         MenuSeparator {}

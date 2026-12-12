@@ -121,6 +121,7 @@ Rectangle {
         }
         TapHandler {
             acceptedButtons: Qt.RightButton
+            enabled: !ControlCommands.showMode
             onTapped: {
                 sel.menuTarget = chip.presetIndex;
                 presetMenu.popup();

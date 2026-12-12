@@ -48,6 +48,34 @@ AudioChannel* ControlCommands::channel(int id) const
     return id >= 0 && id < m_engine->channelCount() ? m_engine->channelAt(id) : nullptr;
 }
 
+bool ControlCommands::locked(const char* name)
+{
+    if (!m_showMode) return false;
+    qCDebug(lcCommands) << name << "rejected: show mode";
+    emit rejectedInShowMode(QString::fromLatin1(name));
+    return true;
+}
+
+bool ControlCommands::showMode() const { return m_showMode; }
+
+void ControlCommands::setShowMode(bool on)
+{
+    if (on == m_showMode) return;
+    m_showMode = on;
+    qCDebug(lcCommands) << (on ? "show mode on" : "show mode off");
+    emit showModeChanged();
+}
+
+int ControlCommands::goGuardMs() const { return m_goGuardMs; }
+
+void ControlCommands::setGoGuardMs(int ms)
+{
+    ms = std::clamp(ms, 0, 5000);
+    if (ms == m_goGuardMs) return;
+    m_goGuardMs = ms;
+    emit goGuardMsChanged();
+}
+
 bool ControlCommands::done(const char* name)
 {
     qCDebug(lcCommands) << name;
@@ -295,6 +323,7 @@ bool ControlCommands::selectPreset(int index)
 
 bool ControlCommands::renamePreset(int index, const QString& name)
 {
+    if (locked("renamePreset")) return false;
     if (index < 0 || index >= PresetManager::k_PresetCount) return false;
     const QString before = m_presets->presetName(index);
     m_undo->apply(
@@ -305,6 +334,7 @@ bool ControlCommands::renamePreset(int index, const QString& name)
 
 bool ControlCommands::resetPresetColor(int index)
 {
+    if (locked("resetPresetColor")) return false;
     if (index < 0 || index >= PresetManager::k_PresetCount) return false;
     const QColor before = m_presets->presetColor(index);
     m_undo->apply(
@@ -315,6 +345,7 @@ bool ControlCommands::resetPresetColor(int index)
 
 bool ControlCommands::setPresetColor(int index, const QColor& color)
 {
+    if (locked("setPresetColor")) return false;
     if (index < 0 || index >= PresetManager::k_PresetCount || !color.isValid()) return false;
     const QColor before = m_presets->presetColor(index);
     m_undo->apply(
@@ -325,6 +356,7 @@ bool ControlCommands::setPresetColor(int index, const QColor& color)
 
 bool ControlCommands::setPresetCrossfade(double seconds)
 {
+    if (locked("setPresetCrossfade")) return false;
     if (seconds < 0.0) return false;
     m_presets->setCrossfadeSeconds(seconds);
     return done("setPresetCrossfade");
@@ -334,7 +366,15 @@ bool ControlCommands::setPresetCrossfade(double seconds)
 
 bool ControlCommands::go()
 {
+    // Protección del GO: un segundo GO demasiado pronto (doble pulsación, un
+    // pedal que rebota, la mesa y el teclado a la vez) se ignora.
+    if (m_goGuardMs > 0 && m_lastGo.isValid() && m_lastGo.elapsed() < m_goGuardMs) {
+        qCDebug(lcCommands) << "go ignored: too soon";
+        emit goIgnored();
+        return false;
+    }
     if (!m_cues || !m_cues->go()) return false;
+    m_lastGo.start();
     return done("go");
 }
 
@@ -382,6 +422,7 @@ bool ControlCommands::changeCues(const QString& text, const char* name,
 
 QString ControlCommands::addCue(const QVariantMap& data, int index)
 {
+    if (locked("addCue")) return {};
     QString id;
     changeCues(tr("Add cue"), "addCue", [&]() {
         id = m_cues->addCue(data, index);
@@ -392,16 +433,19 @@ QString ControlCommands::addCue(const QVariantMap& data, int index)
 
 bool ControlCommands::updateCue(const QString& id, const QVariantMap& data)
 {
+    if (locked("updateCue")) return false;
     return changeCues(tr("Edit cue"), "updateCue", [&]() { return m_cues->updateCue(id, data); });
 }
 
 bool ControlCommands::removeCue(const QString& id)
 {
+    if (locked("removeCue")) return false;
     return changeCues(tr("Remove cue"), "removeCue", [&]() { return m_cues->removeCue(id); });
 }
 
 bool ControlCommands::moveCue(int from, int to)
 {
+    if (locked("moveCue")) return false;
     return changeCues(tr("Move cue"), "moveCue", [&]() { return m_cues->moveCue(from, to); });
 }
 
@@ -437,6 +481,7 @@ bool ControlCommands::changeFlows(const QString& text, const char* name,
 
 QString ControlCommands::createFlow()
 {
+    if (locked("createFlow")) return {};
     QString id;
     changeFlows(tr("New flow"), "createFlow", [&]() {
         id = m_flows->createFlow();
@@ -447,6 +492,7 @@ QString ControlCommands::createFlow()
 
 bool ControlCommands::updateFlow(const QString& id, const QVariantMap& data)
 {
+    if (locked("updateFlow")) return false;
     return changeFlows(tr("Edit flow"), "updateFlow", [&]() {
         m_flows->updateFlow(id, data);
         return true;
@@ -455,6 +501,7 @@ bool ControlCommands::updateFlow(const QString& id, const QVariantMap& data)
 
 bool ControlCommands::renameFlow(const QString& id, const QString& name)
 {
+    if (locked("renameFlow")) return false;
     return changeFlows(tr("Rename flow"), "renameFlow", [&]() {
         m_flows->renameFlow(id, name);
         return true;
@@ -463,6 +510,7 @@ bool ControlCommands::renameFlow(const QString& id, const QString& name)
 
 bool ControlCommands::removeFlow(const QString& id)
 {
+    if (locked("removeFlow")) return false;
     return changeFlows(tr("Remove flow"), "removeFlow", [&]() {
         m_flows->removeFlow(id);
         return true;
@@ -492,17 +540,20 @@ bool ControlCommands::changeChannel(int id, const char* property, const QVariant
 
 bool ControlCommands::setChannelName(int id, const QString& name)
 {
+    if (locked("setChannelName")) return false;
     return changeChannel(id, "name", name, tr("Rename channel"), "setChannelName");
 }
 
 bool ControlCommands::setChannelColor(int id, const QColor& color)
 {
+    if (locked("setChannelColor")) return false;
     return color.isValid() &&
            changeChannel(id, "color", color, tr("Channel color"), "setChannelColor");
 }
 
 bool ControlCommands::resetChannelColor(int id)
 {
+    if (locked("resetChannelColor")) return false;
     return changeChannel(id, "color", AudioChannel::defaultColor(), tr("Channel color"),
                          "resetChannelColor");
 }
@@ -514,28 +565,33 @@ bool ControlCommands::setLoop(int id, bool loop)
 
 bool ControlCommands::setAux(int id, bool aux)
 {
+    if (locked("setAux")) return false;
     return changeChannel(id, "aux", aux, tr("AUX output"), "setAux");
 }
 
 bool ControlCommands::setFadeSeconds(int id, int seconds)
 {
+    if (locked("setFadeSeconds")) return false;
     return seconds >= 0 &&
            changeChannel(id, "fadeSeconds", seconds, tr("Fade time"), "setFadeSeconds", true);
 }
 
 bool ControlCommands::setFadeMode(int id, int mode)
 {
+    if (locked("setFadeMode")) return false;
     return changeChannel(id, "fadeMode", mode, tr("Fade curve"), "setFadeMode");
 }
 
 bool ControlCommands::setFadeMax(int id, double gain)
 {
+    if (locked("setFadeMax")) return false;
     return gain >= 0.0 && changeChannel(id, "fadeMax", static_cast<float>(gain),
                                         tr("Fade-in level"), "setFadeMax", true);
 }
 
 bool ControlCommands::setFadeMin(int id, double gain)
 {
+    if (locked("setFadeMin")) return false;
     return gain >= 0.0 && changeChannel(id, "fadeMin", static_cast<float>(gain),
                                         tr("Fade-out level"), "setFadeMin", true);
 }
@@ -564,6 +620,7 @@ bool ControlCommands::changeEffects(int id, const QString& text, const QString& 
 
 bool ControlCommands::setEffect(int id, const QString& property, const QVariant& value)
 {
+    if (locked("setEffect")) return false;
     AudioChannel* ch = channel(id);
     if (!ch) return false;
     const QByteArray prop = property.toLatin1();
@@ -577,6 +634,7 @@ bool ControlCommands::setEffect(int id, const QString& property, const QVariant&
 
 bool ControlCommands::setEqBand(int id, int band, double gainDb)
 {
+    if (locked("setEqBand")) return false;
     AudioChannel* ch = channel(id);
     if (!ch || band < 0 || band >= ch->effects()->eqBands().size()) return false;
     return changeEffects(
@@ -586,6 +644,7 @@ bool ControlCommands::setEqBand(int id, int band, double gainDb)
 
 bool ControlCommands::setChainOrder(int id, const QStringList& order)
 {
+    if (locked("setChainOrder")) return false;
     AudioChannel* ch = channel(id);
     if (!ch) return false;
     QStringList sorted = order;
@@ -599,6 +658,7 @@ bool ControlCommands::setChainOrder(int id, const QStringList& order)
 
 bool ControlCommands::resetEffect(int id, const QString& which)
 {
+    if (locked("resetEffect")) return false;
     static const std::array<std::pair<const char*, void (ChannelEffects::*)()>, 6> k_Resets { {
         { "reverb", &ChannelEffects::resetReverb },
         { "pitch", &ChannelEffects::resetPitch },
@@ -636,6 +696,7 @@ bool ControlCommands::changeRegion(int id, const QString& text, const char* name
 
 bool ControlCommands::setRegionStart(int id, double fraction)
 {
+    if (locked("setRegionStart")) return false;
     return changeRegion(id, tr("Region start"), "setRegionStart", [&](AudioChannel* c) {
         c->timeline()->setStart(std::clamp(fraction, 0.0, 1.0));
     });
@@ -643,6 +704,7 @@ bool ControlCommands::setRegionStart(int id, double fraction)
 
 bool ControlCommands::setRegionEnd(int id, double fraction)
 {
+    if (locked("setRegionEnd")) return false;
     return changeRegion(id, tr("Region end"), "setRegionEnd", [&](AudioChannel* c) {
         c->timeline()->setEnd(std::clamp(fraction, 0.0, 1.0));
     });
@@ -650,24 +712,28 @@ bool ControlCommands::setRegionEnd(int id, double fraction)
 
 bool ControlCommands::clearRegionStart(int id)
 {
+    if (locked("clearRegionStart")) return false;
     return changeRegion(id, tr("Region start"), "clearRegionStart",
                         [](AudioChannel* c) { c->timeline()->clearStart(); });
 }
 
 bool ControlCommands::clearRegionEnd(int id)
 {
+    if (locked("clearRegionEnd")) return false;
     return changeRegion(id, tr("Region end"), "clearRegionEnd",
                         [](AudioChannel* c) { c->timeline()->clearEnd(); });
 }
 
 bool ControlCommands::resetRegion(int id)
 {
+    if (locked("resetRegion")) return false;
     return changeRegion(id, tr("Reset region"), "resetRegion",
                         [](AudioChannel* c) { c->timeline()->reset(); });
 }
 
 bool ControlCommands::setRegionEnabled(int id, bool enabled)
 {
+    if (locked("setRegionEnabled")) return false;
     return changeRegion(id, tr("Region"), "setRegionEnabled",
                         [&](AudioChannel* c) { c->timeline()->setRegionEnabled(enabled); });
 }
@@ -676,6 +742,7 @@ bool ControlCommands::setRegionEnabled(int id, bool enabled)
 
 bool ControlCommands::bindTrack(int id, const QString& filePath)
 {
+    if (locked("bindTrack")) return false;
     AudioChannel* ch = channel(id);
     if (!ch || filePath.isEmpty()) return false;
     const QString before = ch->filePath();
@@ -694,11 +761,13 @@ bool ControlCommands::bindTrack(int id, const QString& filePath)
 
 bool ControlCommands::bindTrackUrl(int id, const QUrl& url)
 {
+    if (locked("bindTrackUrl")) return false;
     return url.isLocalFile() && bindTrack(id, url.toLocalFile());
 }
 
 bool ControlCommands::unbindChannel(int id)
 {
+    if (locked("unbindChannel")) return false;
     AudioChannel* ch = channel(id);
     if (!ch) return false;
     const QString before = ch->filePath();
@@ -713,6 +782,7 @@ bool ControlCommands::unbindChannel(int id)
 
 bool ControlCommands::setNormalize(const QString& filePath, bool normalize)
 {
+    if (locked("setNormalize")) return false;
     if (filePath.isEmpty()) return false;
     const bool before = m_library->normalizeOf(filePath);
     m_undo->apply(
@@ -724,6 +794,7 @@ bool ControlCommands::setNormalize(const QString& filePath, bool normalize)
 
 bool ControlCommands::setTrackTags(const QString& filePath, const QStringList& tags)
 {
+    if (locked("setTrackTags")) return false;
     if (filePath.isEmpty()) return false;
     const QStringList before = m_library->tagsOf(filePath);
     m_undo->apply(
@@ -746,6 +817,7 @@ bool ControlCommands::stopPreview()
 
 bool ControlCommands::unbindTrackEverywhere(const QString& filePath)
 {
+    if (locked("unbindTrackEverywhere")) return false;
     if (filePath.isEmpty()) return false;
     m_presets->unbindTrackEverywhere(filePath);
     m_undo->clear(); // las entradas que apuntaban a esa pista ya no son válidas
@@ -754,12 +826,14 @@ bool ControlCommands::unbindTrackEverywhere(const QString& filePath)
 
 bool ControlCommands::importTrackUrl(const QUrl& url)
 {
+    if (locked("importTrackUrl")) return false;
     if (!m_library->addFileFromUrl(url)) return false;
     return done("importTrackUrl");
 }
 
 bool ControlCommands::removeTrack(const QString& filePath)
 {
+    if (locked("removeTrack")) return false;
     if (!m_library->removeTrack(filePath)) return false;
     m_undo->clear();
     return done("removeTrack");
@@ -769,6 +843,7 @@ bool ControlCommands::removeTrack(const QString& filePath)
 
 bool ControlCommands::setChannelOrder(const QVariantList& order)
 {
+    if (locked("setChannelOrder")) return false;
     const QVariantList before = m_engine->channelOrder();
     m_engine->setChannelOrder(order);
     const QVariantList after = m_engine->channelOrder();
@@ -784,6 +859,7 @@ bool ControlCommands::setChannelOrder(const QVariantList& order)
 
 bool ControlCommands::setChannelCount(int count)
 {
+    if (locked("setChannelCount")) return false;
     if (count < AudioEngine::k_MinChannelCount || count > AudioEngine::k_MaxChannelCount)
         return false;
     m_engine->setChannelCount(count);
@@ -802,6 +878,7 @@ bool ControlCommands::setGridMode(bool grid)
 
 bool ControlCommands::undo()
 {
+    if (locked("undo")) return false;
     if (!m_undo->canUndo()) return false;
     m_undo->undo();
     return done("undo");
@@ -809,6 +886,7 @@ bool ControlCommands::undo()
 
 bool ControlCommands::redo()
 {
+    if (locked("redo")) return false;
     if (!m_undo->canRedo()) return false;
     m_undo->redo();
     return done("redo");

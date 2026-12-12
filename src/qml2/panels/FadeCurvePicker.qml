@@ -6,6 +6,7 @@ import QtQuick.Layouts
 // Selector de curva de fundido: una miniatura de cada curva de FadeModes.
 GridLayout {
     id: picker
+    opacity: enabled ? 1 : 0.5
     property int mode: 0
     signal selected(int mode)
     columns: 3

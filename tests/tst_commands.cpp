@@ -68,6 +68,9 @@ private slots:
     void liveMixing_shouldNotEnterHistory();
     void execute_shouldDispatchByName();
     void invalidArguments_shouldBeRejected();
+    void showMode_everyCommandShouldBeClassified();
+    void showMode_shouldBlockEditing_andAllowLive();
+    void goGuard_shouldIgnoreDoubleGo();
 };
 
 void TstCommands::qml_shouldNotMutateEngineDirectly()
@@ -333,6 +336,151 @@ void TstCommands::invalidArguments_shouldBeRejected()
     QVERIFY(!r.cmd.setEqBand(0, 99, 1.0));
     QVERIFY(!r.cmd.setChannelCount(0));
     QCOMPARE(r.undo.count(), 0);
+}
+
+// Acciones de directo: siguen funcionando en modo función. Cualquier acción
+// nueva debe añadirse aquí o bloquearse con locked() en ControlCommands.cpp.
+static const QStringList k_LiveCommands {
+    QStringLiteral("play"),
+    QStringLiteral("pause"),
+    QStringLiteral("stop"),
+    QStringLiteral("togglePlay"),
+    QStringLiteral("fadeIn"),
+    QStringLiteral("fadeOut"),
+    QStringLiteral("cancelFade"),
+    QStringLiteral("fade"),
+    QStringLiteral("setPlayhead"),
+    QStringLiteral("stopAll"),
+    QStringLiteral("panic"),
+    QStringLiteral("setVolume"),
+    QStringLiteral("setVolumeDb"),
+    QStringLiteral("nudgeVolumeDb"),
+    QStringLiteral("setPan"),
+    QStringLiteral("setMasterVolume"),
+    QStringLiteral("setMasterVolumeDb"),
+    QStringLiteral("mute"),
+    QStringLiteral("toggleMute"),
+    QStringLiteral("solo"),
+    QStringLiteral("toggleSolo"),
+    QStringLiteral("clearSolo"),
+    QStringLiteral("pfl"),
+    QStringLiteral("togglePfl"),
+    QStringLiteral("resetClip"),
+    QStringLiteral("selectChannel"),
+    QStringLiteral("selectNextChannel"),
+    QStringLiteral("selectPreviousChannel"),
+    QStringLiteral("selectPreset"),
+    QStringLiteral("go"),
+    QStringLiteral("back"),
+    QStringLiteral("cancelCues"),
+    QStringLiteral("setCueStandby"),
+    QStringLiteral("runFlow"),
+    QStringLiteral("stopFlow"),
+    QStringLiteral("previewTrack"),
+    QStringLiteral("stopPreview"),
+    QStringLiteral("setLoop"),
+    QStringLiteral("setGridMode"),
+    QStringLiteral("execute"),
+};
+
+void TstCommands::showMode_everyCommandShouldBeClassified()
+{
+    QFile file(QStringLiteral(COMMANDS_SOURCE));
+    QVERIFY(file.open(QIODevice::ReadOnly | QIODevice::Text));
+    const QString source = QString::fromUtf8(file.readAll());
+    const QMetaObject& mo = ControlCommands::staticMetaObject;
+    QStringList unclassified;
+    for (int i = mo.methodOffset(); i < mo.methodCount(); ++i) {
+        const QMetaMethod m = mo.method(i);
+        if (m.methodType() != QMetaMethod::Method || m.access() != QMetaMethod::Public) continue;
+        const QString name = QString::fromLatin1(m.name());
+        const bool guarded = source.contains(QStringLiteral("locked(\"%1\")").arg(name));
+        const bool live = k_LiveCommands.contains(name);
+        if (guarded == live) unclassified << name;
+    }
+    QVERIFY2(unclassified.isEmpty(), qPrintable(unclassified.join(QStringLiteral(", "))));
+}
+
+void TstCommands::showMode_shouldBlockEditing_andAllowLive()
+{
+    Rig r;
+    QVERIFY(r.cmd.bindTrack(0, makeFile(QStringLiteral("s1.wav"))));
+    QVERIFY(r.cmd.bindTrack(1, makeFile(QStringLiteral("s2.wav"))));
+    QTRY_VERIFY(r.ch(1)->isReady());
+    const QString cue1 = r.cmd.addCue(
+        { { QStringLiteral("action"), CueList::ActionPlay }, { QStringLiteral("channel"), 0 } });
+    r.cmd.addCue(
+        { { QStringLiteral("action"), CueList::ActionPlay }, { QStringLiteral("channel"), 1 } });
+    QVERIFY(r.cmd.setChannelName(0, QStringLiteral("Lluvia")));
+
+    QSignalSpy changed(&r.cmd, &ControlCommands::showModeChanged);
+    QSignalSpy rejected(&r.cmd, &ControlCommands::rejectedInShowMode);
+    r.cmd.setShowMode(true);
+    QVERIFY(r.cmd.showMode());
+    QCOMPARE(changed.count(), 1);
+
+    // Edición: rechazada y sin cambios.
+    QVERIFY(!r.cmd.setChannelName(0, QStringLiteral("Otro")));
+    QCOMPARE(r.ch(0)->name(), QStringLiteral("Lluvia"));
+    QVERIFY(r.cmd.addCue({ { QStringLiteral("action"), CueList::ActionStopAll } }).isEmpty());
+    QVERIFY(!r.cmd.removeCue(cue1));
+    QVERIFY(!r.cmd.moveCue(0, 1));
+    QCOMPARE(r.cues.count(), 2);
+    QVERIFY(!r.cmd.renamePreset(0, QStringLiteral("X")));
+    QVERIFY(!r.cmd.bindTrack(2, makeFile(QStringLiteral("s3.wav"))));
+    QVERIFY(r.ch(2)->filePath().isEmpty());
+    QVERIFY(!r.cmd.setEqBand(0, 0, 6.0));
+    QVERIFY(!r.cmd.setRegionStart(0, 0.2));
+    QVERIFY(r.cmd.createFlow().isEmpty());
+    QVERIFY(!r.cmd.setChannelCount(4));
+    QVERIFY(r.undo.canUndo());
+    QVERIFY(!r.cmd.undo()); // deshacer también edita
+    QCOMPARE(r.ch(0)->name(), QStringLiteral("Lluvia"));
+    // Por nombre (OSC, mesa) igual.
+    QVERIFY(!r.cmd.execute(QStringLiteral("setChannelName"), { 0, QStringLiteral("Y") }));
+    QVERIFY(rejected.count() >= 11);
+    QCOMPARE(rejected.constFirst().at(0).toString(), QStringLiteral("setChannelName"));
+
+    // Directo: funciona.
+    QVERIFY(r.cmd.go());
+    QTRY_VERIFY(r.ch(0)->isPlaying());
+    QVERIFY(r.cmd.setVolumeDb(0, -6.0));
+    QVERIFY(r.cmd.toggleMute(1));
+    QVERIFY(r.cmd.setCueStandby(0));
+    QVERIFY(r.cmd.selectPreset(1));
+    QVERIFY(r.cmd.selectChannel(0));
+    QVERIFY(r.cmd.stopAll());
+    QVERIFY(r.cmd.panic());
+
+    // Al salir, se puede editar de nuevo.
+    r.cmd.setShowMode(false);
+    QCOMPARE(changed.count(), 2);
+    QVERIFY(r.cmd.setChannelName(0, QStringLiteral("Otro")));
+}
+
+void TstCommands::goGuard_shouldIgnoreDoubleGo()
+{
+    Rig r;
+    for (int i = 0; i < 3; ++i)
+        r.cmd.addCue({ { QStringLiteral("action"), CueList::ActionStopAll } });
+    QSignalSpy ignored(&r.cmd, &ControlCommands::goIgnored);
+
+    r.cmd.setGoGuardMs(300);
+    QVERIFY(r.cmd.go());
+    QVERIFY(!r.cmd.go());                          // doble pulsación
+    QVERIFY(!r.cmd.execute(QStringLiteral("go"))); // también por nombre (OSC, mesa)
+    QCOMPARE(ignored.count(), 2);
+    QCOMPARE(r.cues.standby(), 1);
+    QTest::qWait(330);
+    QVERIFY(r.cmd.go());
+    QCOMPARE(r.cues.standby(), 2);
+
+    r.cmd.setGoGuardMs(0); // sin protección
+    QVERIFY(r.cmd.back());
+    QVERIFY(r.cmd.go());
+    QVERIFY(r.cmd.back());
+    QVERIFY(r.cmd.go());
+    QCOMPARE(r.cues.standby(), 2);
 }
 
 QTEST_GUILESS_MAIN(TstCommands)

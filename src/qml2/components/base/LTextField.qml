@@ -4,6 +4,7 @@ import QtQuick.Controls.Basic
 // Campo de texto; con iconPath muestra un icono a la izquierda (buscador).
 TextField {
     id: field
+    opacity: enabled ? 1 : 0.5
     property string iconPath: ""
     property bool mono: false
     property string accessibleName: placeholderText

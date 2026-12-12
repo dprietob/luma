@@ -139,6 +139,11 @@ int main(int argc, char* argv[])
     UndoManagerForeign::s_instance = undoManager.get();
     ExternalControlForeign::s_instance = externalControl.get();
     externalControl->start();
+    controlCommands->setGoGuardMs(appSettings->goGuardMs());
+    QObject::connect(appSettings.get(), &AppSettings::goGuardMsChanged, controlCommands.get(),
+                     [cmd = controlCommands.get(), settings = appSettings.get()]() {
+                         cmd->setGoGuardMs(settings->goGuardMs());
+                     });
 
     QQmlApplicationEngine engine;
 

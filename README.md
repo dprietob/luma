@@ -27,6 +27,8 @@ Luma lets you:
   crossfades for hands-free sequences
 - Fire cues and control channels from a lighting desk, a tablet or a MIDI
   controller (OSC and MIDI, see [External control](#external-control))
+- Lock the project during the performance with show mode: transport, faders
+  and GO keep working, editing does not, and a double GO is ignored
 - Keep your work in portable projects, with imported tracks copied alongside so
   nothing breaks if you move or rename the originals
 

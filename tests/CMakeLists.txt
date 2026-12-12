@@ -75,7 +75,8 @@ add_mixer_test(tst_cues)
 # Capa de comandos (fase 3): toda acción de la interfaz pasa por ControlCommands
 # (análisis de los .qml + reproducción de cada acción) y el historial de deshacer.
 add_mixer_test(tst_commands)
-target_compile_definitions(tst_commands PRIVATE QML_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/qml2")
+target_compile_definitions(tst_commands PRIVATE QML_SOURCE_DIR="${CMAKE_SOURCE_DIR}/src/qml2"
+    COMMANDS_SOURCE="${CMAKE_SOURCE_DIR}/src/engine/control/ControlCommands.cpp")
 
 # Control externo (fase 5): códec y direcciones OSC, socket UDP local con
 # respuesta de estado, asignaciones MIDI, aprendizaje y recogida de faders.
