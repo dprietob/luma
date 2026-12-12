@@ -21,6 +21,10 @@ LDialog {
     height: Math.min(640, (parent ? parent.height : 700) - 48)
     acceptText: qsTr("Close")
     showReject: false
+    // Cada pestaña empieza arriba: si no, al venir de una larga (Control externo)
+    // la corta quedaría fuera de la vista.
+    onTabChanged: scroll.contentItem.contentY = 0
+    onAboutToShow: scroll.contentItem.contentY = 0
     onClosed: {
         prefs.capturingId = "";
         AppSettings.capturing = false;
@@ -39,10 +43,15 @@ LDialog {
         Layout.fillWidth: true
         Layout.fillHeight: true
         contentWidth: availableWidth
+        // Alto de la pestaña visible, no el de la más alta (sin hueco vacío al final).
+        contentHeight: stack.height
         clip: true
 
         StackLayout {
+            id: stack
+            readonly property Item current: currentIndex >= 0 && currentIndex < children.length ? children[currentIndex] : null
             width: scroll.availableWidth
+            height: current ? current.implicitHeight : 0
             currentIndex: prefs.tab
 
             // --- Audio ---
