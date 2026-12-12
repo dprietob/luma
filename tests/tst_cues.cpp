@@ -60,6 +60,7 @@ private slots:
     void panic_shouldCancelPendingCues();
     void editing_shouldKeepStandbyOnSameCue();
     void json_shouldRoundTrip();
+    void fadeInFollow_shouldWaitForTrackEnd();
 };
 
 void TstCues::fullShow_shouldRunWithGoOnly()
@@ -180,6 +181,28 @@ void TstCues::json_shouldRoundTrip()
     // Los ids nuevos no chocan con los cargados.
     QVERIFY(other.cues.addCue({}) != back.id);
     QCOMPARE(other.cues.toJson().at(0), json.at(0));
+}
+
+void TstCues::fadeInFollow_shouldWaitForTrackEnd()
+{
+    // Un fade in con «Continuar al acabar» es como «Reproducir»: el siguiente cue
+    // sale cuando la pista termina, no cuando termina el fundido.
+    Rig r;
+    QVERIFY(r.engine.bindTrack(0, makeFile(QStringLiteral("f0.wav"))));
+    QVERIFY(r.engine.bindTrack(1, makeFile(QStringLiteral("f1.wav"))));
+    QTRY_VERIFY(r.ch(1)->isReady());
+    r.cues.addCue(cue(CueList::ActionFadeIn, 0, CueList::ContinueFollow, 0.0, 0.2));
+    r.cues.addCue(cue(CueList::ActionPlay, 1));
+
+    QVERIFY(r.cues.go());
+    QTRY_VERIFY(r.ch(0)->fadeState() == AudioChannel::FadeNone);
+    QTest::qWait(150);
+    QVERIFY(!r.ch(1)->isPlaying());
+    QCOMPARE(r.cues.standby(), 1);
+
+    emit r.backend.voiceFinished(r.ch(0)->voiceId());
+    QTRY_VERIFY(r.ch(1)->isPlaying());
+    QCOMPARE(r.cues.standby(), 2);
 }
 
 QTEST_GUILESS_MAIN(TstCues)

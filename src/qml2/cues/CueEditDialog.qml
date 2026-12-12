@@ -140,6 +140,33 @@ LDialog {
             currentIndex: dialog.cue.continueMode || 0
             onActivated: i => dialog.update("continueMode", i)
         }
+        // Qué significa «acabar» para esta acción.
+        Text {
+            Layout.columnSpan: 2
+            Layout.fillWidth: true
+            visible: (dialog.cue.continueMode || 0) !== 0
+            text: {
+                const mode = dialog.cue.continueMode || 0;
+                if (mode === 1)
+                    return qsTr("The next cue fires at the same time as this one (after its wait).");
+                switch (dialog.action) {
+                case 0:
+                    return qsTr("The next cue fires when this track ends (right away if the channel loops).");
+                case 1:
+                    return qsTr("The next cue fires when this track ends (when the fade ends if the channel loops).");
+                case 2:
+                case 3:
+                    return qsTr("The next cue fires when the fade ends.");
+                case 7:
+                    return qsTr("The next cue fires when the flow ends.");
+                default:
+                    return qsTr("This action is instantaneous: the next cue fires right away.");
+                }
+            }
+            color: Theme.textSecondary
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.WordWrap
+        }
     }
 
     RowLayout {

@@ -317,13 +317,24 @@ void CueList::execute(int index)
                 ch->setVolume(0.0f);
                 ch->play();
             }
+            // Un fade in arranca una pista: como «Reproducir», el cue termina cuando
+            // la pista acaba (en bucle, al acabar el fundido). «Fundir a» y «Fade out»
+            // terminan con el fundido.
+            const bool untilTrackEnd = cue.action == ActionFadeIn && !ch->loop();
             waitForEnd = true;
-            m_watches.append(
-                connectOnce(ch, &AudioChannel::fadeFinished, this, [ch, out, done](bool) {
-                    if (out) ch->stop();
-                    done();
-                    return true;
-                }));
+            m_watches.append(connectOnce(ch, &AudioChannel::fadeFinished, this,
+                                         [ch, out, untilTrackEnd, done](bool) {
+                                             if (out) ch->stop();
+                                             if (!untilTrackEnd) done();
+                                             return true;
+                                         }));
+            if (untilTrackEnd)
+                m_watches.append(
+                    connectOnce(ch, &AudioChannel::isPlayingChanged, this, [ch, done]() {
+                        if (ch->isPlaying() || ch->isPaused()) return false;
+                        done();
+                        return true;
+                    }));
             ch->fadeTo(target, cue.seconds, cue.curve, out,
                        out ? AudioChannel::FadeOut : AudioChannel::FadeIn);
         }

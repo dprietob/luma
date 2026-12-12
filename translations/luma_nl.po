@@ -860,6 +860,36 @@ msgctxt "CueEditDialog|"
 msgid "What happens next"
 msgstr "Wat er daarna gebeurt"
 
+#: ../src/qml2/cues/CueEditDialog.qml:151
+msgctxt "CueEditDialog|"
+msgid "The next cue fires at the same time as this one (after its wait)."
+msgstr "De volgende cue start tegelijk met deze (na de wachttijd)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:154
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when this track ends (right away if the channel loops)."
+msgstr "De volgende cue start als deze track eindigt (meteen als het kanaal herhaalt)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:156
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when this track ends (when the fade ends if the channel loops)."
+msgstr "De volgende cue start als deze track eindigt (aan het einde van de fade als het kanaal herhaalt)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:159
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when the fade ends."
+msgstr "De volgende cue start als de fade eindigt."
+
+#: ../src/qml2/cues/CueEditDialog.qml:161
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when the flow ends."
+msgstr "De volgende cue start als de flow eindigt."
+
+#: ../src/qml2/cues/CueEditDialog.qml:163
+msgctxt "CueEditDialog|"
+msgid "This action is instantaneous: the next cue fires right away."
+msgstr "Deze actie is direct: de volgende cue start meteen."
+
 #: ../src/qml2/cues/CueEditDialog.qml:150
 msgctxt "CueEditDialog|"
 msgid "Delete cue"

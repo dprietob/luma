@@ -860,6 +860,36 @@ msgctxt "CueEditDialog|"
 msgid "What happens next"
 msgstr "O que acontece a seguir"
 
+#: ../src/qml2/cues/CueEditDialog.qml:151
+msgctxt "CueEditDialog|"
+msgid "The next cue fires at the same time as this one (after its wait)."
+msgstr "O próximo cue dispara ao mesmo tempo que este (após a sua espera)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:154
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when this track ends (right away if the channel loops)."
+msgstr "O próximo cue dispara quando esta faixa acaba (de imediato se o canal estiver em repetição)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:156
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when this track ends (when the fade ends if the channel loops)."
+msgstr "O próximo cue dispara quando esta faixa acaba (no fim do fade se o canal estiver em repetição)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:159
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when the fade ends."
+msgstr "O próximo cue dispara quando o fade termina."
+
+#: ../src/qml2/cues/CueEditDialog.qml:161
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when the flow ends."
+msgstr "O próximo cue dispara quando o flow termina."
+
+#: ../src/qml2/cues/CueEditDialog.qml:163
+msgctxt "CueEditDialog|"
+msgid "This action is instantaneous: the next cue fires right away."
+msgstr "Esta ação é instantânea: o próximo cue dispara de imediato."
+
 #: ../src/qml2/cues/CueEditDialog.qml:150
 msgctxt "CueEditDialog|"
 msgid "Delete cue"
