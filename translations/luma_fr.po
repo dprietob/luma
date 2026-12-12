@@ -852,6 +852,16 @@ msgctxt "CueEditDialog|"
 msgid "Fade everything out instead of cutting"
 msgstr "Fondre tout au silence au lieu de couper"
 
+#: ../src/qml2/cues/CueEditDialog.qml:173
+msgctxt "CueEditDialog|"
+msgid "Set level"
+msgstr "Fixer le niveau"
+
+#: ../src/qml2/cues/CueEditDialog.qml:179
+msgctxt "CueEditDialog|"
+msgid "Set the channel level before playing"
+msgstr "Régler le niveau de la voie avant la lecture"
+
 #: ../src/qml2/cues/CueEditDialog.qml:94
 msgctxt "CueEditDialog|"
 msgid "Level"
@@ -861,6 +871,16 @@ msgstr "Niveau"
 msgctxt "CueEditDialog|"
 msgid "Target level in dB"
 msgstr "Niveau cible en dB"
+
+#: ../src/qml2/cues/CueEditDialog.qml:200
+msgctxt "CueEditDialog|"
+msgid "The channel starts from silence and rises to this level, even if it was already playing."
+msgstr "La voie part du silence et monte à ce niveau, même si elle jouait déjà."
+
+#: ../src/qml2/cues/CueEditDialog.qml:200
+msgctxt "CueEditDialog|"
+msgid "The channel is set to this level before it plays and stays there."
+msgstr "La voie est réglée à ce niveau avant la lecture et y reste."
 
 #: ../src/qml2/cues/CueEditDialog.qml:108
 msgctxt "CueEditDialog|"

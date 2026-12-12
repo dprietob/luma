@@ -167,19 +167,40 @@ LDialog {
             accessibleName: qsTr("Fade everything out instead of cutting")
             onToggled: dialog.update("fadeAll", checked)
         }
+        // «Reproducir»: opcionalmente fija el nivel antes de sonar.
         Text {
-            visible: dialog.action === 1 || dialog.action === 2
+            visible: dialog.action === 0
+            text: qsTr("Set level")
+            color: Theme.textSecondary
+        }
+        LSwitch {
+            visible: dialog.action === 0
+            checked: !!dialog.cue.useLevel
+            accessibleName: qsTr("Set the channel level before playing")
+            onToggled: dialog.update("useLevel", checked)
+        }
+        Text {
+            visible: dialog.action === 1 || dialog.action === 2 || (dialog.action === 0 && !!dialog.cue.useLevel)
             text: qsTr("Level")
             color: Theme.textSecondary
         }
         LNumberField {
-            visible: dialog.action === 1 || dialog.action === 2
+            visible: dialog.action === 1 || dialog.action === 2 || (dialog.action === 0 && !!dialog.cue.useLevel)
             value: dialog.cue.targetDb || 0
             minimum: -100
             maximum: 6
             unit: "dB"
             accessibleName: qsTr("Target level in dB")
             onCommitted: v => dialog.update("targetDb", v)
+        }
+        Text {
+            Layout.columnSpan: 2
+            Layout.fillWidth: true
+            visible: dialog.action === 1 || (dialog.action === 0 && !!dialog.cue.useLevel)
+            text: dialog.action === 1 ? qsTr("The channel starts from silence and rises to this level, even if it was already playing.") : qsTr("The channel is set to this level before it plays and stays there.")
+            color: Theme.textSecondary
+            font.pixelSize: Theme.fontSmall
+            wrapMode: Text.WordWrap
         }
         Text {
             visible: (dialog.action >= 1 && dialog.action <= 3) || (dialog.action === 8 && !!dialog.cue.fadeAll)

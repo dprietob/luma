@@ -81,6 +81,7 @@ QVariant CueList::data(const QModelIndex& index, int role) const
     }
     case NotesRole: return c.notes;
     case FadeAllRole: return c.fadeAll;
+    case UseLevelRole: return c.useLevel;
     default: return {};
     }
 }
@@ -103,6 +104,7 @@ QHash<int, QByteArray> CueList::roleNames() const
         { ChannelsRole, "channels" },
         { NotesRole, "notes" },
         { FadeAllRole, "fadeAll" },
+        { UseLevelRole, "useLevel" },
     };
 }
 
@@ -161,6 +163,8 @@ void CueList::fromMap(Cue& c, const QVariantMap& d)
     if (d.contains(QStringLiteral("notes"))) c.notes = d.value(QStringLiteral("notes")).toString();
     if (d.contains(QStringLiteral("fadeAll")))
         c.fadeAll = d.value(QStringLiteral("fadeAll")).toBool();
+    if (d.contains(QStringLiteral("useLevel")))
+        c.useLevel = d.value(QStringLiteral("useLevel")).toBool();
     if (d.contains(QStringLiteral("targetDb")))
         c.targetDb = std::clamp(d.value(QStringLiteral("targetDb")).toDouble(),
                                 double(dsp::k_SilenceDb), double(dsp::k_MaxFaderDb));
@@ -201,6 +205,7 @@ QVariantMap CueList::toMap(const Cue& c)
           }() },
         { QStringLiteral("notes"), c.notes },
         { QStringLiteral("fadeAll"), c.fadeAll },
+        { QStringLiteral("useLevel"), c.useLevel },
     };
 }
 
@@ -356,6 +361,7 @@ void CueList::execute(int index)
         for (int id : channelsOf(cue)) {
             AudioChannel* ch = m_engine->channelAt(id);
             if (!ch || !ch->hasTrack()) continue;
+            if (cue.useLevel) ch->setVolume(dsp::dbToGain(static_cast<float>(cue.targetDb)));
             ch->play();
             // Termina cuando la pista acaba (en bucle, nunca).
             if (!ch->loop()) watchEnd(ch);
@@ -369,9 +375,11 @@ void CueList::execute(int index)
             if (!ch || !ch->hasTrack()) continue;
             const bool out = cue.action == ActionFadeOut;
             const float target = out ? 0.0f : dsp::dbToGain(static_cast<float>(cue.targetDb));
-            if (cue.action == ActionFadeIn && !ch->isPlaying()) {
+            // Un fade in siempre sube desde silencio, aunque el canal ya sonara.
+            if (cue.action == ActionFadeIn) {
+                ch->cancelFade();
                 ch->setVolume(0.0f);
-                ch->play();
+                if (!ch->isPlaying()) ch->play();
             }
             // Un fade in arranca una pista: como «Reproducir», el cue termina cuando
             // la pista acaba (en bucle, al acabar el fundido). «Fundir a» y «Fade out»
@@ -539,6 +547,7 @@ bool CueList::rehearseFrom(int index)
                 case ActionPlay:
                     st.sounding = true;
                     st.paused = false;
+                    if (c.useLevel) st.gain = dsp::dbToGain(static_cast<float>(c.targetDb));
                     break;
                 case ActionFadeIn:
                     st.sounding = true;

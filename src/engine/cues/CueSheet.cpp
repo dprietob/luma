@@ -95,7 +95,8 @@ QString CueList::describe(int index) const
     if ((c.action >= ActionFadeIn && c.action <= ActionFadeOut) ||
         (c.action == ActionStopAll && c.fadeAll))
         out += QStringLiteral(" · ") + number(c.seconds) + QStringLiteral(" s");
-    if (c.action == ActionFadeIn || c.action == ActionFadeTo)
+    if (c.action == ActionFadeIn || c.action == ActionFadeTo ||
+        (c.action == ActionPlay && c.useLevel))
         out += QStringLiteral(" → ") + dbText(c.targetDb);
     return out;
 }

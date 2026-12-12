@@ -852,6 +852,16 @@ msgctxt "CueEditDialog|"
 msgid "Fade everything out instead of cutting"
 msgstr "Alles uitfaden in plaats van afkappen"
 
+#: ../src/qml2/cues/CueEditDialog.qml:173
+msgctxt "CueEditDialog|"
+msgid "Set level"
+msgstr "Niveau instellen"
+
+#: ../src/qml2/cues/CueEditDialog.qml:179
+msgctxt "CueEditDialog|"
+msgid "Set the channel level before playing"
+msgstr "Kanaalniveau instellen voor het afspelen"
+
 #: ../src/qml2/cues/CueEditDialog.qml:94
 msgctxt "CueEditDialog|"
 msgid "Level"
@@ -861,6 +871,16 @@ msgstr "Niveau"
 msgctxt "CueEditDialog|"
 msgid "Target level in dB"
 msgstr "Doelniveau in dB"
+
+#: ../src/qml2/cues/CueEditDialog.qml:200
+msgctxt "CueEditDialog|"
+msgid "The channel starts from silence and rises to this level, even if it was already playing."
+msgstr "Het kanaal begint bij stilte en stijgt naar dit niveau, ook als het al speelde."
+
+#: ../src/qml2/cues/CueEditDialog.qml:200
+msgctxt "CueEditDialog|"
+msgid "The channel is set to this level before it plays and stays there."
+msgstr "Het kanaal wordt voor het afspelen op dit niveau gezet en blijft daar."
 
 #: ../src/qml2/cues/CueEditDialog.qml:108
 msgctxt "CueEditDialog|"

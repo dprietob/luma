@@ -75,7 +75,8 @@ public:
         RunningRole,  // el cue está en marcha (espera previa o acción sin terminar)
         ChannelsRole, // canales efectivos (lista; uno o varios)
         NotesRole,
-        FadeAllRole, // «Parar todo» con fundido de `seconds`
+        FadeAllRole,  // «Parar todo» con fundido de `seconds`
+        UseLevelRole, // «Reproducir» fija antes el nivel `targetDb`
     };
     Q_ENUM(Roles)
 
@@ -97,6 +98,8 @@ public:
         QList<int> channels;
         QString notes;
         bool fadeAll { false };
+        // «Reproducir»: pone el canal a targetDb antes de sonar (y ahí se queda).
+        bool useLevel { false };
     };
 
     // Resultado del último ensayo (para avisar en la interfaz).

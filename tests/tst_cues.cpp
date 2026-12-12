@@ -68,6 +68,8 @@ private slots:
     void cueSheet_shouldExportCsvAndPdf();
     void rehearsal_shouldRebuildSoundingChannels();
     void rehearsal_shouldFollowPresetChanges();
+    void playWithLevel_shouldSetVolumeFirst();
+    void fadeIn_shouldAlwaysStartFromSilence();
 };
 
 void TstCues::fullShow_shouldRunWithGoOnly()
@@ -427,6 +429,58 @@ void TstCues::rehearsal_shouldFollowPresetChanges()
     QVERIFY(r.cues.rehearseFrom(1));
     QTRY_VERIFY(r.ch(0)->isPlaying());
     QVERIFY(r.ch(0)->volume() > 0.4f);
+}
+
+void TstCues::playWithLevel_shouldSetVolumeFirst()
+{
+    Rig r;
+    QVERIFY(r.engine.bindTrack(0, makeFile(QStringLiteral("l0.wav"))));
+    QVERIFY(r.engine.bindTrack(1, makeFile(QStringLiteral("l1.wav"))));
+    QTRY_VERIFY(r.ch(1)->isReady());
+    r.ch(0)->setVolume(1.0f);
+    r.ch(1)->setVolume(0.5f);
+    QVariantMap level = cue(CueList::ActionPlay, 0, CueList::ContinueNone, -12.0);
+    level.insert(QStringLiteral("useLevel"), true);
+    r.cues.addCue(level);
+    r.cues.addCue(cue(CueList::ActionPlay, 1, CueList::ContinueNone, -30.0)); // sin «fijar nivel»
+
+    QVERIFY(r.cues.go());
+    QTRY_VERIFY(r.ch(0)->isPlaying());
+    QVERIFY(std::abs(r.ch(0)->volumeDb() + 12.0f) < 0.05f);
+    QVERIFY(r.cues.describe(0).contains(QStringLiteral("-12")));
+    QVERIFY(r.cues.go());
+    QTRY_VERIFY(r.ch(1)->isPlaying());
+    QCOMPARE(r.ch(1)->volume(), 0.5f); // el nivel no se toca
+    QVERIFY(!r.cues.describe(1).contains(QStringLiteral("-30")));
+    // Se queda en ese nivel (no se restaura el anterior).
+    QTest::qWait(50);
+    QVERIFY(std::abs(r.ch(0)->volumeDb() + 12.0f) < 0.05f);
+
+    // El ensayo también lo aplica.
+    r.ch(0)->setVolume(1.0f);
+    QVERIFY(r.cues.rehearseFrom(1));
+    QTRY_VERIFY(r.ch(0)->isPlaying());
+    QVERIFY(std::abs(r.ch(0)->volumeDb() + 12.0f) < 0.05f);
+}
+
+void TstCues::fadeIn_shouldAlwaysStartFromSilence()
+{
+    Rig r;
+    QVERIFY(r.engine.bindTrack(0, makeFile(QStringLiteral("fi.wav"))));
+    QTRY_VERIFY(r.ch(0)->isReady());
+    r.ch(0)->setVolume(1.0f);
+    r.ch(0)->play();
+    QTRY_VERIFY(r.ch(0)->isPlaying());
+    float lowest = 1.0f;
+    connect(r.ch(0), &AudioChannel::volumeChanged, this,
+            [&]() { lowest = std::min(lowest, r.ch(0)->volume()); });
+    r.cues.addCue(cue(CueList::ActionFadeIn, 0, CueList::ContinueNone, -6.0, 1.0));
+    QVERIFY(r.cues.go());
+    // Ya sonaba a 0 dB: baja a silencio y sube a −6 dB.
+    QVERIFY(r.ch(0)->isPlaying());
+    QCOMPARE(lowest, 0.0f);
+    QTRY_VERIFY(r.ch(0)->fadeState() == AudioChannel::FadeNone);
+    QVERIFY(std::abs(r.ch(0)->volumeDb() + 6.0f) < 0.05f);
 }
 
 // Con aplicación gráfica: la hoja de cues en PDF necesita fuentes.
