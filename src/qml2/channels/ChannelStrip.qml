@@ -373,8 +373,8 @@ Rectangle {
         }
 
         // 5 · Fader en dB con medidor de pico
+        // Ancho natural (todo de ancho fijo) y centrado en la tira.
         RowLayout {
-            Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 120
             Layout.alignment: Qt.AlignHCenter
@@ -422,10 +422,25 @@ Rectangle {
                     onTapped: ControlCommands.resetClip(strip.channel.id)
                 }
             }
+            // Lectura en dB con ancho fijo (el del texto más ancho posible): si
+            // cambiara con el valor, la fila centrada movería el fader.
             ColumnLayout {
-                Layout.fillWidth: true
                 Layout.fillHeight: true
+                Layout.preferredWidth: Math.ceil(Math.max(widestValue.advanceWidth, widestTarget.advanceWidth))
                 spacing: 2
+                TextMetrics {
+                    id: widestValue
+                    font.family: Theme.monoFamily
+                    font.pixelSize: 14
+                    font.weight: Font.Bold
+                    text: "−88.8"
+                }
+                TextMetrics {
+                    id: widestTarget
+                    font.family: Theme.monoFamily
+                    font.pixelSize: Theme.fontSmall
+                    text: "→ −88.8"
+                }
                 Item {
                     Layout.fillHeight: true
                 }
