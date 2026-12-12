@@ -37,7 +37,12 @@ void AudioDeviceManager::setAuxOutput(const QString& name)
 void AudioDeviceManager::refresh()
 {
     m_backend->refreshDevices();
+    reloadList();
+    applyToBackend();
+}
 
+void AudioDeviceManager::reloadList()
+{
     m_outputDevices.clear();
     const QList<AudioDeviceInfo> devices = m_backend->outputDevices();
     for (const AudioDeviceInfo& d : devices) {
@@ -46,7 +51,6 @@ void AudioDeviceManager::refresh()
         entry[QStringLiteral("name")] = d.name;
         m_outputDevices.append(entry);
     }
-    applyToBackend();
     emit outputDevicesChanged();
 }
 

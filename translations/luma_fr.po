@@ -2091,6 +2091,21 @@ msgctxt "PreferencesDialog|"
 msgid "Headphones for previewing tracks and channels in PFL."
 msgstr "Casque pour pré-écouter les pistes et canaux en PFL."
 
+#: ../src/qml2/dialogs/PreferencesDialog.qml:70
+msgctxt "PreferencesDialog|"
+msgid "Search for new devices"
+msgstr "Rechercher de nouveaux périphériques"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:71
+msgctxt "PreferencesDialog|"
+msgid "For devices connected after Luma started. It restarts the audio output: playback cuts out for a moment."
+msgstr "Pour les périphériques branchés après le lancement de Luma. Redémarre la sortie audio : la lecture se coupe un instant."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:75
+msgctxt "PreferencesDialog|"
+msgid "Search"
+msgstr "Rechercher"
+
 msgctxt "PreferencesDialog|"
 msgid "Pan law"
 msgstr "Loi de panoramique"

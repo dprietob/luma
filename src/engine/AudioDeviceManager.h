@@ -27,7 +27,11 @@ public:
     void setMainOutput(const QString& name);
     void setAuxOutput(const QString& name);
 
+    // Vuelve a buscar dispositivos reiniciando PortAudio: corta el audio un
+    // instante (solo así aparecen los que se han conectado después).
     Q_INVOKABLE void refresh();
+    // Relee la lista que ya conoce PortAudio, sin tocar las salidas (sin cortes).
+    Q_INVOKABLE void reloadList();
 
     void applySaved(const QString& mainName, const QString& auxName);
 

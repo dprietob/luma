@@ -11,7 +11,8 @@ LDialog {
 
     function openTab(i) {
         prefs.tab = i;
-        AudioDevices.refresh();
+        // Sin reiniciar el audio: abrir Preferencias no debe cortar lo que suena.
+        AudioDevices.reloadList();
         prefs.open();
     }
 
@@ -66,8 +67,19 @@ LDialog {
                 }
                 FieldRow {
                     Layout.fillWidth: true
+                    label: qsTr("Search for new devices")
+                    hint: qsTr("For devices connected after Luma started. It restarts the audio output: playback cuts out for a moment.")
+                    LButton {
+                        compact: true
+                        iconPath: Icons.relocate
+                        text: qsTr("Search")
+                        onClicked: AudioDevices.refresh()
+                    }
+                }
+                FieldRow {
+                    Layout.fillWidth: true
                     label: qsTr("Pan law")
-                    hint: qsTr("Constant power keeps the level when panning.")
+                    hint: qsTr("Constant power keeps the level when panning. Balance is how Luma 1.0 panned.")
                     LSegmented {
                         compact: true
                         model: [qsTr("Constant power"), qsTr("Balance")]

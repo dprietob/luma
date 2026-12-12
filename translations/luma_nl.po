@@ -2091,6 +2091,21 @@ msgctxt "PreferencesDialog|"
 msgid "Headphones for previewing tracks and channels in PFL."
 msgstr "Koptelefoon om tracks en kanalen voor te beluisteren via PFL."
 
+#: ../src/qml2/dialogs/PreferencesDialog.qml:70
+msgctxt "PreferencesDialog|"
+msgid "Search for new devices"
+msgstr "Nieuwe apparaten zoeken"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:71
+msgctxt "PreferencesDialog|"
+msgid "For devices connected after Luma started. It restarts the audio output: playback cuts out for a moment."
+msgstr "Voor apparaten die na het starten van Luma zijn aangesloten. Herstart de audio-uitgang: het afspelen valt even weg."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:75
+msgctxt "PreferencesDialog|"
+msgid "Search"
+msgstr "Zoeken"
+
 msgctxt "PreferencesDialog|"
 msgid "Pan law"
 msgstr "Panwet"
