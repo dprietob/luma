@@ -372,6 +372,7 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 120
+            Layout.alignment: Qt.AlignHCenter
             spacing: Theme.s2
 
             DbScaleLabels {
