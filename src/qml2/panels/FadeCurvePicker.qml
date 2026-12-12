@@ -8,8 +8,10 @@ GridLayout {
     id: picker
     opacity: enabled ? 1 : 0.5
     property int mode: 0
+    // Compacto: las seis curvas en una fila, más bajas (editor de cues).
+    property bool compact: false
     signal selected(int mode)
-    columns: 3
+    columns: compact ? 6 : 3
     columnSpacing: 6
     rowSpacing: 6
 
@@ -21,19 +23,22 @@ GridLayout {
             readonly property bool active: index === picker.mode
             Layout.fillWidth: true
             Layout.preferredWidth: 1
-            implicitHeight: 58
+            implicitHeight: picker.compact ? 48 : 58
             focusPolicy: Qt.StrongFocus
             hoverEnabled: true
             Accessible.role: Accessible.RadioButton
             Accessible.name: FadeModes.labelAt(index)
             Accessible.checked: active
             onClicked: picker.selected(index)
+            ToolTip.visible: picker.compact && option.hovered
+            ToolTip.delay: 400
+            ToolTip.text: FadeModes.labelAt(option.index)
             contentItem: Column {
                 spacing: 4
                 FadeCurve {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 52
-                    height: 26
+                    width: picker.compact ? 40 : 52
+                    height: picker.compact ? 18 : 26
                     modeIndex: option.index
                     curveColor: option.active ? Theme.accent : Theme.textSecondary
                 }
@@ -42,7 +47,7 @@ GridLayout {
                     horizontalAlignment: Text.AlignHCenter
                     text: FadeModes.labelAt(option.index)
                     color: option.active ? Theme.text : Theme.textSecondary
-                    font.pixelSize: 11
+                    font.pixelSize: picker.compact ? 10 : 11
                     elide: Text.ElideRight
                 }
             }

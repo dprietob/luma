@@ -98,6 +98,13 @@ QString CueList::describe(int index) const
     if (c.action == ActionFadeIn || c.action == ActionFadeTo ||
         (c.action == ActionPlay && c.useLevel))
         out += QStringLiteral(" → ") + dbText(c.targetDb);
+    // La curva, solo si no es la lineal (la habitual).
+    const bool fades = (c.action >= ActionFadeIn && c.action <= ActionFadeOut) ||
+                       (c.action == ActionStopAll && c.fadeAll);
+    static const char* const curves[] = { QT_TR_NOOP("Linear"),      QT_TR_NOOP("Ease"),
+                                          QT_TR_NOOP("Ease In"),     QT_TR_NOOP("Ease Out"),
+                                          QT_TR_NOOP("Ease In-Out"), QT_TR_NOOP("Cubic Bezier") };
+    if (fades && c.curve > 0 && c.curve < 6) out += QStringLiteral(" · ") + tr(curves[c.curve]);
     return out;
 }
 

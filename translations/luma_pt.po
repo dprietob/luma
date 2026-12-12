@@ -892,6 +892,11 @@ msgctxt "CueEditDialog|"
 msgid "Fade time in seconds"
 msgstr "Tempo de fade em segundos"
 
+#: ../src/qml2/cues/CueEditDialog.qml:224
+msgctxt "CueEditDialog|"
+msgid "Curve"
+msgstr "Curva"
+
 #: ../src/qml2/cues/CueEditDialog.qml:121
 msgctxt "CueEditDialog|"
 msgid "Wait before"
@@ -1034,6 +1039,36 @@ msgstr "Todos os canais"
 msgctxt "CueList|"
 msgid "Channel %1"
 msgstr "Canal %1"
+
+#: ../src/engine/cues/CueSheet.cpp:104
+msgctxt "CueList|"
+msgid "Linear"
+msgstr "Linear"
+
+#: ../src/engine/cues/CueSheet.cpp:104
+msgctxt "CueList|"
+msgid "Ease"
+msgstr "Suave"
+
+#: ../src/engine/cues/CueSheet.cpp:105
+msgctxt "CueList|"
+msgid "Ease In"
+msgstr "Entrada suave"
+
+#: ../src/engine/cues/CueSheet.cpp:105
+msgctxt "CueList|"
+msgid "Ease Out"
+msgstr "Saída suave"
+
+#: ../src/engine/cues/CueSheet.cpp:106
+msgctxt "CueList|"
+msgid "Ease In-Out"
+msgstr "Entrada-saída suave"
+
+#: ../src/engine/cues/CueSheet.cpp:106
+msgctxt "CueList|"
+msgid "Cubic Bezier"
+msgstr "Bézier cúbica"
 
 #: ../src/engine/cues/CueSheet.cpp:108
 msgctxt "CueList|"

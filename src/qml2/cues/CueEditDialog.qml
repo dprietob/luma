@@ -216,6 +216,21 @@ LDialog {
             accessibleName: qsTr("Fade time in seconds")
             onCommitted: v => dialog.update("seconds", v)
         }
+        // Curva del fundido (las mismas que en los botones de fade de las tiras).
+        Text {
+            visible: (dialog.action >= 1 && dialog.action <= 3) || (dialog.action === 8 && !!dialog.cue.fadeAll)
+            Layout.alignment: Qt.AlignTop
+            Layout.topMargin: 6
+            text: qsTr("Curve")
+            color: Theme.textSecondary
+        }
+        FadeCurvePicker {
+            visible: (dialog.action >= 1 && dialog.action <= 3) || (dialog.action === 8 && !!dialog.cue.fadeAll)
+            Layout.fillWidth: true
+            compact: true
+            mode: dialog.cue.curve || 0
+            onSelected: m => dialog.update("curve", m)
+        }
         Text {
             text: qsTr("Wait before")
             color: Theme.textSecondary

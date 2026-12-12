@@ -70,6 +70,7 @@ private slots:
     void rehearsal_shouldFollowPresetChanges();
     void playWithLevel_shouldSetVolumeFirst();
     void fadeIn_shouldAlwaysStartFromSilence();
+    void fadeCurve_shouldReachTheChannel();
 };
 
 void TstCues::fullShow_shouldRunWithGoOnly()
@@ -481,6 +482,25 @@ void TstCues::fadeIn_shouldAlwaysStartFromSilence()
     QCOMPARE(lowest, 0.0f);
     QTRY_VERIFY(r.ch(0)->fadeState() == AudioChannel::FadeNone);
     QVERIFY(std::abs(r.ch(0)->volumeDb() + 6.0f) < 0.05f);
+}
+
+void TstCues::fadeCurve_shouldReachTheChannel()
+{
+    Rig r;
+    QVERIFY(r.engine.bindTrack(0, makeFile(QStringLiteral("cv.wav"))));
+    QTRY_VERIFY(r.ch(0)->isReady());
+    QVariantMap c = cue(CueList::ActionFadeIn, 0, CueList::ContinueNone, -6.0, 1.0);
+    c.insert(QStringLiteral("curve"), 3);
+    r.cues.addCue(c);
+    QVariantMap bad = cue(CueList::ActionFadeTo, 0);
+    bad.insert(QStringLiteral("curve"), 42);
+    r.cues.addCue(bad);
+    QCOMPARE(r.cues.cueData(1).value(QStringLiteral("curve")).toInt(), 5); // recortada
+    QVERIFY(r.cues.describe(0).endsWith(QStringLiteral("Ease Out")));
+    QVERIFY(!r.cues.describe(1).contains(QStringLiteral("Linear")));
+
+    QVERIFY(r.cues.go());
+    QCOMPARE(r.backend.lastRampCurve, 3);
 }
 
 // Con aplicación gráfica: la hoja de cues en PDF necesita fuentes.

@@ -20,6 +20,9 @@ Q_LOGGING_CATEGORY(lcCues, "luma.cues")
 
 namespace {
 
+// Curvas de fundido (FadeModes en la interfaz, FadeCurve en el motor).
+constexpr int k_CurveCount = 6;
+
 // Por debajo de −60 dB un canal que debería sonar se considera «fader abajo».
 constexpr float k_RehearsalSilentGain = 0.001f;
 
@@ -170,7 +173,8 @@ void CueList::fromMap(Cue& c, const QVariantMap& d)
                                 double(dsp::k_SilenceDb), double(dsp::k_MaxFaderDb));
     if (d.contains(QStringLiteral("seconds")))
         c.seconds = std::max(0.0, d.value(QStringLiteral("seconds")).toDouble());
-    if (d.contains(QStringLiteral("curve"))) c.curve = d.value(QStringLiteral("curve")).toInt();
+    if (d.contains(QStringLiteral("curve")))
+        c.curve = std::clamp(d.value(QStringLiteral("curve")).toInt(), 0, k_CurveCount - 1);
     if (d.contains(QStringLiteral("preset")))
         c.preset = std::clamp(d.value(QStringLiteral("preset")).toInt(), 0,
                               PresetManager::k_PresetCount - 1);

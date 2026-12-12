@@ -135,6 +135,7 @@ Item {
                 required property string notes
                 required property bool fadeAll
                 required property bool useLevel
+                required property int curve
                 readonly property bool next: index === CueList.standby
                 readonly property bool done: index < CueList.standby && !running
 
@@ -242,7 +243,7 @@ Item {
                         Text {
                             Layout.fillWidth: true
                             // Las propiedades del cue, delante, para que el texto se actualice.
-                            text: (row.action, row.channels, row.seconds, row.targetDb, row.preset, row.flowId, row.fadeAll, row.useLevel, AudioEngine.channelCount, CueList.describe(row.index)) + (row.preWait > 0 ? " · " + qsTr("wait %1 s").arg(Fmt.number(row.preWait, 1)) : "") + (row.continueMode > 0 ? " · " + names.continues[row.continueMode] : "")
+                            text: (row.action, row.channels, row.seconds, row.targetDb, row.preset, row.flowId, row.fadeAll, row.useLevel, row.curve, AudioEngine.channelCount, CueList.describe(row.index)) + (row.preWait > 0 ? " · " + qsTr("wait %1 s").arg(Fmt.number(row.preWait, 1)) : "") + (row.continueMode > 0 ? " · " + names.continues[row.continueMode] : "")
                             color: Theme.textSecondary
                             font.pixelSize: Theme.fontSmall
                             elide: Text.ElideRight
