@@ -8,6 +8,8 @@ ColumnLayout {
     property var timeline: null
     property int channelId: -1
     property real position: -1 // cabezal (fracción), −1 sin reproducir
+    // Forma de onda a mostrar cuando la línea de tiempo no tiene voz (nodos de flow).
+    property var peaksOverride: []
     readonly property real duration: timeline ? timeline.durationSeconds : 0
     spacing: Theme.s4
 
@@ -44,7 +46,7 @@ ColumnLayout {
     WaveformItem {
         Layout.fillWidth: true
         Layout.preferredHeight: 96
-        peaks: region.timeline ? region.timeline.waveform : []
+        peaks: region.peaksOverride && region.peaksOverride.length > 0 ? region.peaksOverride : (region.timeline ? region.timeline.waveform : [])
         progress: Math.max(0, region.position)
         regionStart: region.timeline && region.timeline.hasStart ? region.timeline.start : -1
         regionEnd: region.timeline && region.timeline.hasEnd ? region.timeline.end : -1

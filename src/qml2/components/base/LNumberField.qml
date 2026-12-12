@@ -26,7 +26,9 @@ LTextField {
         const parsed = parseFloat(raw);
         const v = isNaN(parsed) ? field.value : Math.max(field.minimum, Math.min(field.maximum, parsed));
         field.committed(v);
-        field.text = Number(v).toLocaleString(Qt.locale(), "f", field.decimals);
+        // Vuelve a seguir a `value` (una asignación directa rompería el enlace y el
+        // campo dejaría de reflejar cambios de fuera, p. ej. al cambiar de nodo).
+        field.text = Qt.binding(() => Number(field.value).toLocaleString(Qt.locale(), "f", field.decimals));
     }
     onEditingFinished: commit()
 

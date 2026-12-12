@@ -7,6 +7,7 @@
 #include "AudioEngine.h"
 #include "ChannelEffects.h"
 #include "PresetManager.h"
+#include "FlowNodeConfig.h"
 #include "TrackTimeline.h"
 #include "interfaces/IAudioBackend.h"
 
@@ -304,9 +305,18 @@ void FlowPlayer::applyConfig(int channelId, const QJsonObject& config)
     ch->setFadeMax(static_cast<float>(config.value(QStringLiteral("fadeMax")).toDouble(1.0)));
     ch->setFadeMin(static_cast<float>(config.value(QStringLiteral("fadeMin")).toDouble(0.0)));
     ch->effects()->applyJson(config.value(QStringLiteral("effects")).toObject());
-    ch->timeline()->applyJson(config.value(QStringLiteral("region")).toObject());
+    // Región: la del canal en el preset (la capturada al empezar el flow, por si
+    // otro nodo la cambió) o la propia del nodo.
+    if (FlowNodeConfig::useChannelRegionOf(config.toVariantMap()))
+        ch->timeline()->applyJson(
+            m_snapshot.value(channelId).value(QStringLiteral("region")).toObject());
+    else
+        ch->timeline()->applyJson(config.value(QStringLiteral("region")).toObject());
     ch->setVolume(static_cast<float>(config.value(QStringLiteral("initialVolume")).toDouble(0.8)));
-    ch->setPlayhead(config.value(QStringLiteral("startSeconds")).toDouble(0.0));
+    // Posición inicial de flows de versiones anteriores.
+    if (const double legacyStart = config.value(QStringLiteral("startSeconds")).toDouble(0.0);
+        legacyStart > 0.0)
+        ch->setPlayhead(legacyStart);
 }
 
 void FlowPlayer::startFade(int channelId, float from, float to, int seconds, int mode,

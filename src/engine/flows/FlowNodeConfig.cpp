@@ -23,7 +23,7 @@ float FlowNodeConfig::fadeMin() const { return m_fadeMin; }
 int FlowNodeConfig::fadeSeconds() const { return m_fadeSeconds; }
 int FlowNodeConfig::fadeMode() const { return m_fadeMode; }
 bool FlowNodeConfig::loop() const { return m_loop; }
-double FlowNodeConfig::startSeconds() const { return m_startSeconds; }
+bool FlowNodeConfig::useChannelRegion() const { return m_useChannelRegion; }
 ChannelEffects* FlowNodeConfig::effects() const { return m_effects; }
 TrackTimeline* FlowNodeConfig::timeline() const { return m_timeline; }
 
@@ -82,12 +82,24 @@ void FlowNodeConfig::setLoop(bool value)
     emit loopChanged();
 }
 
-void FlowNodeConfig::setStartSeconds(double value)
+void FlowNodeConfig::setUseChannelRegion(bool value)
 {
-    const double clamped = std::max(0.0, value);
-    if (qFuzzyCompare(m_startSeconds, clamped)) return;
-    m_startSeconds = clamped;
-    emit startSecondsChanged();
+    if (m_useChannelRegion == value) return;
+    m_useChannelRegion = value;
+    emit useChannelRegionChanged();
+}
+
+void FlowNodeConfig::setTrackDuration(double seconds) { m_timeline->setPreviewDuration(seconds); }
+
+bool FlowNodeConfig::useChannelRegionOf(const QVariantMap& config)
+{
+    // Flows anteriores a la opción: usan la región del canal salvo que el nodo
+    // tuviera marcas propias.
+    if (config.contains(QStringLiteral("useChannelRegion")))
+        return config.value(QStringLiteral("useChannelRegion")).toBool();
+    const QVariantMap region = config.value(QStringLiteral("region")).toMap();
+    return !region.value(QStringLiteral("hasStart")).toBool() &&
+           !region.value(QStringLiteral("hasEnd")).toBool();
 }
 
 void FlowNodeConfig::loadFromMap(const QVariantMap& config)
@@ -100,12 +112,14 @@ void FlowNodeConfig::loadFromMap(const QVariantMap& config)
     setFadeSeconds(config.value(QStringLiteral("fadeSeconds"), 2).toInt());
     setFadeMode(config.value(QStringLiteral("fadeMode"), 0).toInt());
     setLoop(config.value(QStringLiteral("loop"), false).toBool());
-    setStartSeconds(config.value(QStringLiteral("startSeconds"), 0.0).toDouble());
+    m_legacyStartSeconds = config.value(QStringLiteral("startSeconds"), 0.0).toDouble();
 
     m_effects->applyJson(
         QJsonObject::fromVariantMap(config.value(QStringLiteral("effects")).toMap()));
-    m_timeline->applyJson(
-        QJsonObject::fromVariantMap(config.value(QStringLiteral("region")).toMap()));
+    const QJsonObject region =
+        QJsonObject::fromVariantMap(config.value(QStringLiteral("region")).toMap());
+    m_timeline->applyJson(region);
+    setUseChannelRegion(useChannelRegionOf(config));
 }
 
 QVariantMap FlowNodeConfig::toMap() const
@@ -118,7 +132,8 @@ QVariantMap FlowNodeConfig::toMap() const
     config[QStringLiteral("fadeSeconds")] = m_fadeSeconds;
     config[QStringLiteral("fadeMode")] = m_fadeMode;
     config[QStringLiteral("loop")] = m_loop;
-    config[QStringLiteral("startSeconds")] = m_startSeconds;
+    if (m_legacyStartSeconds > 0.0) config[QStringLiteral("startSeconds")] = m_legacyStartSeconds;
+    config[QStringLiteral("useChannelRegion")] = m_useChannelRegion;
     config[QStringLiteral("effects")] = m_effects->toJson().toVariantMap();
     config[QStringLiteral("region")] = m_timeline->toJson().toVariantMap();
     return config;

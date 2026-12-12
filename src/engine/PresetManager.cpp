@@ -7,6 +7,7 @@
 #include "AudioEngine.h"
 #include "ChannelEffects.h"
 #include "MasterBus.h"
+#include "TrackLibrary.h"
 #include "TrackTimeline.h"
 
 #include <QColor>
@@ -100,6 +101,28 @@ QVariantList PresetManager::presets() const
 QString PresetManager::presetName(int index) const
 {
     return index >= 0 && index < k_PresetCount ? m_meta.at(index).name : QString();
+}
+
+QVariantMap PresetManager::channelInfo(int preset, int channel) const
+{
+    if (preset < 0 || preset >= m_scenes.size()) return {};
+    const QJsonObject scene = preset == m_activeIndex ? captureScene() : m_scenes.at(preset);
+    for (const QJsonValue& v : scene.value(QStringLiteral("channels")).toArray()) {
+        const QJsonObject ch = v.toObject();
+        if (ch.value(QStringLiteral("id")).toInt(-1) != channel) continue;
+        const QString path = ch.value(QStringLiteral("filePath")).toString();
+        const QJsonObject region = ch.value(QStringLiteral("region")).toObject();
+        const bool hasRegion = region.value(QStringLiteral("enabled")).toBool(true) &&
+                               (region.value(QStringLiteral("hasStart")).toBool(false) ||
+                                region.value(QStringLiteral("hasEnd")).toBool(false));
+        const TrackLibrary* library = m_engine->trackLibrary();
+        return { { QStringLiteral("filePath"), path },
+                 { QStringLiteral("durationSeconds"),
+                   library && !path.isEmpty() ? library->durationOf(path) / 1000.0 : 0.0 },
+                 { QStringLiteral("hasRegion"), hasRegion },
+                 { QStringLiteral("region"), region.toVariantMap() } };
+    }
+    return {};
 }
 
 QColor PresetManager::presetColor(int index) const

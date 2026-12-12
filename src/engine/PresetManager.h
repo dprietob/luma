@@ -66,6 +66,11 @@ public:
 
     [[nodiscard]] Q_INVOKABLE QString bindingsFor(const QString& filePath) const;
 
+    // Pista y región de un canal en un preset (activo o no): {filePath,
+    // durationSeconds, hasRegion, region{enabled, hasStart, start, hasEnd, end}}.
+    // La usa el editor de flows para ofrecer «usar la región del canal».
+    [[nodiscard]] Q_INVOKABLE QVariantMap channelInfo(int preset, int channel) const;
+
     Q_INVOKABLE void unbindTrackEverywhere(const QString& filePath);
 
     // --- Persistencia (usado por SessionManager) ---

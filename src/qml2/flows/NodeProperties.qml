@@ -6,6 +6,11 @@ import QtQuick.Layouts
 ColumnLayout {
     id: props
     property string title: ""
+    property bool loaded: false
+    // Pista y región del canal en el preset del flow (PresetManager.channelInfo).
+    property var channelInfo: ({})
+    property var channelPeaks: []
+    readonly property bool channelHasRegion: channelInfo && channelInfo.hasRegion === true
     property int tab: 0
     signal edited
     signal deleted
@@ -54,25 +59,6 @@ ColumnLayout {
             onMoved: v => {
                 FlowNodeConfig.pan = v;
                 props.edited();
-            }
-        }
-        RowLayout {
-            Layout.fillWidth: true
-            Text {
-                Layout.fillWidth: true
-                text: qsTr("Start position")
-                color: Theme.text
-            }
-            LNumberField {
-                value: FlowNodeConfig.startSeconds
-                minimum: 0
-                maximum: 36000
-                unit: "s"
-                accessibleName: qsTr("Start position in seconds")
-                onCommitted: v => {
-                    FlowNodeConfig.startSeconds = v;
-                    props.edited();
-                }
             }
         }
         LSwitch {
@@ -169,11 +155,56 @@ ColumnLayout {
         effects: FlowNodeConfig.effects
         channelId: -1
     }
-    RegionEditor {
+    ColumnLayout {
         visible: props.tab === 3
         Layout.fillWidth: true
-        timeline: FlowNodeConfig.timeline
-        channelId: -1
+        spacing: Theme.s3
+
+        LSwitch {
+            visible: props.channelHasRegion
+            Layout.fillWidth: true
+            text: qsTr("Use the channel region")
+            checked: FlowNodeConfig.useChannelRegion
+            onToggled: {
+                FlowNodeConfig.useChannelRegion = checked;
+                props.edited();
+            }
+        }
+        Text {
+            Layout.fillWidth: true
+            text: {
+                if (!props.channelHasRegion)
+                    return qsTr("The channel has no region in this preset: set one for this node or leave the whole track.");
+                const r = props.channelInfo.region || {};
+                const d = props.channelInfo.durationSeconds || 0;
+                const from = r.hasStart ? Fmt.time(r.start * d, true) : Fmt.time(0, true);
+                const to = r.hasEnd ? Fmt.time(r.end * d, true) : Fmt.time(d, true);
+                return FlowNodeConfig.useChannelRegion ? qsTr("The node plays the channel region: %1 – %2.").arg(from).arg(to) : qsTr("Channel region: %1 – %2. This node uses its own region instead.").arg(from).arg(to);
+            }
+            color: Theme.textSecondary
+            font.pixelSize: 12
+            wrapMode: Text.WordWrap
+        }
+        RegionEditor {
+            visible: !(props.channelHasRegion && FlowNodeConfig.useChannelRegion)
+            Layout.fillWidth: true
+            timeline: FlowNodeConfig.timeline
+            channelId: -1
+            peaksOverride: props.channelPeaks
+        }
+    }
+
+    // Editar la región del nodo cuando el canal no tiene la suya la convierte en
+    // región propia del nodo.
+    Connections {
+        target: FlowNodeConfig.timeline
+        function onRegionEdited() {
+            if (!props.loaded)
+                return;
+            if (!props.channelHasRegion)
+                FlowNodeConfig.useChannelRegion = false;
+            props.edited();
+        }
     }
 
     LButton {

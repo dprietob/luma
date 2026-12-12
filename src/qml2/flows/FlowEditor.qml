@@ -22,6 +22,7 @@ Rectangle {
 
     property string selectedNode: ""
     property string selectedEdge: ""
+    property string selectedBaseline: ""
 
     // Arrastre de un enlace nuevo.
     property bool tempActive: false
@@ -216,7 +217,9 @@ Rectangle {
         const n = editor.nodeById(editor.selectedNode);
         if (n && nodePanel.loaded) {
             const cfg = FlowNodeConfig.toMap();
-            if (JSON.stringify(cfg) !== JSON.stringify(n.config || ({}))) {
+            // Contra la config tal como se cargó (normalizada), no contra la guardada:
+            // así abrir un nodo de un flow antiguo no lo marca como modificado.
+            if (JSON.stringify(cfg) !== editor.selectedBaseline) {
                 n.config = cfg;
                 editor.dirty = true;
             }
@@ -229,7 +232,13 @@ Rectangle {
         editor.selectedEdge = edgeId;
         const n = editor.nodeById(nodeId);
         if (n) {
+            const info = PresetManager.channelInfo(editor.editorPreset, n.channelId);
+            const live = editor.livePreset ? AudioEngine.channelAt(n.channelId) : null;
+            nodePanel.channelInfo = info;
+            nodePanel.channelPeaks = live && live.filePath === info.filePath ? live.timeline.waveform : [];
             FlowNodeConfig.loadFromMap(n.config || ({}));
+            FlowNodeConfig.setTrackDuration(info.durationSeconds || 0);
+            editor.selectedBaseline = JSON.stringify(FlowNodeConfig.toMap());
             nodePanel.loaded = true;
         }
         editor.refreshEdges();
@@ -994,7 +1003,6 @@ Rectangle {
                         // Nodo seleccionado.
                         NodeProperties {
                             id: nodePanel
-                            property bool loaded: false
                             visible: editor.selectedNode !== "" && loaded
                             Layout.fillWidth: true
                             title: editor.selectedNode !== "" ? editor.channelLabel((editor.nodeById(editor.selectedNode) || {}).channelId) : ""

@@ -142,6 +142,9 @@ private slots:
     void should_restoreChannelState_when_flowStops();
     void should_persistFlowsInSession();
     void should_roundTripNodeConfig();
+    void nodeRegion_shouldUseChannelRegion_byDefault();
+    void nodeRegion_shouldApplyOwnRegion_whenNotUsingChannel();
+    void legacyNodeConfig_shouldKeepOwnRegion_whenItHadMarks();
     void should_completeFlow_when_finishHandoffChainEnds();
 };
 
@@ -481,7 +484,7 @@ void TstFlow::should_roundTripNodeConfig()
     cfg.setFadeSeconds(7);
     cfg.setFadeMode(3);
     cfg.setLoop(true);
-    cfg.setStartSeconds(12.0);
+    cfg.setUseChannelRegion(false);
     cfg.effects()->setReverbEnabled(true);
     cfg.effects()->setReverbMix(0.42f);
     cfg.timeline()->setStart(0.25);
@@ -498,7 +501,7 @@ void TstFlow::should_roundTripNodeConfig()
     QCOMPARE(restored.fadeSeconds(), 7);
     QCOMPARE(restored.fadeMode(), 3);
     QVERIFY(restored.loop());
-    QVERIFY(qAbs(restored.startSeconds() - 12.0) < 1e-6);
+    QVERIFY(!restored.useChannelRegion());
     QVERIFY(restored.effects()->reverbEnabled());
     QVERIFY(qAbs(restored.effects()->reverbMix() - 0.42f) < 1e-4f);
     QVERIFY(restored.timeline()->hasStart());
@@ -552,6 +555,62 @@ void TstFlow::timedEdge_shouldFallBackToTimer_whenTargetBusy()
     // El temporizador lo relanza a los 0,15 s.
     m_backend->lastPlayed = -1;
     QTRY_COMPARE(m_backend->lastPlayed, m_engine->channelAt(1)->voiceId());
+}
+
+void TstFlow::nodeRegion_shouldUseChannelRegion_byDefault()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("r1.wav"))));
+    TrackTimeline* tl = m_engine->channelAt(0)->timeline();
+    tl->setStart(0.2);
+    tl->setEnd(0.6);
+
+    // Nodo con región propia pero usando la del canal: manda la del canal.
+    QVariantMap region { { QStringLiteral("enabled"), true },
+                         { QStringLiteral("hasStart"), true },
+                         { QStringLiteral("start"), 0.5 } };
+    const QString id = makePlayFlow(
+        0, { { QStringLiteral("useChannelRegion"), true }, { QStringLiteral("region"), region } });
+    m_flows->runFlow(id);
+    QTRY_VERIFY(m_engine->channelAt(0)->isPlaying());
+    QVERIFY(qAbs(tl->start() - 0.2) < 1e-6);
+    QVERIFY(qAbs(tl->end() - 0.6) < 1e-6);
+    m_flows->stopFlow();
+}
+
+void TstFlow::nodeRegion_shouldApplyOwnRegion_whenNotUsingChannel()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("r2.wav"))));
+    TrackTimeline* tl = m_engine->channelAt(0)->timeline();
+    tl->setStart(0.2);
+
+    QVariantMap region { { QStringLiteral("enabled"), true },
+                         { QStringLiteral("hasStart"), true },
+                         { QStringLiteral("start"), 0.5 } };
+    const QString id = makePlayFlow(
+        0, { { QStringLiteral("useChannelRegion"), false }, { QStringLiteral("region"), region } });
+    m_flows->runFlow(id);
+    QTRY_VERIFY(m_engine->channelAt(0)->isPlaying());
+    QVERIFY(qAbs(tl->start() - 0.5) < 1e-6);
+
+    // Al parar, el canal recupera su región del preset.
+    m_flows->stopFlow();
+    QVERIFY(qAbs(tl->start() - 0.2) < 1e-6);
+}
+
+void TstFlow::legacyNodeConfig_shouldKeepOwnRegion_whenItHadMarks()
+{
+    const QVariantMap withMarks { { QStringLiteral("region"),
+                                    QVariantMap { { QStringLiteral("hasStart"), true },
+                                                  { QStringLiteral("start"), 0.3 } } } };
+    QVERIFY(!FlowNodeConfig::useChannelRegionOf(withMarks));
+    QVERIFY(FlowNodeConfig::useChannelRegionOf({}));
+
+    FlowNodeConfig cfg(m_backend);
+    cfg.loadFromMap(withMarks);
+    QVERIFY(!cfg.useChannelRegion());
+    // La posición inicial de versiones anteriores se conserva al guardar.
+    cfg.loadFromMap({ { QStringLiteral("startSeconds"), 4.0 } });
+    QVERIFY(qAbs(cfg.toMap().value(QStringLiteral("startSeconds")).toDouble() - 4.0) < 1e-9);
 }
 
 QTEST_MAIN(TstFlow)

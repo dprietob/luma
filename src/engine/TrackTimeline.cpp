@@ -144,6 +144,16 @@ void TrackTimeline::unbindVoice()
     emit regionChanged();
 }
 
+void TrackTimeline::setPreviewDuration(double seconds)
+{
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) return;
+    const double v = std::max(0.0, seconds);
+    if (qFuzzyCompare(m_durationSeconds + 1.0, v + 1.0)) return;
+    m_durationSeconds = v;
+    emit durationChanged();
+    emit regionChanged();
+}
+
 QJsonObject TrackTimeline::toJson() const
 {
     QJsonObject o;

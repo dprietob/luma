@@ -1862,16 +1862,6 @@ msgctxt "NodeProperties|"
 msgid "R %1"
 msgstr "D %1"
 
-#: ../src/qml2/flows/NodeProperties.qml:63
-msgctxt "NodeProperties|"
-msgid "Start position"
-msgstr "Posición inicial"
-
-#: ../src/qml2/flows/NodeProperties.qml:71
-msgctxt "NodeProperties|"
-msgid "Start position in seconds"
-msgstr "Posición de inicio en segundos"
-
 #: ../src/qml2/flows/NodeProperties.qml:80
 msgctxt "NodeProperties|"
 msgid "Loop"
@@ -1911,6 +1901,28 @@ msgstr "Fade out hasta"
 msgctxt "NodeProperties|"
 msgid "Fade out target in dB"
 msgstr "Nivel final del fade out en dB"
+
+#: ../src/qml2/flows/NodeProperties.qml:166
+msgctxt "NodeProperties|"
+msgid "Use the channel region"
+msgstr "Usar región del canal"
+
+#: ../src/qml2/flows/NodeProperties.qml:177
+msgctxt "NodeProperties|"
+msgid "The channel has no region in this preset: set one for this node or leave the whole track."
+msgstr "El canal no tiene región en este preset: define una para este nodo o deja la pista entera."
+
+#: ../src/qml2/flows/NodeProperties.qml:182
+#, qt-format
+msgctxt "NodeProperties|"
+msgid "The node plays the channel region: %1 – %2."
+msgstr "El nodo reproduce la región del canal: %1 – %2."
+
+#: ../src/qml2/flows/NodeProperties.qml:182
+#, qt-format
+msgctxt "NodeProperties|"
+msgid "Channel region: %1 – %2. This node uses its own region instead."
+msgstr "Región del canal: %1 – %2. Este nodo usa en su lugar una región propia."
 
 #: ../src/qml2/flows/NodeProperties.qml:184
 msgctxt "NodeProperties|"
