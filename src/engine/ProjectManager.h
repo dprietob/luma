@@ -31,7 +31,12 @@ class ProjectManager final : public QObject
     // Hay un autoguardado más reciente que el proyecto (cierre inesperado).
     Q_PROPERTY(bool recoveryAvailable READ recoveryAvailable NOTIFY recoveryAvailableChanged FINAL)
     // Última vez que el documento se escribió (guardado o autoguardado).
+    // Último guardado del archivo del proyecto (manual, al cerrar o al crearlo).
     Q_PROPERTY(QDateTime lastSaved READ lastSaved NOTIFY lastSavedChanged FINAL)
+    // Última copia de seguridad automática (archivo .autosave, cada 30 s).
+    Q_PROPERTY(QDateTime lastBackup READ lastBackup NOTIFY lastBackupChanged FINAL)
+    // Hay cambios que aún no están en el archivo del proyecto.
+    Q_PROPERTY(bool unsavedChanges READ unsavedChanges NOTIFY unsavedChangesChanged FINAL)
 
 public:
     ProjectManager(SessionManager* session, TrackLibrary* trackLibrary, AppSettings* settings,
@@ -49,9 +54,12 @@ public:
     [[nodiscard]] QStringList missingTracks() const;
     // Sustituye una pista que falta por otro archivo (se copia al proyecto).
     static constexpr int k_AutosaveIntervalMs = 30000;
+    static constexpr int k_ChangesCheckIntervalMs = 1000;
 
     [[nodiscard]] bool recoveryAvailable() const;
     [[nodiscard]] QDateTime lastSaved() const;
+    [[nodiscard]] QDateTime lastBackup() const;
+    [[nodiscard]] bool unsavedChanges() const;
     [[nodiscard]] QString autosavePath() const;
     // Carga el autoguardado en lugar del proyecto (queda sin guardar hasta
     // el siguiente guardado) o lo descarta.
@@ -85,6 +93,8 @@ signals:
     void missingTracksChanged();
     void recoveryAvailableChanged();
     void lastSavedChanged();
+    void lastBackupChanged();
+    void unsavedChangesChanged();
     void errorOccurred(const QString& message);
 
 private:
@@ -109,5 +119,11 @@ private:
     QTimer* m_autosaveTimer { nullptr };
     QByteArray m_lastWritten; // documento del último guardado o autoguardado
     QDateTime m_lastSaved;
+    QDateTime m_lastBackup;
+    QByteArray m_savedDoc; // documento que hay en el archivo del proyecto
+    bool m_unsavedChanges { false };
+    QTimer* m_changesTimer { nullptr };
     void markSaved();
+    void markProjectClean();
+    void checkUnsavedChanges();
 };

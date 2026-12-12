@@ -68,6 +68,11 @@ msgctxt "AppSettings|"
 msgid "Redo"
 msgstr "Opnieuw"
 
+#: ../src/engine/AppSettings.cpp:50
+msgctxt "AppSettings|"
+msgid "Save project"
+msgstr "Project opslaan"
+
 #: ../src/engine/AppSettings.cpp:52
 msgctxt "AppSettings|"
 msgid "GO (next cue)"
@@ -1630,6 +1635,21 @@ msgctxt "LibraryPanel|"
 msgid "Save"
 msgstr "Opslaan"
 
+#: ../src/qml2/Main.qml:33
+msgctxt "Main|"
+msgid "Project saved"
+msgstr "Project opgeslagen"
+
+#: ../src/qml2/Main.qml:35
+msgctxt "Main|"
+msgid "Decide first whether to recover the autosave."
+msgstr "Beslis eerst of je de automatische back-up wilt herstellen."
+
+#: ../src/qml2/Main.qml:37
+msgctxt "Main|"
+msgid "The project could not be saved."
+msgstr "Het project kon niet worden opgeslagen."
+
 #: ../src/qml2/Main.qml:108
 #, qt-format
 msgctxt "Main|"
@@ -2389,11 +2409,22 @@ msgctxt "TopBar|"
 msgid "Close the project and go to the start screen"
 msgstr "Project sluiten en naar het startscherm gaan"
 
-#: ../src/qml2/top/TopBar.qml:103
+#: ../src/qml2/top/TopBar.qml:109
 #, qt-format
 msgctxt "TopBar|"
-msgid "Saved automatically · %1"
-msgstr "Automatisch opgeslagen · %1"
+msgid "Unsaved changes · backup %1"
+msgstr "Niet-opgeslagen wijzigingen · back-up %1"
+
+#: ../src/qml2/top/TopBar.qml:109
+msgctxt "TopBar|"
+msgid "Unsaved changes"
+msgstr "Niet-opgeslagen wijzigingen"
+
+#: ../src/qml2/top/TopBar.qml:112
+#, qt-format
+msgctxt "TopBar|"
+msgid "Saved · %1"
+msgstr "Opgeslagen · %1"
 
 #: ../src/qml2/top/TopBar.qml:139
 #, qt-format
@@ -2439,6 +2470,12 @@ msgid "%1 kHz · %2 ms · %n glitch(es)"
 msgid_plural "%1 kHz · %2 ms · %n glitch(es)"
 msgstr[0] "%1 kHz · %2 ms · %n hapering"
 msgstr[1] "%1 kHz · %2 ms · %n haperingen"
+
+#: ../src/qml2/top/TopBar.qml:218
+#, qt-format
+msgctxt "TopBar|"
+msgid "Save project (%1)"
+msgstr "Project opslaan (%1)"
 
 #: ../src/qml2/top/TopBar.qml:204
 #, qt-format

@@ -14,6 +14,7 @@ Rectangle {
     property real showStart: 0 // ms; 0 = cronómetro parado
     signal preferencesRequested(int tab)
     signal projectsRequested
+    signal saveRequested
 
     Timer {
         interval: 500
@@ -100,9 +101,17 @@ Rectangle {
             }
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Saved automatically · %1").arg(Fmt.ago(ProjectManager.lastSaved, bar.now))
-                visible: !isNaN(ProjectManager.lastSaved.getTime())
-                color: Theme.textSecondary
+                // Guardado del archivo del proyecto; con cambios pendientes, la hora de
+                // la última copia de seguridad automática (.autosave).
+                text: {
+                    if (ProjectManager.unsavedChanges) {
+                        const backup = ProjectManager.lastBackup;
+                        return backup && !isNaN(backup.getTime()) ? qsTr("Unsaved changes · backup %1").arg(Fmt.ago(backup, bar.now)) : qsTr("Unsaved changes");
+                    }
+                    const saved = ProjectManager.lastSaved;
+                    return saved && !isNaN(saved.getTime()) ? qsTr("Saved · %1").arg(Fmt.ago(saved, bar.now)) : "";
+                }
+                color: ProjectManager.unsavedChanges ? Theme.pausedText : Theme.textSecondary
                 font.pixelSize: Theme.fontSmall
                 elide: Text.ElideRight
             }
@@ -201,6 +210,19 @@ Rectangle {
             }
         }
 
+        LButton {
+            variant: "tertiary"
+            iconPath: Icons.save
+            enabled: ProjectManager.hasProject && !ProjectManager.recoveryAvailable
+            fgOverride: ProjectManager.unsavedChanges && enabled ? Theme.accentText : "transparent"
+            accessibleName: qsTr("Save project (%1)").arg((AppSettings.shortcutsRevision, AppSettings.shortcut("saveProject")))
+            onClicked: bar.saveRequested()
+        }
+        Rectangle {
+            implicitWidth: 1
+            implicitHeight: 24
+            color: Theme.border
+        }
         LButton {
             variant: "tertiary"
             iconPath: Icons.undo

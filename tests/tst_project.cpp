@@ -269,12 +269,17 @@ void TstProject::autosave_shouldWriteOnlyWhenChanged_andBeRemovedOnSave()
     QVERIFY(!pm.autosaveNow()); // sin cambios: no escribe
     QVERIFY(!QFileInfo::exists(autosave));
 
+    QVERIFY(!pm.unsavedChanges());
     engine.channelAt(0)->setName(QStringLiteral("Cambiado"));
+    QTRY_VERIFY(pm.unsavedChanges());
     QVERIFY(pm.autosaveNow());
     QVERIFY(QFileInfo::exists(autosave));
-    QVERIFY(!pm.autosaveNow()); // ya está escrito
+    QVERIFY(pm.lastBackup().isValid());
+    QVERIFY(!pm.autosaveNow());   // ya está escrito
+    QVERIFY(pm.unsavedChanges()); // la copia de seguridad no guarda el proyecto
 
     QVERIFY(pm.save());
+    QVERIFY(!pm.unsavedChanges());
     QVERIFY(!QFileInfo::exists(autosave)); // al guardar se borra
     QVERIFY(!pm.recoveryAvailable());
 }

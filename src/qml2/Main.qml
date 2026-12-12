@@ -28,6 +28,15 @@ ApplicationWindow {
     readonly property bool shortcutsOn: !AppSettings.capturing && ProjectManager.hasProject && !ProjectManager.loading
     readonly property bool keysOn: shortcutsOn && !typing
 
+    function saveProject() {
+        if (ProjectManager.save())
+            toast.show(qsTr("Project saved"), false);
+        else if (ProjectManager.recoveryAvailable)
+            toast.show(qsTr("Decide first whether to recover the autosave."), true);
+        else
+            toast.show(qsTr("The project could not be saved."), true);
+    }
+
     Component.onCompleted: {
         root.width = Math.min(Screen.desktopAvailableWidth, Math.max(root.minimumWidth, AppSettings.windowWidth));
         root.height = Math.min(Screen.desktopAvailableHeight, Math.max(root.minimumHeight, AppSettings.windowHeight));
@@ -63,6 +72,7 @@ ApplicationWindow {
         id: workspace
         Workspace {
             onPreferencesRequested: tab => preferences.openTab(tab)
+            onSaveRequested: root.saveProject()
         }
     }
 
@@ -195,6 +205,10 @@ ApplicationWindow {
         action: "panic"
         enabled: !AppSettings.capturing
         onActivated: ControlCommands.panic()
+    }
+    Act {
+        action: "saveProject"
+        onActivated: root.saveProject()
     }
     Act {
         action: "undo"

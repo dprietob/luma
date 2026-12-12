@@ -36,6 +36,11 @@ ProjectManager::ProjectManager(SessionManager* session, TrackLibrary* trackLibra
     m_autosaveTimer = new QTimer(this);
     m_autosaveTimer->setInterval(k_AutosaveIntervalMs);
     connect(m_autosaveTimer, &QTimer::timeout, this, &ProjectManager::autosaveNow);
+    // Comprobación ligera de cambios sin guardar (compara el documento en memoria
+    // con el del archivo).
+    m_changesTimer = new QTimer(this);
+    m_changesTimer->setInterval(k_ChangesCheckIntervalMs);
+    connect(m_changesTimer, &QTimer::timeout, this, &ProjectManager::checkUnsavedChanges);
     emit recentProjectsChanged();
 }
 
@@ -105,6 +110,7 @@ bool ProjectManager::createProject(const QString& location, const QString& name)
     m_settings->setLastProject(m_projectPath);
     qCInfo(lcProject) << "created project" << m_projectPath;
     m_lastWritten = m_session->serialize();
+    markProjectClean();
     setRecoveryAvailable(false);
     m_autosaveTimer->start();
     return true;
@@ -146,6 +152,7 @@ bool ProjectManager::openProject(const QString& projectFile)
     // Un autoguardado más nuevo que el proyecto indica que Luma se cerró sin
     // guardar (fallo, corte de luz): se ofrece recuperarlo.
     m_lastWritten = m_session->serialize();
+    markProjectClean();
     m_lastSaved = QFileInfo(m_projectPath).lastModified();
     emit lastSavedChanged();
     const QFileInfo autosave(autosavePath());
@@ -161,6 +168,29 @@ bool ProjectManager::openProject(const QString& projectFile)
 bool ProjectManager::recoveryAvailable() const { return m_recoveryAvailable; }
 
 QDateTime ProjectManager::lastSaved() const { return m_lastSaved; }
+QDateTime ProjectManager::lastBackup() const { return m_lastBackup; }
+bool ProjectManager::unsavedChanges() const { return m_unsavedChanges; }
+
+void ProjectManager::markProjectClean()
+{
+    m_savedDoc = m_session->serialize();
+    m_lastBackup = {};
+    emit lastBackupChanged();
+    if (m_unsavedChanges) {
+        m_unsavedChanges = false;
+        emit unsavedChangesChanged();
+    }
+    m_changesTimer->start();
+}
+
+void ProjectManager::checkUnsavedChanges()
+{
+    if (!hasProject() || m_loading) return;
+    const bool changed = m_session->serialize() != m_savedDoc;
+    if (changed == m_unsavedChanges) return;
+    m_unsavedChanges = changed;
+    emit unsavedChangesChanged();
+}
 
 void ProjectManager::markSaved()
 {
@@ -190,7 +220,8 @@ bool ProjectManager::autosaveNow()
         return false;
     }
     m_lastWritten = doc;
-    markSaved();
+    m_lastBackup = QDateTime::currentDateTime();
+    emit lastBackupChanged();
     qCDebug(lcProject) << "autosaved" << autosavePath();
     return true;
 }
@@ -308,6 +339,7 @@ void ProjectManager::closeProject()
 {
     if (!hasProject()) return;
     m_autosaveTimer->stop();
+    m_changesTimer->stop();
     if (!m_recoveryAvailable && m_session->save()) removeAutosave();
     setRecoveryAvailable(false);
     dismissMissingTracks();
@@ -328,6 +360,8 @@ bool ProjectManager::save()
     m_lastWritten = m_session->serialize();
     removeAutosave();
     markSaved();
+    markProjectClean();
+    qCInfo(lcProject) << "saved project" << m_projectPath;
     return true;
 }
 

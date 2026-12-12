@@ -68,6 +68,11 @@ msgctxt "AppSettings|"
 msgid "Redo"
 msgstr "Rétablir"
 
+#: ../src/engine/AppSettings.cpp:50
+msgctxt "AppSettings|"
+msgid "Save project"
+msgstr "Enregistrer le projet"
+
 #: ../src/engine/AppSettings.cpp:52
 msgctxt "AppSettings|"
 msgid "GO (next cue)"
@@ -1630,6 +1635,21 @@ msgctxt "LibraryPanel|"
 msgid "Save"
 msgstr "Enregistrer"
 
+#: ../src/qml2/Main.qml:33
+msgctxt "Main|"
+msgid "Project saved"
+msgstr "Projet enregistré"
+
+#: ../src/qml2/Main.qml:35
+msgctxt "Main|"
+msgid "Decide first whether to recover the autosave."
+msgstr "Décidez d'abord s'il faut récupérer la sauvegarde automatique."
+
+#: ../src/qml2/Main.qml:37
+msgctxt "Main|"
+msgid "The project could not be saved."
+msgstr "Impossible d'enregistrer le projet."
+
 #: ../src/qml2/Main.qml:108
 #, qt-format
 msgctxt "Main|"
@@ -2389,11 +2409,22 @@ msgctxt "TopBar|"
 msgid "Close the project and go to the start screen"
 msgstr "Fermer le projet et revenir à l'écran d'accueil"
 
-#: ../src/qml2/top/TopBar.qml:103
+#: ../src/qml2/top/TopBar.qml:109
 #, qt-format
 msgctxt "TopBar|"
-msgid "Saved automatically · %1"
-msgstr "Enregistré automatiquement · %1"
+msgid "Unsaved changes · backup %1"
+msgstr "Modifications non enregistrées · sauvegarde %1"
+
+#: ../src/qml2/top/TopBar.qml:109
+msgctxt "TopBar|"
+msgid "Unsaved changes"
+msgstr "Modifications non enregistrées"
+
+#: ../src/qml2/top/TopBar.qml:112
+#, qt-format
+msgctxt "TopBar|"
+msgid "Saved · %1"
+msgstr "Enregistré · %1"
 
 #: ../src/qml2/top/TopBar.qml:139
 #, qt-format
@@ -2439,6 +2470,12 @@ msgid "%1 kHz · %2 ms · %n glitch(es)"
 msgid_plural "%1 kHz · %2 ms · %n glitch(es)"
 msgstr[0] "%1 kHz · %2 ms · %n coupure"
 msgstr[1] "%1 kHz · %2 ms · %n coupures"
+
+#: ../src/qml2/top/TopBar.qml:218
+#, qt-format
+msgctxt "TopBar|"
+msgid "Save project (%1)"
+msgstr "Enregistrer le projet (%1)"
 
 #: ../src/qml2/top/TopBar.qml:204
 #, qt-format

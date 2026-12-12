@@ -11,6 +11,7 @@ Item {
     property int leftTab: 0
     property string editingFlow: ""
     signal preferencesRequested(int tab)
+    signal saveRequested
 
     function openPanel(channelId, tab) {
         ControlCommands.selectChannel(channelId);
@@ -42,6 +43,7 @@ Item {
             Layout.fillWidth: true
             onPreferencesRequested: tab => ws.preferencesRequested(tab)
             onProjectsRequested: ProjectManager.closeProject()
+            onSaveRequested: ws.saveRequested()
         }
 
         RowLayout {

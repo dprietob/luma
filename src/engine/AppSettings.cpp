@@ -47,6 +47,8 @@ QVector<ShortcutCommand> shortcutCommands()
           QStringLiteral("Ctrl+Z") },
         { QStringLiteral("redo"), QCoreApplication::translate("AppSettings", "Redo"),
           QStringLiteral("Ctrl+Shift+Z") },
+        { QStringLiteral("saveProject"), QCoreApplication::translate("AppSettings", "Save project"),
+          QStringLiteral("Ctrl+S") },
         { QStringLiteral("go"), QCoreApplication::translate("AppSettings", "GO (next cue)"),
           QStringLiteral("Space") },
         { QStringLiteral("back"), QCoreApplication::translate("AppSettings", "Back one cue"),
