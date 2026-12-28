@@ -82,6 +82,12 @@ target_compile_definitions(tst_commands PRIVATE QML_SOURCE_DIR="${CMAKE_SOURCE_D
 # respuesta de estado, asignaciones MIDI, aprendizaje y recogida de faders.
 add_mixer_test(tst_external)
 
+# Paquete del proyecto (fase 8): exportar/importar .lumapkg con las pistas.
+add_mixer_test(tst_package)
+
+# Salidas (fase 8): buses en pares de canales, sistema de audio y proyecto.
+add_mixer_test(tst_outputs)
+
 # Interfaz 2.0 (fase 4): componentes base y tira de canal (qmltests-ui).
 qt_add_executable(tst_ui tst_ui.cpp MockAudioBackend.h)
 set_target_properties(tst_ui PROPERTIES AUTOMOC ON)

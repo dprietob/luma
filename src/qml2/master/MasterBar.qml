@@ -176,7 +176,7 @@ Rectangle {
                 width: Math.min(implicitWidth, 220)
             }
             LStatusChip {
-                text: qsTr("AUX / PFL · %1").arg(AudioDevices.auxOutput.length > 0 ? AudioDevices.auxOutput : qsTr("default"))
+                text: qsTr("%1 / PFL · %2").arg(AudioDevices.outputNames[1] || "AUX").arg(AudioDevices.outputs.length > 1 && AudioDevices.outputs[1].live ? AudioDevices.outputs[1].destination : qsTr("not connected"))
                 dot: false
                 tone: Theme.textSecondary
                 width: Math.min(implicitWidth, 220)

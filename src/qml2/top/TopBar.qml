@@ -15,6 +15,7 @@ Rectangle {
     signal preferencesRequested(int tab)
     signal projectsRequested
     signal saveRequested
+    signal packageRequested
     signal showModeToggleRequested
 
     Timer {
@@ -218,6 +219,15 @@ Rectangle {
             fgOverride: ProjectManager.unsavedChanges && enabled ? Theme.accentText : "transparent"
             accessibleName: qsTr("Save project (%1)").arg((AppSettings.shortcutsRevision, AppSettings.shortcut("saveProject")))
             onClicked: bar.saveRequested()
+        }
+        LButton {
+            variant: "tertiary"
+            iconPath: Icons.packageBox
+            enabled: ProjectManager.hasProject && !ProjectManager.packaging && !ControlCommands.showMode
+            accessibleName: qsTr("Package the project with its tracks…")
+            ToolTip.visible: hovered
+            ToolTip.text: qsTr("Package the project and all its tracks into a single file, to take it to another computer")
+            onClicked: bar.packageRequested()
         }
         Rectangle {
             implicitWidth: 1

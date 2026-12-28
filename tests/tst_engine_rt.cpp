@@ -121,6 +121,10 @@ private slots:
     void armedStart_beforeEnd_shouldBeginAtExactSample();
     void armedStart_shouldNotFire_whenCancelled();
     void loudness_shouldBeMeasured_onDecode_andOnMaster();
+    void outputs_shouldRouteVoiceToItsChannelPair();
+    void outputs_withoutDestination_shouldPlayThroughMain();
+    void outputs_pflToAuxOnSameDevice_shouldMixDirectly();
+    void outputs_shouldReportBusLevels();
 };
 
 void TstEngineRt::initTestCase()
@@ -503,6 +507,104 @@ void TstEngineRt::loudness_shouldBeMeasured_onDecode_andOnMaster()
     renderBlocks(backend, 3 * 48000 / 512 + 2, 512);
     QVERIFY2(qAbs(backend.masterShortTermLufs() - (-20.0f)) < 0.3f,
              qPrintable(QString::number(backend.masterShortTermLufs())));
+}
+
+// --- Salidas (fase 8) ---
+
+namespace {
+// Valor de un canal (0-based) en el último frame de un bloque intercalado.
+float lastFrame(const std::vector<float>& buf, int channels, int channel)
+{
+    return buf[buf.size() - static_cast<size_t>(channels) + static_cast<size_t>(channel)];
+}
+}
+
+void TstEngineRt::outputs_shouldRouteVoiceToItsChannelPair()
+{
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    backend.setRouteChannelsForTest(0, 8);                       // tarjeta de 8 canales
+    QList<OutputRoute> routes { { 0, 0 }, { -1, 0 }, { 0, 2 } }; // OUT 3 → canales 5-6
+    backend.setOutputRouting(routes);
+    QCOMPARE(backend.liveBusRoute(2), 0);
+    QCOMPARE(backend.liveBusRoute(1), -1);
+
+    const int a = loadPlaying(backend, 1.0f);
+    const int b = loadPlaying(backend, 1.0f);
+    backend.setVoiceOutput(b, 2);
+    std::vector<float> buf(2048 * 8);
+    for (int i = 0; i < 3; ++i) backend.renderRoute(buf.data(), 2048, false);
+    // A en 1-2, B en 5-6 y nada en 3-4 ni 7-8.
+    QVERIFY(qAbs(lastFrame(buf, 8, 0) - 0.5f) < 0.01f);
+    QVERIFY(qAbs(lastFrame(buf, 8, 1) - 0.5f) < 0.01f);
+    QVERIFY(qAbs(lastFrame(buf, 8, 4) - 0.5f) < 0.01f);
+    QVERIFY(qAbs(lastFrame(buf, 8, 5) - 0.5f) < 0.01f);
+    for (int c : { 2, 3, 6, 7 }) QVERIFY(std::fabs(lastFrame(buf, 8, c)) < 1e-6f);
+
+    // Dos buses en el mismo par se suman.
+    routes[2] = { 0, 0 };
+    backend.setOutputRouting(routes);
+    for (int i = 0; i < 3; ++i) backend.renderRoute(buf.data(), 2048, false);
+    QVERIFY(lastFrame(buf, 8, 0) > 0.95f);
+    QVERIFY(std::fabs(lastFrame(buf, 8, 4)) < 1e-6f);
+    Q_UNUSED(a)
+}
+
+void TstEngineRt::outputs_withoutDestination_shouldPlayThroughMain()
+{
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    // Tarjeta estéreo: el par 5-6 no existe → la voz suena por MAIN.
+    backend.setOutputRouting({ { 0, 0 }, { -1, 0 }, { 0, 2 } });
+    QCOMPARE(backend.liveBusRoute(2), -1);
+    const int id = loadPlaying(backend, 1.0f);
+    backend.setVoiceOutput(id, 2);
+    std::vector<float> out;
+    for (int i = 0; i < 3; ++i) render(backend, 2048, &out);
+    QVERIFY(qAbs(out[2047 * 2] - 0.5f) < 0.01f);
+
+    // Bus apagado: también por MAIN.
+    backend.setVoiceOutput(id, 5);
+    for (int i = 0; i < 2; ++i) render(backend, 2048, &out);
+    QVERIFY(qAbs(out[2047 * 2] - 0.5f) < 0.01f);
+}
+
+void TstEngineRt::outputs_pflToAuxOnSameDevice_shouldMixDirectly()
+{
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    backend.setRouteChannelsForTest(0, 4);
+    backend.setOutputRouting({ { 0, 0 }, { 0, 1 } }); // AUX = canales 3-4
+    const int id = loadPlaying(backend, 0.0f);        // fader cerrado
+    backend.setVoicePfl(id, true);
+    std::vector<float> buf(2048 * 4);
+    for (int i = 0; i < 3; ++i) backend.renderRoute(buf.data(), 2048, false);
+    QVERIFY(std::fabs(lastFrame(buf, 4, 0)) < 1e-4f);   // MAIN en silencio
+    QVERIFY(qAbs(lastFrame(buf, 4, 2) - 0.5f) < 0.01f); // PFL en AUX (3-4)
+    QVERIFY(qAbs(lastFrame(buf, 4, 3) - 0.5f) < 0.01f);
+}
+
+void TstEngineRt::outputs_shouldReportBusLevels()
+{
+    PortAudioBackend backend;
+    backend.setChannelMasterVolume(1.0f);
+    backend.setRouteChannelsForTest(0, 4);
+    backend.setOutputRouting({ { 0, 0 }, { 0, 1 } });
+    const int id = loadPlaying(backend, 1.0f);
+    backend.setVoiceOutput(id, 1);
+    QSignalSpy spy(&backend, &IAudioBackend::outputBusVuReady);
+    std::vector<float> buf(1024 * 4);
+    backend.renderRoute(buf.data(), 1024, false);
+    QVERIFY(QMetaObject::invokeMethod(&backend, "onVuTimerTick"));
+    QVERIFY(!spy.isEmpty());
+    float aux = 0.0f;
+    float main = 1.0f;
+    for (const auto& args : spy) {
+        if (args.at(0).toInt() == 1) aux = std::max(aux, args.at(1).toFloat());
+        if (args.at(0).toInt() == 0) main = args.at(1).toFloat();
+    }
+    QVERIFY(aux > 0.4f);
+    QVERIFY(main < 1e-4f);
 }
 
 QTEST_GUILESS_MAIN(TstEngineRt)

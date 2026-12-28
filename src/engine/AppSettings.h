@@ -24,6 +24,10 @@ class AppSettings final : public QObject
     Q_PROPERTY(int panLaw READ panLaw WRITE setPanLaw NOTIFY panLawChanged FINAL)
     // Intervalo mínimo entre dos GO (ms; 0 = sin protección).
     Q_PROPERTY(int goGuardMs READ goGuardMs WRITE setGoGuardMs NOTIFY goGuardMsChanged FINAL)
+    // Sistema de audio (API de PortAudio; vacío = automático) y tamaño de bloque
+    // (0 = por defecto). Son del equipo, no del proyecto.
+    Q_PROPERTY(QString audioSystem READ audioSystem WRITE setAudioSystem NOTIFY audioSystemChanged FINAL)
+    Q_PROPERTY(int bufferFrames READ bufferFrames WRITE setBufferFrames NOTIFY bufferFramesChanged FINAL)
     Q_PROPERTY(bool openLastOnStartup READ openLastOnStartup WRITE setOpenLastOnStartup NOTIFY
                    openLastOnStartupChanged FINAL)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged FINAL)
@@ -44,6 +48,10 @@ public:
     void setPanLaw(int value);
     [[nodiscard]] int goGuardMs() const;
     void setGoGuardMs(int ms);
+    [[nodiscard]] QString audioSystem() const;
+    void setAudioSystem(const QString& system);
+    [[nodiscard]] int bufferFrames() const;
+    void setBufferFrames(int frames);
     [[nodiscard]] bool openLastOnStartup() const;
     [[nodiscard]] bool lightTheme() const;
     void setLightTheme(bool light);
@@ -83,6 +91,8 @@ signals:
     void audioCacheMBChanged();
     void panLawChanged();
     void goGuardMsChanged();
+    void audioSystemChanged();
+    void bufferFramesChanged();
     void openLastOnStartupChanged();
     void lightThemeChanged();
     void framelessChanged();

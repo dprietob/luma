@@ -10,6 +10,8 @@ finish-args:
   - --socket=fallback-x11
   - --device=dri
   - --socket=pulseaudio
+  # JACK a través de PipeWire (pipewire-jack): el socket de PipeWire del usuario.
+  - --filesystem=xdg-run/pipewire-0
   # Control externo: OSC por la red y MIDI por el secuenciador ALSA (/dev/snd/seq).
   - --share=network
   - --device=all

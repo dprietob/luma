@@ -9,6 +9,7 @@ Rectangle {
     color: Theme.bg
     signal newProjectRequested(int channels)
     signal openRequested
+    signal importRequested
     signal preferencesRequested
 
     readonly property var templates: [
@@ -80,6 +81,14 @@ Rectangle {
                 iconPath: Icons.folder
                 text: qsTr("Open project…")
                 onClicked: welcome.openRequested()
+            }
+            LButton {
+                Layout.fillWidth: true
+                implicitHeight: 44
+                iconPath: Icons.packageBox
+                enabled: !ProjectManager.packaging
+                text: qsTr("Open a project package…")
+                onClicked: welcome.importRequested()
             }
             LSectionTitle {
                 Layout.topMargin: Theme.s4

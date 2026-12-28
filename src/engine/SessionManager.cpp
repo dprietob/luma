@@ -193,12 +193,7 @@ QJsonObject SessionManager::toJson() const
     for (auto it = presets.constBegin(); it != presets.constEnd(); ++it)
         root[it.key()] = it.value();
 
-    if (m_audioDevices) {
-        QJsonObject outs;
-        outs[QStringLiteral("main")] = m_audioDevices->mainOutput();
-        outs[QStringLiteral("aux")] = m_audioDevices->auxOutput();
-        root[QStringLiteral("audioOutputs")] = outs;
-    }
+    if (m_audioDevices) root[QStringLiteral("audioOutputs")] = m_audioDevices->toJson();
 
     if (m_flowManager) root[QStringLiteral("flows")] = m_flowManager->toJson();
     if (m_cues) root[QStringLiteral("cues")] = m_cues->toJson();
@@ -241,9 +236,7 @@ void SessionManager::applyJson(const QJsonObject& root)
     setLoadProgress(0.5);
 
     if (m_audioDevices) {
-        const QJsonObject outs = root.value(QStringLiteral("audioOutputs")).toObject();
-        m_audioDevices->applySaved(outs.value(QStringLiteral("main")).toString(),
-                                   outs.value(QStringLiteral("aux")).toString());
+        m_audioDevices->applyJson(root.value(QStringLiteral("audioOutputs")).toObject());
     }
 
     if (m_flowManager) m_flowManager->applyJson(root.value(QStringLiteral("flows")).toArray());

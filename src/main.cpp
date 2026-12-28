@@ -48,7 +48,11 @@ int main(int argc, char* argv[])
     QGuiApplication::setFont(uiFont);
 
     // --- Infraestructura (Motor de audio) ---
+    auto appSettings = std::make_unique<AppSettings>();
     auto backend = std::make_unique<PortAudioBackend>();
+    // Sistema de audio y bloque del equipo, antes de abrir la salida.
+    backend->setHostApi(appSettings->audioSystem());
+    backend->setBufferFrames(appSettings->bufferFrames());
     if (!backend->initialize()) {
         qWarning("Luma: audio backend failed to initialize; continuing (UI only).");
     }
@@ -64,10 +68,15 @@ int main(int argc, char* argv[])
     auto flowManager =
         std::make_unique<FlowManager>(audioEngine.get(), presetManager.get(), backend.get());
     auto flowNodeConfig = std::make_unique<FlowNodeConfig>(backend.get());
-    auto appSettings = std::make_unique<AppSettings>();
     auto projectManager = std::make_unique<ProjectManager>(sessionManager.get(), trackLibrary.get(),
                                                            appSettings.get());
     sessionManager->setAudioDeviceManager(audioDevices.get());
+    audioDevices->setHostApi(appSettings->audioSystem());
+    audioDevices->setBufferFrames(appSettings->bufferFrames());
+    QObject::connect(audioDevices.get(), &AudioDeviceManager::hostApiChanged, &app,
+                     [&]() { appSettings->setAudioSystem(audioDevices->hostApi()); });
+    QObject::connect(audioDevices.get(), &AudioDeviceManager::bufferFramesChanged, &app,
+                     [&]() { appSettings->setBufferFrames(audioDevices->bufferFrames()); });
     projectManager->setPresetManager(presetManager.get());
     sessionManager->setFlowManager(flowManager.get());
     auto undoManager = std::make_unique<UndoManager>();

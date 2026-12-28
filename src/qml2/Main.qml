@@ -105,6 +105,7 @@ ApplicationWindow {
         WelcomeScreen {
             onNewProjectRequested: n => newProject.openWith(n)
             onOpenRequested: openDialog.open()
+            onImportRequested: packageDialog.startImport()
             onPreferencesRequested: preferences.openTab(1)
         }
     }
@@ -113,6 +114,7 @@ ApplicationWindow {
         Workspace {
             onPreferencesRequested: tab => preferences.openTab(tab)
             onSaveRequested: root.saveProject()
+            onPackageRequested: packageDialog.startExport()
             onShowModeToggleRequested: root.toggleShowMode()
             onEditingFlowChanged: root.flowEditorOpen = editingFlow !== ""
             Component.onDestruction: root.flowEditorOpen = false
@@ -205,11 +207,16 @@ ApplicationWindow {
         id: preferences
     }
     MissingTracksDialog {}
+    PackageDialog {
+        id: packageDialog
+        onFinished: (text, error) => toast.show(text, error)
+    }
     FileDialog {
         id: openDialog
         title: qsTr("Open project")
-        nameFilters: [qsTr("Luma project (*.luma)")]
-        onAccepted: ProjectManager.openProjectFromUrl(selectedFile)
+        nameFilters: [qsTr("Luma projects (*.luma *.lumapkg)"), qsTr("Luma project (*.luma)"), qsTr("Luma project package (*.lumapkg)")]
+        // Un paquete se desempaqueta primero (se pregunta dónde).
+        onAccepted: String(selectedFile).toLowerCase().endsWith(".lumapkg") ? packageDialog.importFile(selectedFile) : ProjectManager.openProjectFromUrl(selectedFile)
     }
     LDialog {
         id: recoveryDialog

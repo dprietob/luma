@@ -127,6 +127,8 @@ public:
     Q_INVOKABLE bool resetChannelColor(int channel);
     Q_INVOKABLE bool setLoop(int channel, bool loop);
     Q_INVOKABLE bool setAux(int channel, bool aux);
+    // Bus de salida del canal (0 MAIN, 1 AUX, 2… salidas extra).
+    Q_INVOKABLE bool setOutput(int channel, int output);
     Q_INVOKABLE bool setFadeSeconds(int channel, int seconds);
     Q_INVOKABLE bool setFadeMode(int channel, int mode);
     Q_INVOKABLE bool setFadeMax(int channel, double gain);

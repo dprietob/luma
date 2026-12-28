@@ -425,7 +425,8 @@ QJsonObject PresetManager::captureScene() const
         o[QStringLiteral("fadeMax")] = ch->fadeMax();
         o[QStringLiteral("fadeMin")] = ch->fadeMin();
         o[QStringLiteral("loop")] = ch->loop();
-        o[QStringLiteral("aux")] = ch->aux();
+        o[QStringLiteral("aux")] = ch->aux(); // versiones anteriores
+        o[QStringLiteral("output")] = ch->output();
         o[QStringLiteral("muted")] = ch->muted();
         o[QStringLiteral("solo")] = ch->solo();
         o[QStringLiteral("effects")] = ch->effects()->toJson();
@@ -470,7 +471,7 @@ void PresetManager::applyScene(const QJsonObject& scene)
             anyContinues = anyContinues || sounding;
             ch->setPan(static_cast<float>(o.value(QStringLiteral("pan")).toDouble(0.0)));
             ch->setLoop(o.value(QStringLiteral("loop")).toBool(false));
-            ch->setAux(o.value(QStringLiteral("aux")).toBool(false));
+            ch->setOutput(AudioChannel::outputFromJson(o));
             ch->setMuted(o.value(QStringLiteral("muted")).toBool(false));
             ch->setSolo(o.value(QStringLiteral("solo")).toBool(false));
             ch->effects()->applyJson(o.value(QStringLiteral("effects")).toObject());
@@ -492,7 +493,7 @@ void PresetManager::applyScene(const QJsonObject& scene)
             ch->setVolume(volume);
             ch->setPan(static_cast<float>(o.value(QStringLiteral("pan")).toDouble(0.0)));
             ch->setLoop(o.value(QStringLiteral("loop")).toBool(false));
-            ch->setAux(o.value(QStringLiteral("aux")).toBool(false));
+            ch->setOutput(AudioChannel::outputFromJson(o));
             ch->setMuted(o.value(QStringLiteral("muted")).toBool(false));
             ch->setSolo(o.value(QStringLiteral("solo")).toBool(false));
             ch->effects()->applyJson(o.value(QStringLiteral("effects")).toObject());

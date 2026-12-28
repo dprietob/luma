@@ -102,6 +102,11 @@ public:
     void setVoicePan(int voiceId, float pan) override { Q_UNUSED(voiceId) lastPan = pan; }
     void setVoiceLooping(int, bool looping) override { lastLooping = looping; }
     void setVoiceAux(int, bool aux) override { lastAux = aux; }
+    void setVoiceOutput(int voiceId, int output) override
+    {
+        lastAux = output == 1;
+        voiceOutputs[voiceId] = output;
+    }
     void setVoiceMute(int voiceId, bool muted) override { mutedVoices[voiceId] = muted; }
     void setVoicePfl(int voiceId, bool pfl) override { pflVoices[voiceId] = pfl; }
     void setVoiceTrim(int voiceId, float gain) override { trims[voiceId] = gain; }
@@ -139,7 +144,19 @@ public:
     QList<float> voiceWaveform(int, int) const override { return {}; }
 
     void refreshDevices() override {}
-    QList<AudioDeviceInfo> outputDevices() const override { return {}; }
+    QList<AudioDeviceInfo> outputDevices() const override { return devices; }
+    void setOutputRouting(const QList<OutputRoute>& routes) override { lastRouting = routes; }
+    void setHostApi(const QString& api) override { hostApi = api; }
+    QStringList hostApis() const override
+    {
+        return { QStringLiteral("ALSA"), QStringLiteral("JACK Audio Connection Kit") };
+    }
+    void setBufferFrames(int frames) override { bufferFrames = frames; }
+    QList<AudioDeviceInfo> devices;
+    QList<OutputRoute> lastRouting;
+    QHash<int, int> voiceOutputs;
+    QString hostApi;
+    int bufferFrames { 0 };
     void setOutputDevices(int mainIndex, int auxIndex) override
     {
         lastMainDevice = mainIndex;

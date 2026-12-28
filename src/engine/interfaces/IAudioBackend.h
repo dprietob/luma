@@ -7,10 +7,24 @@
 #include <QObject>
 #include <QString>
 
+#include <QStringList>
+
 struct AudioDeviceInfo
 {
     int index { -1 };
     QString name;
+    int channels { 2 }; // canales de salida (pares estéreo = channels / 2)
+    QString hostApi;    // "ALSA", "JACK Audio Connection Kit"…
+};
+
+// Destino de un bus de salida (0 MAIN, 1 AUX, 2… salidas extra): un par de
+// canales del dispositivo principal (route 0) o del segundo (route 1).
+// route −1: apagado (lo que se mande a ese bus suena por MAIN).
+struct OutputRoute
+{
+    int route { -1 };
+    int pair { 0 }; // 0: canales 1-2, 1: canales 3-4…
+    bool operator==(const OutputRoute& o) const { return route == o.route && pair == o.pair; }
 };
 
 // Estado de la salida principal para la barra superior.
@@ -75,6 +89,9 @@ public:
     virtual void setVoiceLooping(int voiceId, bool looping) = 0;
 
     virtual void setVoiceAux(int voiceId, bool aux) = 0;
+    // Bus de salida de la voz (0 MAIN, 1 AUX, 2… salidas extra). Un bus sin
+    // destino suena por MAIN.
+    virtual void setVoiceOutput(int voiceId, int output) { setVoiceAux(voiceId, output == 1); }
 
     // Silencio efectivo de la voz (mute del canal o solo de otro canal). Se
     // aplica en el motor con una rampa corta, sin tocar el volumen del fader.
@@ -112,6 +129,15 @@ public:
     virtual void refreshDevices() = 0;
     [[nodiscard]] virtual QList<AudioDeviceInfo> outputDevices() const = 0;
     virtual void setOutputDevices(int mainIndex, int auxIndex) = 0;
+    // Destino de cada bus (índice = bus). Los que falten quedan apagados,
+    // salvo MAIN (siempre 1-2 del principal si no se dice otra cosa).
+    virtual void setOutputRouting(const QList<OutputRoute>& routes) { Q_UNUSED(routes) }
+    // Sistema de audio: vacío = automático; si no, el nombre de la API de
+    // PortAudio ("JACK Audio Connection Kit", "ALSA"…).
+    virtual void setHostApi(const QString& hostApi) { Q_UNUSED(hostApi) }
+    [[nodiscard]] virtual QStringList hostApis() const { return {}; }
+    // Frames por bloque (0: el de por defecto). Con JACK manda el servidor.
+    virtual void setBufferFrames(int frames) { Q_UNUSED(frames) }
 
     virtual void setChannelMasterVolume(float volume) = 0;
 
@@ -129,6 +155,8 @@ signals:
     void vuLevelReady(int voiceId, float left, float right);
 
     void channelBusVuReady(float left, float right);
+    // Pico de cada bus de salida activo desde el último aviso.
+    void outputBusVuReady(int bus, float left, float right);
 
     void voicePositionReady(int voiceId, float position);
 

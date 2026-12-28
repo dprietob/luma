@@ -65,7 +65,8 @@ float AudioChannel::volume() const { return m_volume; }
 float AudioChannel::pan() const { return m_pan; }
 QColor AudioChannel::color() const { return m_color; }
 bool AudioChannel::loop() const { return m_loop; }
-bool AudioChannel::aux() const { return m_aux; }
+bool AudioChannel::aux() const { return m_output == 1; }
+int AudioChannel::output() const { return m_output; }
 bool AudioChannel::isPlaying() const { return m_isPlaying; }
 bool AudioChannel::isPaused() const { return m_isPaused; }
 int AudioChannel::fadeSeconds() const { return m_fadeSeconds; }
@@ -219,13 +220,21 @@ void AudioChannel::setLoop(bool loop)
     emit loopChanged();
 }
 
-void AudioChannel::setAux(bool aux)
+int AudioChannel::outputFromJson(const QJsonObject& o)
 {
-    if (m_aux == aux) return;
-    m_aux = aux;
-    if (m_voiceId != IAudioBackend::k_InvalidVoice) {
-        m_backend->setVoiceAux(m_voiceId, m_aux);
-    }
+    if (o.contains(QStringLiteral("output")))
+        return std::clamp(o.value(QStringLiteral("output")).toInt(0), 0, k_MaxOutputs - 1);
+    return o.value(QStringLiteral("aux")).toBool(false) ? 1 : 0;
+}
+
+void AudioChannel::setAux(bool aux) { setOutput(aux ? 1 : 0); }
+
+void AudioChannel::setOutput(int output)
+{
+    output = std::clamp(output, 0, k_MaxOutputs - 1);
+    if (m_output == output) return;
+    m_output = output;
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) m_backend->setVoiceOutput(m_voiceId, m_output);
     emit auxChanged();
 }
 
@@ -369,7 +378,7 @@ void AudioChannel::reset()
     setVolume(k_DefaultVolume);
     setPan(0.0f);
     setLoop(false);
-    setAux(false);
+    setOutput(0);
     setFadeSeconds(k_DefaultFadeSeconds);
     setFadeMode(0);
     setFadeMax(1.0f);
@@ -434,7 +443,8 @@ QJsonObject AudioChannel::captureState() const
     o[QStringLiteral("volume")] = m_volume;
     o[QStringLiteral("pan")] = m_pan;
     o[QStringLiteral("loop")] = m_loop;
-    o[QStringLiteral("aux")] = m_aux;
+    o[QStringLiteral("aux")] = m_output == 1; // versiones anteriores
+    o[QStringLiteral("output")] = m_output;
     o[QStringLiteral("muted")] = m_muted;
     o[QStringLiteral("solo")] = m_solo;
     o[QStringLiteral("fadeSeconds")] = m_fadeSeconds;
@@ -456,7 +466,7 @@ void AudioChannel::restoreState(const QJsonObject& state, bool restoreTransport)
     setVolume(static_cast<float>(state.value(QStringLiteral("volume")).toDouble(k_DefaultVolume)));
     setPan(static_cast<float>(state.value(QStringLiteral("pan")).toDouble(0.0)));
     setLoop(state.value(QStringLiteral("loop")).toBool(false));
-    setAux(state.value(QStringLiteral("aux")).toBool(false));
+    setOutput(outputFromJson(state));
     setMuted(state.value(QStringLiteral("muted")).toBool(false));
     setSolo(state.value(QStringLiteral("solo")).toBool(false));
     setFadeSeconds(state.value(QStringLiteral("fadeSeconds")).toInt(k_DefaultFadeSeconds));
@@ -634,7 +644,7 @@ void AudioChannel::pushVoiceParams()
 {
     m_backend->setVoicePan(m_voiceId, m_pan);
     m_backend->setVoiceLooping(m_voiceId, m_loop);
-    m_backend->setVoiceAux(m_voiceId, m_aux);
+    m_backend->setVoiceOutput(m_voiceId, m_output);
     m_backend->setVoicePfl(m_voiceId, m_pfl);
     m_backend->setVoiceTrim(m_voiceId, dsp::dbToGain(m_trimDb));
     applyMute();

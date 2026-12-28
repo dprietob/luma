@@ -52,6 +52,7 @@ add_library(mixer_engine STATIC
     src/engine/PresetManager.cpp
     src/engine/ProjectManager.cpp
     src/engine/SessionManager.cpp
+    src/engine/ProjectPackage.cpp
     src/engine/flows/FlowManager.cpp
     src/engine/flows/FlowNodeConfig.cpp
     src/engine/flows/FlowPlayer.cpp

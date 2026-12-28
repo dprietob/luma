@@ -12,6 +12,7 @@ Item {
     property string editingFlow: ""
     signal preferencesRequested(int tab)
     signal saveRequested
+    signal packageRequested
     signal showModeToggleRequested
     signal closeProjectRequested
     signal toastRequested(string text, bool error)
@@ -47,6 +48,7 @@ Item {
             onPreferencesRequested: tab => ws.preferencesRequested(tab)
             onProjectsRequested: ws.closeProjectRequested()
             onSaveRequested: ws.saveRequested()
+            onPackageRequested: ws.packageRequested()
             onShowModeToggleRequested: ws.showModeToggleRequested()
         }
 

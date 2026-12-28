@@ -77,6 +77,7 @@ public:
     void setVoicePan(int voiceId, float pan) override;
     void setVoiceLooping(int voiceId, bool looping) override;
     void setVoiceAux(int voiceId, bool aux) override;
+    void setVoiceOutput(int voiceId, int output) override;
     void setVoiceMute(int voiceId, bool muted) override;
     void setVoicePfl(int voiceId, bool pfl) override;
     void setVoiceTrim(int voiceId, float gain) override;
@@ -99,6 +100,12 @@ public:
     void refreshDevices() override;
     [[nodiscard]] QList<AudioDeviceInfo> outputDevices() const override;
     void setOutputDevices(int mainIndex, int auxIndex) override;
+    void setOutputRouting(const QList<OutputRoute>& routes) override;
+    void setHostApi(const QString& hostApi) override;
+    [[nodiscard]] QStringList hostApis() const override;
+    void setBufferFrames(int frames) override;
+    // Salida a la que va de verdad cada bus (−1: apagado, suena por MAIN).
+    [[nodiscard]] int liveBusRoute(int bus) const;
 
     void setChannelMasterVolume(float volume) override;
     void setPanLaw(int law) override;
@@ -109,9 +116,14 @@ public:
     void setDecodeCacheBytes(qint64 bytes);
     [[nodiscard]] DecodeService* decodeService() const;
 
-    // Renderiza `frameCount` frames de la ruta indicada. La llama el callback
-    // de PortAudio; los tests y el banco de pruebas la llaman directamente.
+    // Renderiza `frameCount` frames de la ruta indicada (0: dispositivo
+    // principal, 1: segundo dispositivo) con tantos canales intercalados como
+    // tenga abiertos esa ruta (routeChannels). La llama el callback de
+    // PortAudio; los tests y el banco de pruebas la llaman directamente.
     void renderRoute(float* output, unsigned long frameCount, bool auxRoute);
+    [[nodiscard]] int routeChannels(int route) const;
+    // Pruebas: fija los canales de una ruta y la marca abierta sin PortAudio.
+    void setRouteChannelsForTest(int route, int channels);
 
     [[nodiscard]] RenderStats renderStats() const;
 
@@ -161,7 +173,7 @@ private:
         rt::SpscQueue<VoiceCommand, 256> commands;
         std::atomic<float> pan { 0.0f };
         std::atomic<bool> looping { false };
-        std::atomic<bool> aux { false };
+        std::atomic<int> output { 0 }; // bus: 0 MAIN, 1 AUX, 2… salidas extra
         std::atomic<bool> muted { false };
         std::atomic<bool> pfl { false };
         std::atomic<float> trim { 1.0f };
@@ -239,13 +251,22 @@ private:
     // Estado de cada ruta que solo toca su propio hilo de audio.
     struct RouteState
     {
-        dsp::SmoothedValue master { 0.85f };
-        dsp::Limiter limiter;
         std::vector<float> scratch;
         std::vector<float> feed;
-        std::atomic<float> reductionDb { 0.0f };
         std::vector<float> pflBus;
-        dsp::ShortTermLoudness loudness;
+        std::vector<float> busMix; // k_MaxBuses buses estéreo de k_MaxBlockFrames
+    };
+
+    // Estado de cada bus de salida: lo toca solo el hilo de la ruta en la que
+    // está. Cambiar de ruta un bus para y vuelve a abrir los streams.
+    struct BusState
+    {
+        dsp::SmoothedValue master { 0.85f };
+        dsp::Limiter limiter;
+        std::atomic<float> reductionDb { 0.0f };
+        std::atomic<float> peakLeft { 0.0f };
+        std::atomic<float> peakRight { 0.0f };
+        dsp::ShortTermLoudness loudness; // solo MAIN
         std::atomic<float> shortTermLufs { -70.0f };
     };
 
@@ -264,7 +285,10 @@ private:
     void renderVoice(Voice& voice, float* output, unsigned long frames, double outRate,
                      float* scratch, float* feed, float* pflBus);
     void resolveArmedStarts(const VoiceList& list, unsigned long frameCount, double outRate,
-                            bool auxRoute);
+                            int route);
+    [[nodiscard]] int effectiveBus(const Voice& voice) const;
+    void applyRouting();
+    void prepareBuses(int route, double sampleRate);
     void computePanGains(float volume, float pan, float& left, float& right) const;
 
     [[nodiscard]] std::shared_ptr<Voice> voiceFor(int voiceId) const;
@@ -283,8 +307,12 @@ private:
     [[nodiscard]] PaDeviceIndex resolveDevice(int requestedIndex) const;
     [[nodiscard]] bool openStreamOn(PaDeviceIndex dev, PaStream** stream, void* userData,
                                     double* outSampleRate);
+    [[nodiscard]] int wantedChannels(int route) const;
+    [[nodiscard]] bool hostApiAllowed(PaHostApiIndex api) const;
     void closeStream(PaStream** stream);
     void reconfigureStreams();
+    [[nodiscard]] int expectedChannels(PaDeviceIndex dev, int route) const;
+    static void setJackClientName();
 
     PaStream* m_streamMain { nullptr };
     PaStream* m_streamAux { nullptr };
@@ -297,6 +325,14 @@ private:
     int m_reqAuxIndex { -1 };
     PaDeviceIndex m_mainDeviceIndex { paNoDevice };
     PaDeviceIndex m_auxDeviceIndex { paNoDevice };
+    QString m_hostApi;        // vacío: automático (JACK si está, si no ALSA)
+    int m_bufferFrames { 0 }; // 0: el de por defecto (k_FramesPerBuffer)
+    // Enrutado pedido (hilo de control) y el que usa el audio.
+    QList<OutputRoute> m_reqRouting;
+    std::atomic<int> m_busRoute[8];
+    std::atomic<int> m_busPair[8];
+    std::atomic<int> m_routeChannels[2];
+    std::atomic<bool> m_routeOpen[2];
     QTimer* m_vuTimer { nullptr };
 
     // --- Voces (control) y lista publicada (audio) ---
@@ -323,6 +359,7 @@ private:
     std::atomic<float> m_channelBusPeakRight { 0.0f };
 
     RouteState m_route[2];
+    BusState m_bus[8];
     // PFL: la ruta principal deja aquí la escucha previa (estéreo intercalado)
     // y la ruta AUX la mezcla en su salida.
     rt::SpscQueue<float, 32768> m_pflRing;
@@ -348,6 +385,8 @@ private:
 
     static constexpr int k_SampleRate = 48000;
     static constexpr int k_Channels = 2;
+    static constexpr int k_MaxBuses = 8;
+    static constexpr int k_MaxRouteChannels = 2 * k_MaxBuses;
     static constexpr int k_FramesPerBuffer = 256;
     static constexpr int k_VuIntervalMs = 33;
     static constexpr int k_MaxBlockFrames = 8192;

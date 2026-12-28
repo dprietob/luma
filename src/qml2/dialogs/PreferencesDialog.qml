@@ -59,7 +59,20 @@ LDialog {
                 spacing: Theme.s4
                 FieldRow {
                     Layout.fillWidth: true
-                    label: qsTr("Main output")
+                    label: qsTr("Audio system")
+                    hint: qsTr("JACK also covers PipeWire (through pipewire-jack): Luma appears as «Luma» in qpwgraph or Carla. Automatic uses JACK/PipeWire when its server is running and ALSA otherwise.")
+                    LComboBox {
+                        id: systemCombo
+                        implicitWidth: 240
+                        readonly property var apis: AudioDevices.hostApis
+                        model: [qsTr("Automatic")].concat(apis.map(a => a.indexOf("JACK") >= 0 ? qsTr("JACK / PipeWire") : a))
+                        currentIndex: AudioDevices.hostApi.length > 0 ? Math.max(0, apis.indexOf(AudioDevices.hostApi) + 1) : 0
+                        onActivated: i => AudioDevices.hostApi = i === 0 ? "" : apis[i - 1]
+                    }
+                }
+                FieldRow {
+                    Layout.fillWidth: true
+                    label: qsTr("Main device")
                     hint: AudioEngine.audioRunning ? qsTr("%1 kHz · %2 ms latency · %n glitch(es)", "", AudioEngine.glitches).arg(Fmt.number(AudioEngine.sampleRate / 1000, 1)).arg(Fmt.number(AudioEngine.latencyMs, 1)) : qsTr("The audio output is not running.")
                     DeviceCombo {
                         current: AudioDevices.mainOutput
@@ -68,11 +81,24 @@ LDialog {
                 }
                 FieldRow {
                     Layout.fillWidth: true
-                    label: qsTr("Auxiliary output (AUX and PFL)")
-                    hint: qsTr("Headphones for previewing tracks and channels in PFL.")
+                    label: qsTr("Second device (optional)")
+                    hint: qsTr("Another card or headphones. By default the AUX output and PFL go here.")
                     DeviceCombo {
+                        noneText: qsTr("None")
                         current: AudioDevices.auxOutput
                         onChosen: name => AudioDevices.auxOutput = name
+                    }
+                }
+                FieldRow {
+                    Layout.fillWidth: true
+                    label: qsTr("Block size")
+                    hint: qsTr("Smaller blocks mean less latency but more risk of glitches. With JACK/PipeWire the server decides. Changing it restarts the audio output.")
+                    LComboBox {
+                        implicitWidth: 140
+                        readonly property var sizes: [0, 64, 128, 256, 512, 1024, 2048]
+                        model: sizes.map(v => v === 0 ? qsTr("Automatic") : qsTr("%1 samples").arg(v))
+                        currentIndex: Math.max(0, sizes.indexOf(AudioDevices.bufferFrames))
+                        onActivated: i => AudioDevices.bufferFrames = sizes[i]
                     }
                 }
                 FieldRow {
@@ -84,6 +110,90 @@ LDialog {
                         iconPath: Icons.relocate
                         text: qsTr("Search")
                         onClicked: AudioDevices.refresh()
+                    }
+                }
+
+                // --- Salidas (buses) ---
+                LSectionTitle {
+                    Layout.topMargin: Theme.s2
+                    text: qsTr("Outputs")
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Each channel goes to one output. Each output is a pair of channels of the main or the second device; an output that is off, or that the device doesn't have, plays through MAIN. Saved with the project.")
+                    color: Theme.textSecondary
+                    font.pixelSize: Theme.fontSmall
+                    wrapMode: Text.WordWrap
+                }
+                Repeater {
+                    model: AudioDevices.outputs
+                    delegate: RowLayout {
+                        id: outRow
+                        required property var modelData
+                        readonly property int bus: modelData.bus
+                        readonly property bool missing: !modelData.live && modelData.route >= 0
+                        Layout.fillWidth: true
+                        spacing: Theme.s3
+                        // Medidor estéreo del bus.
+                        Row {
+                            spacing: 2
+                            Repeater {
+                                model: 2
+                                delegate: Rectangle {
+                                    id: meter
+                                    required property int index
+                                    readonly property real level: {
+                                        const v = AudioDevices.outputLevels[outRow.bus * 2 + meter.index] || 0;
+                                        return v > 0 ? Math.max(0, Math.min(1, (20 * Math.log10(v) + 60) / 60)) : 0;
+                                    }
+                                    width: 4
+                                    height: 24
+                                    radius: 2
+                                    color: Theme.raised
+                                    Rectangle {
+                                        anchors.bottom: parent.bottom
+                                        width: parent.width
+                                        height: parent.height * meter.level
+                                        radius: 2
+                                        color: meter.level > 0.95 ? Theme.danger : Theme.playing
+                                    }
+                                }
+                            }
+                        }
+                        LTextField {
+                            implicitWidth: 130
+                            text: outRow.modelData.name
+                            accessibleName: qsTr("Output %1 name").arg(outRow.bus + 1)
+                            enabled: !ControlCommands.showMode
+                            maximumLength: 24
+                            onEditingFinished: AudioDevices.setOutputName(outRow.bus, text)
+                        }
+                        LComboBox {
+                            id: destCombo
+                            Layout.fillWidth: true
+                            accessibleName: qsTr("%1 destination").arg(outRow.modelData.name)
+                            enabled: !ControlCommands.showMode
+                            // MAIN no se puede apagar ni llevar al segundo dispositivo.
+                            readonly property var options: AudioDevices.destinations.filter(d => outRow.bus !== 0 || d.route === 0)
+                            readonly property int selected: options.findIndex(d => d.route === outRow.modelData.route && d.pair === outRow.modelData.pair)
+                            model: destCombo.selected >= 0 ? options.map(d => d.label) : options.map(d => d.label).concat([outRow.modelData.destination])
+                            currentIndex: destCombo.selected >= 0 ? destCombo.selected : options.length
+                            onActivated: i => {
+                                if (i < destCombo.options.length)
+                                    AudioDevices.setOutputDestination(outRow.bus, destCombo.options[i].route, destCombo.options[i].pair);
+                            }
+                        }
+                        LIcon {
+                            visible: outRow.missing
+                            path: Icons.warning
+                            size: 16
+                            color: Theme.pausedText
+                            HoverHandler {
+                                id: warnHover
+                            }
+                            ToolTip.visible: warnHover.hovered
+                            ToolTip.text: qsTr("The device doesn't have these channels now: this output plays through MAIN.")
+                        }
                     }
                 }
                 FieldRow {
@@ -320,11 +430,13 @@ LDialog {
     component DeviceCombo: LComboBox {
         id: combo
         property string current: ""
+        property string noneText: qsTr("System default")
         signal chosen(string name)
         implicitWidth: 240
-        readonly property var names: [qsTr("System default")].concat(AudioDevices.outputDevices.map(d => d.name))
+        readonly property var names: [noneText].concat(AudioDevices.outputDevices.map(d => d.channels > 2 ? qsTr("%1 (%2 ch)").arg(d.name).arg(d.channels) : d.name))
+        readonly property var plainNames: [""].concat(AudioDevices.outputDevices.map(d => d.name))
         model: names
-        currentIndex: current.length > 0 ? Math.max(0, names.indexOf(current)) : 0
-        onActivated: i => combo.chosen(i === 0 ? "" : names[i])
+        currentIndex: current.length > 0 ? Math.max(0, plainNames.indexOf(current)) : 0
+        onActivated: i => combo.chosen(plainNames[i])
     }
 }

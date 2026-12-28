@@ -64,12 +64,17 @@ ColumnLayout {
     FieldRow {
         Layout.fillWidth: true
         enabled: !ControlCommands.showMode
-        label: qsTr("Send to AUX output")
-        hint: qsTr("The channel plays on the auxiliary output instead of the main one.")
-        LSwitch {
-            checked: settings.channel.aux
-            accessibleName: qsTr("Send to AUX output")
-            onToggled: ControlCommands.setAux(settings.channel.id, checked)
+        label: qsTr("Output")
+        hint: {
+            const info = AudioDevices.outputs[settings.channel.output];
+            return info ? (info.live || info.bus === 0 ? info.destination : qsTr("No destination now: plays through MAIN.")) : "";
+        }
+        LComboBox {
+            implicitWidth: 150
+            accessibleName: qsTr("Channel output")
+            model: AudioDevices.outputs.map(o => o.live ? o.name : qsTr("%1 (→ MAIN)").arg(o.name))
+            currentIndex: settings.channel.output
+            onActivated: i => ControlCommands.setOutput(settings.channel.id, i)
         }
     }
     FieldRow {

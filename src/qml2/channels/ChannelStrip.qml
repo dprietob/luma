@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Dialogs
@@ -138,16 +139,41 @@ Rectangle {
                 Row {
                     spacing: 6
                     LStatusChip {
-                        text: strip.channel.aux ? "AUX" : "MAIN"
+                        id: outputChip
+                        readonly property var info: AudioDevices.outputs[strip.channel.output] || null
+                        // Una salida sin destino suena por MAIN: se avisa en el color.
+                        readonly property bool fallback: strip.channel.output > 0 && info !== null && !info.live
+                        text: AudioDevices.outputNames[strip.channel.output] || "MAIN"
                         dot: false
-                        tone: Theme.textSecondary
+                        tone: fallback ? Theme.paused : (strip.channel.output > 0 ? Theme.accent : Theme.textSecondary)
+                        width: Math.min(implicitWidth, 90)
                         TapHandler {
                             enabled: !strip.locked
-                            onTapped: ControlCommands.setAux(strip.channel.id, !strip.channel.aux)
+                            onTapped: outputMenu.popup()
                         }
                         HoverHandler {
+                            id: outputHover
                             enabled: !strip.locked
                             cursorShape: Qt.PointingHandCursor
+                        }
+                        ToolTip.visible: outputHover.hovered
+                        ToolTip.text: outputChip.fallback ? qsTr("Output %1 has no destination now: it plays through MAIN").arg(outputChip.text) : qsTr("Output: %1 (click to change)").arg(outputChip.text)
+                        LMenu {
+                            id: outputMenu
+                            Repeater {
+                                model: AudioDevices.outputs
+                                delegate: LMenuItem {
+                                    id: outItem
+                                    required property var modelData
+                                    text: outItem.modelData.live ? outItem.modelData.name : qsTr("%1 (→ MAIN)").arg(outItem.modelData.name)
+                                    // Las salidas apagadas no se ofrecen (salvo la actual).
+                                    visible: outItem.modelData.route >= 0 || outItem.modelData.bus === 0 || strip.channel.output === outItem.modelData.bus
+                                    height: visible ? implicitHeight : 0
+                                    checkable: true
+                                    checked: strip.channel.output === outItem.modelData.bus
+                                    onTriggered: ControlCommands.setOutput(strip.channel.id, outItem.modelData.bus)
+                                }
+                            }
                         }
                     }
                     LStatusChip {

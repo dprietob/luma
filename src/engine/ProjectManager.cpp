@@ -4,16 +4,19 @@
 #include "ProjectManager.h"
 
 #include "PresetManager.h"
+#include "ProjectPackage.h"
 
 #include "AppSettings.h"
 #include "SessionManager.h"
 #include "TrackLibrary.h"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QLoggingCategory>
+#include <QThread>
 #include <QTimer>
 
 Q_LOGGING_CATEGORY(lcProject, "luma.project")
@@ -42,6 +45,16 @@ ProjectManager::ProjectManager(SessionManager* session, TrackLibrary* trackLibra
     m_changesTimer->setInterval(k_ChangesCheckIntervalMs);
     connect(m_changesTimer, &QTimer::timeout, this, &ProjectManager::checkUnsavedChanges);
     emit recentProjectsChanged();
+}
+
+ProjectManager::~ProjectManager()
+{
+    // Un paquete a medias se cancela: QSaveFile descarta el archivo temporal.
+    if (m_packageThread) {
+        m_packageCancel.store(true);
+        m_packageThread->wait();
+        delete m_packageThread;
+    }
 }
 
 bool ProjectManager::hasProject() const { return !m_projectPath.isEmpty(); }
@@ -391,4 +404,135 @@ void ProjectManager::pushRecent(const QString& projectFile)
     while (recent.size() > k_MaxRecent) recent.removeLast();
     m_settings->setRecentProjects(recent);
     emit recentProjectsChanged();
+}
+
+// --- Paquete del proyecto ---
+
+bool ProjectManager::packaging() const { return m_packageThread != nullptr; }
+double ProjectManager::packageProgress() const { return m_packageProgress; }
+
+QString ProjectManager::packageProjectName(const QUrl& packageFile) const
+{
+    return packageFile.isLocalFile() ? ProjectPackage::projectName(packageFile.toLocalFile())
+                                     : QString();
+}
+
+bool ProjectManager::exportPackage(const QUrl& packageFile)
+{
+    if (!hasProject() || packaging()) return false;
+    if (!packageFile.isLocalFile()) {
+        emit errorOccurred(tr("Only local locations are supported."));
+        return false;
+    }
+    // Se empaqueta el proyecto tal como está ahora: primero se guarda. Con un
+    // autoguardado pendiente de decidir se empaqueta el archivo del proyecto.
+    if (!m_recoveryAvailable && !save()) {
+        emit errorOccurred(tr("Could not save the project before packaging it."));
+        return false;
+    }
+    QString target = packageFile.toLocalFile();
+    if (QFileInfo(target).suffix().compare(QLatin1String(ProjectPackage::k_Extension),
+                                           Qt::CaseInsensitive) != 0)
+        target += QLatin1Char('.') + QLatin1String(ProjectPackage::k_Extension);
+    const QString project = m_projectPath;
+    startPackageJob(
+        [this, project, target](QString* path, QString* error) {
+            *path = target;
+            return ProjectPackage::write(project, target, error, [this](qint64 done, qint64 total) {
+                m_packageProgressValue.store(total > 0 ? double(done) / double(total) : 0.0);
+                return !m_packageCancel.load();
+            });
+        },
+        true);
+    return true;
+}
+
+bool ProjectManager::importPackage(const QUrl& packageFile, const QUrl& destinationFolder)
+{
+    if (packaging()) return false;
+    if (!packageFile.isLocalFile() || !destinationFolder.isLocalFile()) {
+        emit errorOccurred(tr("Only local locations are supported."));
+        return false;
+    }
+    const QString package = packageFile.toLocalFile();
+    const QString dest = destinationFolder.toLocalFile();
+    startPackageJob(
+        [this, package, dest](QString* path, QString* error) {
+            return ProjectPackage::read(
+                package, dest, path, error, [this](qint64 done, qint64 total) {
+                    m_packageProgressValue.store(total > 0 ? double(done) / double(total) : 0.0);
+                    return !m_packageCancel.load();
+                });
+        },
+        false);
+    return true;
+}
+
+void ProjectManager::cancelPackage() { m_packageCancel.store(true); }
+
+void ProjectManager::waitForPackage()
+{
+    while (m_packageThread) {
+        m_packageThread->wait(50);
+        QCoreApplication::sendPostedEvents(this);
+        QCoreApplication::processEvents();
+    }
+}
+
+void ProjectManager::startPackageJob(std::function<bool(QString*, QString*)> job, bool exported)
+{
+    m_packageCancel.store(false);
+    m_packageProgressValue.store(0.0);
+    m_packageProgress = 0.0;
+    emit packageProgressChanged();
+
+    m_packageThread = QThread::create([this, job = std::move(job), exported]() {
+        QString path;
+        QString error;
+        const bool ok = job(&path, &error);
+        QMetaObject::invokeMethod(
+            this,
+            [this, exported, ok, path, error]() { finishPackageJob(exported, ok, path, error); },
+            Qt::QueuedConnection);
+    });
+    m_packageThread->setObjectName(QStringLiteral("LumaPackage"));
+    if (!m_packageTimer) {
+        m_packageTimer = new QTimer(this);
+        m_packageTimer->setInterval(100);
+        connect(m_packageTimer, &QTimer::timeout, this, [this]() {
+            const double p = m_packageProgressValue.load();
+            if (p != m_packageProgress) {
+                m_packageProgress = p;
+                emit packageProgressChanged();
+            }
+        });
+    }
+    m_packageTimer->start();
+    m_packageThread->start();
+    emit packagingChanged();
+}
+
+void ProjectManager::finishPackageJob(bool exported, bool ok, const QString& path,
+                                      const QString& error)
+{
+    if (m_packageThread) {
+        m_packageThread->wait();
+        delete m_packageThread;
+        m_packageThread = nullptr;
+    }
+    m_packageTimer->stop();
+    m_packageProgress = ok ? 1.0 : 0.0;
+    emit packageProgressChanged();
+    emit packagingChanged();
+
+    const bool cancelled = m_packageCancel.load();
+    bool opened = ok;
+    if (ok && !exported) {
+        if (hasProject()) closeProject();
+        opened = openProject(path);
+    }
+    if (!ok && !cancelled) emit errorOccurred(error);
+    qCInfo(lcProject) << (exported ? "export" : "import") << "package" << (ok ? "done:" : "failed:")
+                      << (ok ? path : error);
+    emit packageFinished(exported, opened, path, cancelled ? QString() : error);
 }

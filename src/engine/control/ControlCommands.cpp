@@ -575,6 +575,13 @@ bool ControlCommands::setAux(int id, bool aux)
     return changeChannel(id, "aux", aux, tr("AUX output"), "setAux");
 }
 
+bool ControlCommands::setOutput(int id, int output)
+{
+    if (locked("setOutput")) return false;
+    return changeChannel(id, "output", std::clamp(output, 0, AudioChannel::k_MaxOutputs - 1),
+                         tr("Channel output"), "setOutput");
+}
+
 bool ControlCommands::setFadeSeconds(int id, int seconds)
 {
     if (locked("setFadeSeconds")) return false;

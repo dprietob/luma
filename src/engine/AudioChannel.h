@@ -47,6 +47,8 @@ class AudioChannel final : public QObject, public IPlayable, public IPannable
     Q_PROPERTY(QColor color READ color WRITE setColor NOTIFY colorChanged FINAL)
     Q_PROPERTY(bool loop READ loop WRITE setLoop NOTIFY loopChanged FINAL)
     Q_PROPERTY(bool aux READ aux WRITE setAux NOTIFY auxChanged FINAL)
+    // Bus de salida: 0 MAIN, 1 AUX, 2… salidas extra (aux = output == 1).
+    Q_PROPERTY(int output READ output WRITE setOutput NOTIFY auxChanged FINAL)
     Q_PROPERTY(bool isPlaying READ isPlaying NOTIFY isPlayingChanged FINAL)
     Q_PROPERTY(bool isPaused READ isPaused NOTIFY isPausedChanged FINAL)
     Q_PROPERTY(int fadeSeconds READ fadeSeconds WRITE setFadeSeconds NOTIFY fadeSecondsChanged FINAL)
@@ -144,6 +146,10 @@ public:
     [[nodiscard]] QColor color() const;
     [[nodiscard]] bool loop() const;
     [[nodiscard]] bool aux() const;
+    [[nodiscard]] int output() const;
+    static constexpr int k_MaxOutputs = 8;
+    // Bus guardado en un canal o escena: "output" o, en proyectos antiguos, "aux".
+    [[nodiscard]] static int outputFromJson(const QJsonObject& o);
     [[nodiscard]] bool isPaused() const;
     [[nodiscard]] int fadeSeconds() const;
     [[nodiscard]] int fadeMode() const;
@@ -163,6 +169,7 @@ public:
     void setFadeMin(float value);
     void setLoop(bool loop);
     void setAux(bool aux);
+    void setOutput(int output);
 
     [[nodiscard]] int voiceId() const;
 
@@ -258,7 +265,7 @@ private:
     float m_volume { 0.8f };
     float m_pan { 0.0f };
     bool m_loop { false };
-    bool m_aux { false };
+    int m_output { 0 };
     bool m_isPlaying { false };
     bool m_isPaused { false };
     bool m_muted { false };

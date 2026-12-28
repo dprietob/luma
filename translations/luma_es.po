@@ -156,6 +156,23 @@ msgctxt "AudioChannel|"
 msgid "Could not load file: %1"
 msgstr "No se pudo cargar el archivo: %1"
 
+#: ../src/engine/AudioDeviceManager.cpp:188
+msgctxt "AudioDeviceManager|"
+msgid "Off (plays through MAIN)"
+msgstr "Apagada (suena por MAIN)"
+
+#: ../src/engine/AudioDeviceManager.cpp:190
+#, qt-format
+msgctxt "AudioDeviceManager|"
+msgid "Main device · %1"
+msgstr "Dispositivo principal · %1"
+
+#: ../src/engine/AudioDeviceManager.cpp:191
+#, qt-format
+msgctxt "AudioDeviceManager|"
+msgid "Second device · %1"
+msgstr "Segundo dispositivo · %1"
+
 #: ../src/engine/AudioEngine.cpp:139
 #, qt-format
 msgctxt "AudioEngine|"
@@ -270,15 +287,21 @@ msgctxt "ChannelSettings|"
 msgid "Output"
 msgstr "Salida"
 
-#: ../src/qml2/panels/ChannelSettings.qml:65 ../src/qml2/panels/ChannelSettings.qml:69
+#: ../src/qml2/panels/ChannelSettings.qml:70
 msgctxt "ChannelSettings|"
-msgid "Send to AUX output"
-msgstr "Enviar a la salida AUX"
+msgid "No destination now: plays through MAIN."
+msgstr "Sin destino ahora: suena por MAIN."
 
-#: ../src/qml2/panels/ChannelSettings.qml:66
+#: ../src/qml2/panels/ChannelSettings.qml:74
 msgctxt "ChannelSettings|"
-msgid "The channel plays on the auxiliary output instead of the main one."
-msgstr "El canal suena por la salida auxiliar en lugar de la principal."
+msgid "Channel output"
+msgstr "Salida del canal"
+
+#: ../src/qml2/panels/ChannelSettings.qml:75
+#, qt-format
+msgctxt "ChannelSettings|"
+msgid "%1 (→ MAIN)"
+msgstr "%1 (→ MAIN)"
 
 #: ../src/qml2/panels/ChannelSettings.qml:75 ../src/qml2/panels/ChannelSettings.qml:78
 msgctxt "ChannelSettings|"
@@ -414,6 +437,24 @@ msgstr "En pausa"
 msgctxt "ChannelStrip|"
 msgid "Ready"
 msgstr "Lista"
+
+#: ../src/qml2/channels/ChannelStrip.qml:160
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Output %1 has no destination now: it plays through MAIN"
+msgstr "La salida %1 no tiene destino ahora: suena por MAIN"
+
+#: ../src/qml2/channels/ChannelStrip.qml:160
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Output: %1 (click to change)"
+msgstr "Salida: %1 (clic para cambiarla)"
+
+#: ../src/qml2/channels/ChannelStrip.qml:168
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "%1 (→ MAIN)"
+msgstr "%1 (→ MAIN)"
 
 #: ../src/qml2/channels/ChannelStrip.qml:593
 msgctxt "ChannelStrip|"
@@ -698,6 +739,11 @@ msgstr "Bucle"
 msgctxt "ControlCommands|"
 msgid "AUX output"
 msgstr "Salida AUX"
+
+#: ../src/engine/control/ControlCommands.cpp:582
+msgctxt "ControlCommands|"
+msgid "Channel output"
+msgstr "Salida del canal"
 
 #: ../src/engine/control/ControlCommands.cpp:507
 msgctxt "ControlCommands|"
@@ -2453,9 +2499,19 @@ msgctxt "Main|"
 msgid "Open project"
 msgstr "Abrir proyecto"
 
+#: ../src/qml2/Main.qml:217
+msgctxt "Main|"
+msgid "Luma projects (*.luma *.lumapkg)"
+msgstr "Proyectos de Luma (*.luma *.lumapkg)"
+
 msgctxt "Main|"
 msgid "Luma project (*.luma)"
 msgstr "Proyecto de Luma (*.luma)"
+
+#: ../src/qml2/Main.qml:217
+msgctxt "Main|"
+msgid "Luma project package (*.lumapkg)"
+msgstr "Paquete de proyecto de Luma (*.lumapkg)"
 
 msgctxt "Main|"
 msgid "Recover unsaved changes?"
@@ -2545,8 +2601,13 @@ msgstr "predeterminada"
 #: ../src/qml2/master/MasterBar.qml:179
 #, qt-format
 msgctxt "MasterBar|"
-msgid "AUX / PFL · %1"
-msgstr "AUX / PFL · %1"
+msgid "%1 / PFL · %2"
+msgstr "%1 / PFL · %2"
+
+#: ../src/qml2/master/MasterBar.qml:179
+msgctxt "MasterBar|"
+msgid "not connected"
+msgstr "sin conectar"
 
 #: ../src/engine/control/MidiInput.cpp:57
 msgctxt "MidiInput|"
@@ -2777,6 +2838,82 @@ msgctxt "NodeProperties|"
 msgid "Remove node"
 msgstr "Quitar nodo"
 
+#: ../src/qml2/dialogs/PackageDialog.qml:36
+msgctxt "PackageDialog|"
+msgid "This file is not a Luma project package."
+msgstr "Este archivo no es un paquete de proyecto de Luma."
+
+#: ../src/qml2/dialogs/PackageDialog.qml:44
+msgctxt "PackageDialog|"
+msgid "Package the project"
+msgstr "Empaquetar el proyecto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:47 ../src/qml2/dialogs/PackageDialog.qml:57
+msgctxt "PackageDialog|"
+msgid "Luma project package (*.lumapkg)"
+msgstr "Paquete de proyecto de Luma (*.lumapkg)"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:55
+msgctxt "PackageDialog|"
+msgid "Open a project package"
+msgstr "Abrir un paquete de proyecto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:57
+msgctxt "PackageDialog|"
+msgid "All files (*)"
+msgstr "Todos los archivos (*)"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:62
+msgctxt "PackageDialog|"
+msgid "Where should the project be unpacked?"
+msgstr "¿Dónde se desempaqueta el proyecto?"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:71
+msgctxt "PackageDialog|"
+msgid "Packaging the project"
+msgstr "Empaquetando el proyecto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:71
+msgctxt "PackageDialog|"
+msgid "Unpacking the project"
+msgstr "Desempaquetando el proyecto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:72
+msgctxt "PackageDialog|"
+msgid "Copying the project and all its tracks into the package. Tracks outside the project folder are included too."
+msgstr "Copiando el proyecto y todas sus pistas en el paquete. También las que están fuera de la carpeta del proyecto."
+
+#: ../src/qml2/dialogs/PackageDialog.qml:72
+msgctxt "PackageDialog|"
+msgid "Unpacking the project and its tracks. It will open when finished."
+msgstr "Desempaquetando el proyecto y sus pistas. Se abrirá al terminar."
+
+#: ../src/qml2/dialogs/PackageDialog.qml:75
+msgctxt "PackageDialog|"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:114
+#, qt-format
+msgctxt "PackageDialog|"
+msgid "Project packaged: %1"
+msgstr "Proyecto empaquetado: %1"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:114
+msgctxt "PackageDialog|"
+msgid "Project unpacked and opened"
+msgstr "Proyecto desempaquetado y abierto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:118
+msgctxt "PackageDialog|"
+msgid "Packaging cancelled"
+msgstr "Empaquetado cancelado"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:118
+msgctxt "PackageDialog|"
+msgid "Unpacking cancelled"
+msgstr "Desempaquetado cancelado"
+
 msgctxt "PanicButton|"
 msgid "PANIC"
 msgstr "PÁNICO"
@@ -2866,10 +3003,30 @@ msgctxt "PreferencesDialog|"
 msgid "External control"
 msgstr "Control externo"
 
-#: ../src/qml2/dialogs/PreferencesDialog.qml:51
+#: ../src/qml2/dialogs/PreferencesDialog.qml:62
 msgctxt "PreferencesDialog|"
-msgid "Main output"
-msgstr "Salida principal"
+msgid "Audio system"
+msgstr "Sistema de audio"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:63
+msgctxt "PreferencesDialog|"
+msgid "JACK also covers PipeWire (through pipewire-jack): Luma appears as «Luma» in qpwgraph or Carla. Automatic uses JACK/PipeWire when its server is running and ALSA otherwise."
+msgstr "JACK incluye PipeWire (con pipewire-jack): Luma aparece como «Luma» en qpwgraph o Carla. Automático usa JACK/PipeWire si su servidor está en marcha y, si no, ALSA."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:68 ../src/qml2/dialogs/PreferencesDialog.qml:99
+msgctxt "PreferencesDialog|"
+msgid "Automatic"
+msgstr "Automático"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:68
+msgctxt "PreferencesDialog|"
+msgid "JACK / PipeWire"
+msgstr "JACK / PipeWire"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:75
+msgctxt "PreferencesDialog|"
+msgid "Main device"
+msgstr "Dispositivo principal"
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:52
 #, qt-format
@@ -2884,15 +3041,36 @@ msgctxt "PreferencesDialog|"
 msgid "The audio output is not running."
 msgstr "La salida de audio no está en marcha."
 
-#: ../src/qml2/dialogs/PreferencesDialog.qml:60
+#: ../src/qml2/dialogs/PreferencesDialog.qml:84
 msgctxt "PreferencesDialog|"
-msgid "Auxiliary output (AUX and PFL)"
-msgstr "Salida auxiliar (AUX y PFL)"
+msgid "Second device (optional)"
+msgstr "Segundo dispositivo (opcional)"
 
-#: ../src/qml2/dialogs/PreferencesDialog.qml:61
+#: ../src/qml2/dialogs/PreferencesDialog.qml:85
 msgctxt "PreferencesDialog|"
-msgid "Headphones for previewing tracks and channels in PFL."
-msgstr "Auriculares para preescuchar pistas y canales en PFL."
+msgid "Another card or headphones. By default the AUX output and PFL go here."
+msgstr "Otra tarjeta o unos auriculares. Por defecto, la salida AUX y el PFL van aquí."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:87
+msgctxt "PreferencesDialog|"
+msgid "None"
+msgstr "Ninguno"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:94
+msgctxt "PreferencesDialog|"
+msgid "Block size"
+msgstr "Tamaño de bloque"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:95
+msgctxt "PreferencesDialog|"
+msgid "Smaller blocks mean less latency but more risk of glitches. With JACK/PipeWire the server decides. Changing it restarts the audio output."
+msgstr "Bloques más pequeños: menos latencia pero más riesgo de cortes. Con JACK/PipeWire decide el servidor. Cambiarlo reinicia la salida de audio."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:99
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "%1 samples"
+msgstr "%1 muestras"
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:70
 msgctxt "PreferencesDialog|"
@@ -2908,6 +3086,33 @@ msgstr "Para dispositivos conectados después de abrir Luma. Reinicia la salida 
 msgctxt "PreferencesDialog|"
 msgid "Search"
 msgstr "Buscar"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:119
+msgctxt "PreferencesDialog|"
+msgid "Outputs"
+msgstr "Salidas"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:123
+msgctxt "PreferencesDialog|"
+msgid "Each channel goes to one output. Each output is a pair of channels of the main or the second device; an output that is off, or that the device doesn't have, plays through MAIN. Saved with the project."
+msgstr "Cada canal va a una salida. Cada salida es un par de canales del dispositivo principal o del segundo; una salida apagada, o que el dispositivo no tiene, suena por MAIN. Se guarda con el proyecto."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:166
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "Output %1 name"
+msgstr "Nombre de la salida %1"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:174
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "%1 destination"
+msgstr "Destino de %1"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:195
+msgctxt "PreferencesDialog|"
+msgid "The device doesn't have these channels now: this output plays through MAIN."
+msgstr "El dispositivo no tiene ahora estos canales: esta salida suena por MAIN."
 
 msgctxt "PreferencesDialog|"
 msgid "Pan law"
@@ -3073,6 +3278,12 @@ msgctxt "PreferencesDialog|"
 msgid "System default"
 msgstr "Predeterminado del sistema"
 
+#: ../src/qml2/dialogs/PreferencesDialog.qml:436
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "%1 (%2 ch)"
+msgstr "%1 (%2 can.)"
+
 #: ../src/engine/PresetManager.cpp:90
 #, qt-format
 msgctxt "PresetManager|"
@@ -3185,6 +3396,96 @@ msgstr "Solo se admiten archivos locales."
 msgctxt "ProjectManager|"
 msgid "Could not use the file: %1"
 msgstr "No se pudo usar el archivo: %1"
+
+#: ../src/engine/ProjectManager.cpp:430
+msgctxt "ProjectManager|"
+msgid "Could not save the project before packaging it."
+msgstr "No se ha podido guardar el proyecto antes de empaquetarlo."
+
+#: ../src/engine/ProjectPackage.cpp:238
+msgctxt "ProjectPackage|"
+msgid "Could not read the project file."
+msgstr "No se ha podido leer el archivo del proyecto."
+
+#: ../src/engine/ProjectPackage.cpp:242
+msgctxt "ProjectPackage|"
+msgid "The project file is not valid."
+msgstr "El archivo del proyecto no es válido."
+
+#: ../src/engine/ProjectPackage.cpp:305
+msgctxt "ProjectPackage|"
+msgid "Could not create the package file."
+msgstr "No se ha podido crear el archivo del paquete."
+
+#: ../src/engine/ProjectPackage.cpp:317 ../src/engine/ProjectPackage.cpp:332 ../src/engine/ProjectPackage.cpp:465
+msgctxt "ProjectPackage|"
+msgid "Cancelled."
+msgstr "Cancelado."
+
+#: ../src/engine/ProjectPackage.cpp:324
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not read %1."
+msgstr "No se ha podido leer %1."
+
+#: ../src/engine/ProjectPackage.cpp:337 ../src/engine/ProjectPackage.cpp:340
+msgctxt "ProjectPackage|"
+msgid "Could not write the package (is there enough free space?)."
+msgstr "No se ha podido escribir el paquete (¿hay espacio libre suficiente?)."
+
+#: ../src/engine/ProjectPackage.cpp:357 ../src/engine/ProjectPackage.cpp:385
+msgctxt "ProjectPackage|"
+msgid "The package is incomplete."
+msgstr "El paquete está incompleto."
+
+#: ../src/engine/ProjectPackage.cpp:363 ../src/engine/ProjectPackage.cpp:422
+msgctxt "ProjectPackage|"
+msgid "The file is not a Luma package."
+msgstr "El archivo no es un paquete de Luma."
+
+#: ../src/engine/ProjectPackage.cpp:375
+msgctxt "ProjectPackage|"
+msgid "The package is damaged."
+msgstr "El paquete está dañado."
+
+#: ../src/engine/ProjectPackage.cpp:425
+msgctxt "ProjectPackage|"
+msgid "The destination folder does not exist."
+msgstr "La carpeta de destino no existe."
+
+#: ../src/engine/ProjectPackage.cpp:429 ../src/engine/ProjectPackage.cpp:453
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not create %1."
+msgstr "No se ha podido crear %1."
+
+#: ../src/engine/ProjectPackage.cpp:432
+msgctxt "ProjectPackage|"
+msgid "Could not read the package."
+msgstr "No se ha podido leer el paquete."
+
+#: ../src/engine/ProjectPackage.cpp:445
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "The package contains an unsafe path: %1"
+msgstr "El paquete contiene una ruta no segura: %1"
+
+#: ../src/engine/ProjectPackage.cpp:458
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not write %1."
+msgstr "No se ha podido escribir %1."
+
+#: ../src/engine/ProjectPackage.cpp:466
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not write %1 (is there enough free space?)."
+msgstr "No se ha podido escribir %1 (¿hay espacio libre suficiente?)."
+
+#: ../src/engine/ProjectPackage.cpp:475
+msgctxt "ProjectPackage|"
+msgid "The package does not contain a project."
+msgstr "El paquete no contiene ningún proyecto."
 
 #: ../src/qml2/panels/RegionEditor.qml:35 ../src/qml2/panels/RegionEditor.qml:39
 msgctxt "RegionEditor|"
@@ -3349,6 +3650,16 @@ msgstr[1] "%1 kHz · %2 ms · %n cortes"
 msgctxt "TopBar|"
 msgid "Save project (%1)"
 msgstr "Guardar proyecto (%1)"
+
+#: ../src/qml2/top/TopBar.qml:227
+msgctxt "TopBar|"
+msgid "Package the project with its tracks…"
+msgstr "Empaquetar el proyecto con sus pistas…"
+
+#: ../src/qml2/top/TopBar.qml:229
+msgctxt "TopBar|"
+msgid "Package the project and all its tracks into a single file, to take it to another computer"
+msgstr "Empaqueta el proyecto y todas sus pistas en un solo archivo, para llevarlo a otro equipo"
 
 #: ../src/qml2/top/TopBar.qml:204
 #, qt-format
@@ -3542,6 +3853,11 @@ msgstr "Nuevo proyecto"
 msgctxt "WelcomeScreen|"
 msgid "Open project…"
 msgstr "Abrir proyecto…"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:90
+msgctxt "WelcomeScreen|"
+msgid "Open a project package…"
+msgstr "Abrir un paquete de proyecto…"
 
 #: ../src/qml2/screens/WelcomeScreen.qml:86
 msgctxt "WelcomeScreen|"

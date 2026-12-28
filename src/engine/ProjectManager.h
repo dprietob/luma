@@ -11,6 +11,10 @@
 #include <QUrl>
 #include <QVariantList>
 
+#include <atomic>
+#include <functional>
+
+class QThread;
 class QTimer;
 class SessionManager;
 class TrackLibrary;
@@ -37,10 +41,14 @@ class ProjectManager final : public QObject
     Q_PROPERTY(QDateTime lastBackup READ lastBackup NOTIFY lastBackupChanged FINAL)
     // Hay cambios que aún no están en el archivo del proyecto.
     Q_PROPERTY(bool unsavedChanges READ unsavedChanges NOTIFY unsavedChangesChanged FINAL)
+    // Exportación o importación de un paquete .lumapkg en curso (en otro hilo).
+    Q_PROPERTY(bool packaging READ packaging NOTIFY packagingChanged FINAL)
+    Q_PROPERTY(double packageProgress READ packageProgress NOTIFY packageProgressChanged FINAL)
 
 public:
     ProjectManager(SessionManager* session, TrackLibrary* trackLibrary, AppSettings* settings,
                    QObject* parent = nullptr);
+    ~ProjectManager() override;
 
     [[nodiscard]] bool hasProject() const;
     [[nodiscard]] QString projectName() const;
@@ -86,6 +94,19 @@ public:
 
     bool openLastProject();
 
+    // --- Paquete del proyecto (.lumapkg) ---
+    [[nodiscard]] bool packaging() const;
+    [[nodiscard]] double packageProgress() const;
+    // Guarda el proyecto y lo empaqueta, con todas sus pistas, en un archivo.
+    Q_INVOKABLE bool exportPackage(const QUrl& packageFile);
+    // Extrae un paquete en una carpeta y abre el proyecto que contiene.
+    Q_INVOKABLE bool importPackage(const QUrl& packageFile, const QUrl& destinationFolder);
+    Q_INVOKABLE void cancelPackage();
+    // Nombre del proyecto de un paquete (vacío si no es un paquete de Luma).
+    Q_INVOKABLE QString packageProjectName(const QUrl& packageFile) const;
+    // Espera a que termine la operación en curso (pruebas y cierre).
+    void waitForPackage();
+
 signals:
     void projectChanged();
     void recentProjectsChanged();
@@ -96,6 +117,11 @@ signals:
     void lastBackupChanged();
     void unsavedChangesChanged();
     void errorOccurred(const QString& message);
+    void packagingChanged();
+    void packageProgressChanged();
+    // Fin de una exportación o importación: ok, ruta del paquete o del
+    // proyecto abierto, y el error si lo hubo.
+    void packageFinished(bool exported, bool ok, const QString& path, const QString& error);
 
 private:
     void applyProject(const QString& projectFile);
@@ -126,4 +152,12 @@ private:
     void markSaved();
     void markProjectClean();
     void checkUnsavedChanges();
+    void startPackageJob(std::function<bool(QString*, QString*)> job, bool exported);
+    void finishPackageJob(bool exported, bool ok, const QString& path, const QString& error);
+
+    QThread* m_packageThread { nullptr };
+    std::atomic<bool> m_packageCancel { false };
+    std::atomic<double> m_packageProgressValue { 0.0 };
+    double m_packageProgress { 0.0 };
+    QTimer* m_packageTimer { nullptr };
 };

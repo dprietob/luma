@@ -25,6 +25,7 @@ QtObject {
     readonly property string undo: "M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"
     readonly property string lock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 10 0v4"
     readonly property string unlock: "M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2zM7 11V7a5 5 0 0 1 9.9-1"
+    readonly property string packageBox: "M16.5 9.4l-9-5.19M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16zM3.27 6.96L12 12.01l8.73-5.05M12 22.08V12"
     readonly property string save: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"
     readonly property string redo: "M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13"
     readonly property string check: "M5 12l5 5L20 7"
@@ -42,5 +43,5 @@ QtObject {
     readonly property string relocate: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"
 
     // Trazos (sin relleno) frente a iconos macizos.
-    readonly property var stroked: [search, plus, minus, close, back, forward, up, down, music, headphones, loop, drag, trash, folder, undo, redo, save, check, warning, flow, list, library, fadeIn, fadeOut, edit, zoomFit, sun, info, relocate, gear, lock, unlock]
+    readonly property var stroked: [search, plus, minus, close, back, forward, up, down, music, headphones, loop, drag, trash, folder, undo, redo, save, check, warning, flow, list, library, fadeIn, fadeOut, edit, zoomFit, sun, info, relocate, gear, lock, unlock, packageBox]
 }

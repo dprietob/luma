@@ -19,6 +19,8 @@
 #include <cmath>
 #include <cstring>
 
+#include <dlfcn.h>
+
 Q_LOGGING_CATEGORY(lcPortAudio, "luma.audio.backend.portaudio")
 
 namespace {
@@ -51,14 +53,26 @@ constexpr float k_Sqrt2 = 1.41421356f;
 PortAudioBackend::PortAudioBackend(QObject* parent)
     : IAudioBackend(parent)
 {
+    static_assert(k_MaxBuses == 8, "m_busRoute / m_busPair / m_bus have 8 entries");
     for (RouteState& route : m_route) {
         route.scratch.resize(static_cast<size_t>(k_MaxBlockFrames) * k_Channels);
         route.feed.resize(static_cast<size_t>(k_FramesPerBuffer) * k_Channels);
-        route.limiter.prepare(k_SampleRate);
-        route.master.reset(m_channelMasterVolume.load(k_Relaxed));
         route.pflBus.resize(static_cast<size_t>(k_MaxBlockFrames) * k_Channels);
-        route.loudness.setSampleRate(k_SampleRate);
+        route.busMix.resize(static_cast<size_t>(k_MaxBuses) * k_MaxBlockFrames * k_Channels);
     }
+    // Por defecto, como en Luma 1.x: MAIN en 1-2 del principal y AUX en 1-2
+    // del segundo dispositivo (sin él, lo de AUX suena por MAIN).
+    for (int b = 0; b < k_MaxBuses; ++b) {
+        m_busRoute[b].store(b == 0 ? 0 : (b == 1 ? 1 : -1), k_Relaxed);
+        m_busPair[b].store(0, k_Relaxed);
+        m_bus[b].limiter.prepare(k_SampleRate);
+        m_bus[b].master.reset(m_channelMasterVolume.load(k_Relaxed));
+        m_bus[b].loudness.setSampleRate(k_SampleRate);
+    }
+    m_routeChannels[0].store(k_Channels, k_Relaxed);
+    m_routeChannels[1].store(k_Channels, k_Relaxed);
+    m_routeOpen[0].store(true, k_Relaxed); // la ruta 0 siempre existe
+    m_routeOpen[1].store(false, k_Relaxed);
     m_rtList.store(new VoiceList(), std::memory_order_seq_cst);
     m_decoder = new DecodeService(this);
     m_clock.start();
@@ -84,6 +98,7 @@ bool PortAudioBackend::initialize()
 {
     if (m_initialized) return true;
 
+    setJackClientName();
     const PaError err = Pa_Initialize();
     if (err != paNoError) {
         qCCritical(lcPortAudio) << "Pa_Initialize failed:" << Pa_GetErrorText(err);
@@ -105,8 +120,31 @@ bool PortAudioBackend::initialize()
     return true;
 }
 
+bool PortAudioBackend::hostApiAllowed(PaHostApiIndex api) const
+{
+    if (m_hostApi.isEmpty()) return true;
+    const PaHostApiInfo* info = Pa_GetHostApiInfo(api);
+    return info && QString::fromUtf8(info->name) == m_hostApi;
+}
+
 PaDeviceIndex PortAudioBackend::preferredDefaultDevice() const
 {
+    // Sistema elegido: su dispositivo por defecto (o el primero con salidas).
+    if (!m_hostApi.isEmpty()) {
+        for (PaHostApiIndex a = 0; a < Pa_GetHostApiCount(); ++a) {
+            if (!hostApiAllowed(a)) continue;
+            const PaHostApiInfo* info = Pa_GetHostApiInfo(a);
+            if (info->defaultOutputDevice != paNoDevice) return info->defaultOutputDevice;
+            for (int i = 0; i < info->deviceCount; ++i) {
+                const PaDeviceIndex dev = Pa_HostApiDeviceIndexToDeviceIndex(a, i);
+                const PaDeviceInfo* di = Pa_GetDeviceInfo(dev);
+                if (di && di->maxOutputChannels > 0) return dev;
+            }
+        }
+        return paNoDevice;
+    }
+    // Automático: JACK (o PipeWire a través de pipewire-jack) si hay servidor;
+    // si no, el dispositivo por defecto (ALSA).
     const PaHostApiIndex jackApi = Pa_HostApiTypeIdToHostApiIndex(paJACK);
     if (jackApi >= 0) {
         if (const PaHostApiInfo* info = Pa_GetHostApiInfo(jackApi))
@@ -119,9 +157,66 @@ PaDeviceIndex PortAudioBackend::resolveDevice(int requestedIndex) const
 {
     if (requestedIndex >= 0 && requestedIndex < Pa_GetDeviceCount()) {
         const PaDeviceInfo* di = Pa_GetDeviceInfo(requestedIndex);
-        if (di && di->maxOutputChannels > 0) return requestedIndex;
+        if (di && di->maxOutputChannels > 0 && hostApiAllowed(di->hostApi)) return requestedIndex;
     }
     return preferredDefaultDevice();
+}
+
+void PortAudioBackend::setJackClientName()
+{
+    // El cliente aparece como «Luma» en JACK/PipeWire (qpwgraph, Carla…).
+    // Se busca en tiempo de ejecución: PortAudio puede estar compilado sin JACK.
+    using SetName = PaError (*)(const char*);
+    if (auto fn = reinterpret_cast<SetName>(dlsym(RTLD_DEFAULT, "PaJack_SetClientName")))
+        fn("Luma");
+}
+
+int PortAudioBackend::wantedChannels(int route) const
+{
+    int channels = k_Channels;
+    for (int b = 0; b < k_MaxBuses; ++b) {
+        const int r = b == 0 ? 0 : m_busRoute[b].load(k_Relaxed);
+        if (r == route) channels = std::max(channels, 2 * m_busPair[b].load(k_Relaxed) + 2);
+    }
+    return std::min(channels, k_MaxRouteChannels);
+}
+
+void PortAudioBackend::prepareBuses(int route, double sampleRate)
+{
+    for (int b = 0; b < k_MaxBuses; ++b) {
+        const int r = b == 0 ? 0 : m_busRoute[b].load(k_Relaxed);
+        if (r != route) continue;
+        m_bus[b].limiter.prepare(static_cast<int>(sampleRate));
+        m_bus[b].master.reset(m_channelMasterVolume.load(k_Relaxed));
+        m_bus[b].loudness.setSampleRate(sampleRate);
+    }
+}
+
+int PortAudioBackend::routeChannels(int route) const
+{
+    return m_routeChannels[route == 1 ? 1 : 0].load(k_Relaxed);
+}
+
+void PortAudioBackend::setRouteChannelsForTest(int route, int channels)
+{
+    const int r = route == 1 ? 1 : 0;
+    m_routeChannels[r].store(std::clamp(channels, 2, k_MaxRouteChannels), k_Relaxed);
+    m_routeOpen[r].store(true, std::memory_order_release);
+}
+
+int PortAudioBackend::liveBusRoute(int bus) const
+{
+    if (bus <= 0 || bus >= k_MaxBuses) return 0;
+    const int r = m_busRoute[bus].load(k_Relaxed);
+    if (r < 0 || !m_routeOpen[r].load(std::memory_order_acquire)) return -1;
+    return 2 * m_busPair[bus].load(k_Relaxed) + 2 <= m_routeChannels[r].load(k_Relaxed) ? r : -1;
+}
+
+int PortAudioBackend::effectiveBus(const Voice& voice) const
+{
+    const int b = voice.output.load(k_Relaxed);
+    if (b <= 0 || b >= k_MaxBuses) return 0;
+    return liveBusRoute(b) >= 0 ? b : 0;
 }
 
 bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* userData,
@@ -135,14 +230,20 @@ bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* 
     const PaDeviceInfo* di = Pa_GetDeviceInfo(dev);
     if (!di) return false;
 
+    const auto* ctx = static_cast<const StreamContext*>(userData);
+    const int routeIndex = ctx->aux ? 1 : 0;
+    const int channels = std::clamp(wantedChannels(routeIndex), k_Channels,
+                                    std::max(k_Channels, di->maxOutputChannels));
     PaStreamParameters out {};
     out.device = dev;
-    out.channelCount = k_Channels;
+    out.channelCount = channels;
     out.sampleFormat = paFloat32;
     out.suggestedLatency = di->defaultLowOutputLatency;
     out.hostApiSpecificStreamInfo = nullptr;
 
-    PaError err = Pa_OpenStream(stream, nullptr, &out, k_SampleRate, k_FramesPerBuffer, paClipOff,
+    const unsigned long frames =
+        m_bufferFrames > 0 ? static_cast<unsigned long>(m_bufferFrames) : k_FramesPerBuffer;
+    PaError err = Pa_OpenStream(stream, nullptr, &out, k_SampleRate, frames, paClipOff,
                                 &PortAudioBackend::paCallback, userData);
     if (err != paNoError) {
         qCWarning(lcPortAudio) << "Pa_OpenStream failed on device" << dev << ":"
@@ -160,15 +261,13 @@ bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* 
         latency = si->outputLatency;
     }
     if (outSampleRate) *outSampleRate = rate;
-    if (!static_cast<const StreamContext*>(userData)->aux) m_outputLatencyMs = latency * 1000.0;
+    if (!ctx->aux) m_outputLatencyMs = latency * 1000.0;
 
-    // El estado de la ruta se prepara antes de arrancar: después solo lo toca
-    // su propio callback.
-    const auto* ctx = static_cast<const StreamContext*>(userData);
-    RouteState& route = m_route[ctx->aux ? 1 : 0];
-    route.limiter.prepare(static_cast<int>(rate));
-    route.master.reset(m_channelMasterVolume.load(k_Relaxed));
-    route.loudness.setSampleRate(rate);
+    // El estado de los buses de la ruta se prepara antes de arrancar: después
+    // solo lo toca su propio callback.
+    m_routeChannels[routeIndex].store(channels, k_Relaxed);
+    m_routeOpen[routeIndex].store(true, std::memory_order_release);
+    prepareBuses(routeIndex, rate);
 
     err = Pa_StartStream(*stream);
     if (err != paNoError) {
@@ -182,7 +281,7 @@ bool PortAudioBackend::openStreamOn(PaDeviceIndex dev, PaStream** stream, void* 
     }
     const PaHostApiInfo* hi = Pa_GetHostApiInfo(di->hostApi);
     qCInfo(lcPortAudio) << "output stream on:" << di->name << "via" << (hi ? hi->name : "?") << "at"
-                        << rate << "Hz";
+                        << rate << "Hz," << channels << "channels," << frames << "frames";
     return true;
 }
 
@@ -200,7 +299,8 @@ void PortAudioBackend::reconfigureStreams()
     if (!m_paReady) return;
 
     const PaDeviceIndex mainDev = resolveDevice(m_reqMainIndex);
-    if (mainDev != m_mainDeviceIndex || !m_streamMain) {
+    if (mainDev != m_mainDeviceIndex || !m_streamMain ||
+        m_routeChannels[0].load(k_Relaxed) != expectedChannels(mainDev, 0)) {
         closeStream(&m_streamMain);
         m_mainDeviceIndex = openStreamOn(mainDev, &m_streamMain, &m_mainCtx, &m_outputSampleRate)
                                 ? mainDev
@@ -210,7 +310,8 @@ void PortAudioBackend::reconfigureStreams()
     const PaDeviceIndex auxDev = resolveDevice(m_reqAuxIndex);
     const bool wantAux = m_reqAuxIndex >= 0 && auxDev != paNoDevice && auxDev != m_mainDeviceIndex;
     if (wantAux) {
-        if (auxDev != m_auxDeviceIndex || !m_streamAux) {
+        if (auxDev != m_auxDeviceIndex || !m_streamAux ||
+            m_routeChannels[1].load(k_Relaxed) != expectedChannels(auxDev, 1)) {
             closeStream(&m_streamAux);
             m_auxDeviceIndex = openStreamOn(auxDev, &m_streamAux, &m_auxCtx, &m_auxSampleRate)
                                    ? auxDev
@@ -225,6 +326,7 @@ void PortAudioBackend::reconfigureStreams()
         m_auxDeviceIndex = paNoDevice;
     }
     m_auxStreamActive.store(m_streamAux != nullptr, std::memory_order_release);
+    m_routeOpen[1].store(m_streamAux != nullptr, std::memory_order_release);
     for (int r = 0; r < 2; ++r) {
         m_healthStalledTicks[r] = 0;
         m_healthReported[r] = false;
@@ -248,6 +350,7 @@ void PortAudioBackend::refreshDevices()
     m_auxDeviceIndex = paNoDevice;
 
     Pa_Terminate();
+    setJackClientName();
     if (Pa_Initialize() != paNoError) {
         m_paReady = false;
         m_initialized = false;
@@ -271,12 +374,13 @@ QList<AudioDeviceInfo> PortAudioBackend::outputDevices() const
     const PaDeviceIndex count = Pa_GetDeviceCount();
     for (PaDeviceIndex i = 0; i < count; ++i) {
         const PaDeviceInfo* di = Pa_GetDeviceInfo(i);
-        if (!di || di->maxOutputChannels <= 0) continue;
+        if (!di || di->maxOutputChannels <= 0 || !hostApiAllowed(di->hostApi)) continue;
         const PaHostApiInfo* hi = Pa_GetHostApiInfo(di->hostApi);
         const QString name = hi ? QStringLiteral("%1 — %2").arg(QString::fromUtf8(di->name),
                                                                 QString::fromUtf8(hi->name))
                                 : QString::fromUtf8(di->name);
-        devices.append({ i, name });
+        devices.append(
+            { i, name, di->maxOutputChannels, hi ? QString::fromUtf8(hi->name) : QString() });
     }
     return devices;
 }
@@ -286,6 +390,91 @@ void PortAudioBackend::setOutputDevices(int mainIndex, int auxIndex)
     m_reqMainIndex = mainIndex;
     m_reqAuxIndex = auxIndex;
     if (m_initialized) reconfigureStreams();
+}
+
+int PortAudioBackend::expectedChannels(PaDeviceIndex dev, int route) const
+{
+    const PaDeviceInfo* di = dev != paNoDevice ? Pa_GetDeviceInfo(dev) : nullptr;
+    return std::clamp(wantedChannels(route), k_Channels,
+                      std::max(k_Channels, di ? di->maxOutputChannels : k_Channels));
+}
+
+void PortAudioBackend::setOutputRouting(const QList<OutputRoute>& routes)
+{
+    QList<OutputRoute> wanted;
+    for (int b = 0; b < k_MaxBuses; ++b) {
+        OutputRoute r = b < routes.size() ? routes.at(b) : OutputRoute {};
+        if (b == 0) r.route = 0; // MAIN siempre en el dispositivo principal
+        if (b == 1 && b >= routes.size()) r = { 1, 0 };
+        r.route = std::clamp(r.route, -1, 1);
+        r.pair = std::clamp(r.pair, 0, k_MaxBuses - 1);
+        wanted.append(r);
+    }
+    if (wanted == m_reqRouting) return;
+    m_reqRouting = wanted;
+
+    // Un bus que cambia de ruta pasa a otro hilo de audio: con los streams
+    // parados nadie toca su estado mientras se prepara.
+    const bool running = m_initialized;
+    if (running) {
+        closeStream(&m_streamMain);
+        closeStream(&m_streamAux);
+        m_auxStreamActive.store(false, std::memory_order_release);
+        m_routeOpen[1].store(false, std::memory_order_release);
+    }
+    for (int b = 0; b < k_MaxBuses; ++b) {
+        m_busRoute[b].store(wanted.at(b).route, k_Relaxed);
+        m_busPair[b].store(wanted.at(b).pair, k_Relaxed);
+    }
+    if (running) {
+        reconfigureStreams();
+    } else {
+        prepareBuses(0, m_outputSampleRate);
+        prepareBuses(1, m_auxSampleRate);
+    }
+}
+
+void PortAudioBackend::setHostApi(const QString& hostApi)
+{
+    if (m_hostApi == hostApi) return;
+    m_hostApi = hostApi;
+    // Los índices pedidos pueden ser de otro sistema: se resuelven de nuevo
+    // (AudioDeviceManager vuelve a fijar las salidas por nombre).
+    m_reqMainIndex = -1;
+    m_reqAuxIndex = -1;
+    if (m_initialized) reconfigureStreams();
+}
+
+QStringList PortAudioBackend::hostApis() const
+{
+    QStringList apis;
+    if (!m_paReady) return apis;
+    for (PaHostApiIndex a = 0; a < Pa_GetHostApiCount(); ++a) {
+        const PaHostApiInfo* info = Pa_GetHostApiInfo(a);
+        if (!info) continue;
+        bool hasOutput = false;
+        for (int i = 0; i < info->deviceCount && !hasOutput; ++i) {
+            const PaDeviceInfo* di = Pa_GetDeviceInfo(Pa_HostApiDeviceIndexToDeviceIndex(a, i));
+            hasOutput = di && di->maxOutputChannels > 0;
+        }
+        if (hasOutput) apis.append(QString::fromUtf8(info->name));
+    }
+    return apis;
+}
+
+void PortAudioBackend::setBufferFrames(int frames)
+{
+    frames = frames <= 0 ? 0 : std::clamp(frames, 32, 4096);
+    if (frames == m_bufferFrames) return;
+    m_bufferFrames = frames;
+    if (!m_initialized) return;
+    closeStream(&m_streamMain);
+    closeStream(&m_streamAux);
+    m_auxStreamActive.store(false, std::memory_order_release);
+    m_routeOpen[1].store(false, std::memory_order_release);
+    m_mainDeviceIndex = paNoDevice;
+    m_auxDeviceIndex = paNoDevice;
+    reconfigureStreams();
 }
 
 void PortAudioBackend::shutdown()
@@ -567,7 +756,7 @@ void PortAudioBackend::setVoicePlayhead(int voiceId, double seconds)
 
 float PortAudioBackend::masterShortTermLufs() const
 {
-    return m_route[0].shortTermLufs.load(k_Relaxed);
+    return m_bus[0].shortTermLufs.load(k_Relaxed);
 }
 
 float PortAudioBackend::voiceCurrentVolume(int voiceId) const
@@ -589,9 +778,12 @@ void PortAudioBackend::setVoiceLooping(int voiceId, bool looping)
     if (const auto voice = voiceFor(voiceId)) voice->looping.store(looping, k_Relaxed);
 }
 
-void PortAudioBackend::setVoiceAux(int voiceId, bool aux)
+void PortAudioBackend::setVoiceAux(int voiceId, bool aux) { setVoiceOutput(voiceId, aux ? 1 : 0); }
+
+void PortAudioBackend::setVoiceOutput(int voiceId, int output)
 {
-    if (const auto voice = voiceFor(voiceId)) voice->aux.store(aux, k_Relaxed);
+    if (const auto voice = voiceFor(voiceId))
+        voice->output.store(std::clamp(output, 0, k_MaxBuses - 1), k_Relaxed);
 }
 
 void PortAudioBackend::setVoiceMute(int voiceId, bool muted)
@@ -791,12 +983,14 @@ PortAudioBackend::RenderStats PortAudioBackend::renderStats() const
 void PortAudioBackend::renderRoute(float* output, unsigned long frameCount, bool auxRoute)
 {
     const DenormalGuard denormals;
-    RouteSync& sync = m_routeSync[auxRoute ? 1 : 0];
+    const int r = auxRoute ? 1 : 0;
+    const size_t channels = static_cast<size_t>(m_routeChannels[r].load(k_Relaxed));
+    RouteSync& sync = m_routeSync[r];
     sync.inRender.store(true, std::memory_order_seq_cst);
     const VoiceList* list = m_rtList.load(std::memory_order_seq_cst);
 
     if (!list) {
-        std::fill(output, output + static_cast<size_t>(frameCount) * k_Channels, 0.0f);
+        std::fill(output, output + static_cast<size_t>(frameCount) * channels, 0.0f);
     } else {
         // Bloques de como mucho k_MaxBlockFrames: los buffers de trabajo tienen
         // ese tamaño fijo.
@@ -804,7 +998,7 @@ void PortAudioBackend::renderRoute(float* output, unsigned long frameCount, bool
         while (done < frameCount) {
             const unsigned long n = std::min<unsigned long>(
                 frameCount - done, static_cast<unsigned long>(k_MaxBlockFrames));
-            renderBlock(*list, output + static_cast<size_t>(done) * k_Channels, n, auxRoute);
+            renderBlock(*list, output + static_cast<size_t>(done) * channels, n, auxRoute);
             done += n;
         }
     }
@@ -904,14 +1098,31 @@ void PortAudioBackend::applyCommands(Voice& voice)
 void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigned long frameCount,
                                    bool auxRoute)
 {
-    const size_t sampleCount = static_cast<size_t>(frameCount) * k_Channels;
-    std::fill(output, output + sampleCount, 0.0f);
+    const int r = auxRoute ? 1 : 0;
+    const int channels = m_routeChannels[r].load(k_Relaxed);
+    const size_t stereoCount = static_cast<size_t>(frameCount) * k_Channels;
+    std::fill(output, output + static_cast<size_t>(frameCount) * static_cast<size_t>(channels),
+              0.0f);
 
-    RouteState& route = m_route[auxRoute ? 1 : 0];
+    RouteState& route = m_route[r];
     const double outRate = auxRoute ? m_auxSampleRate : m_outputSampleRate;
-    const bool auxActive = m_auxStreamActive.load(std::memory_order_acquire);
+    const size_t busStride = static_cast<size_t>(k_MaxBlockFrames) * k_Channels;
+
+    // Buses que se mezclan en esta ruta: los que tienen aquí su destino y caben
+    // en los canales abiertos (MAIN siempre en la ruta 0).
+    bool active[k_MaxBuses];
+    int pairOf[k_MaxBuses];
+    for (int b = 0; b < k_MaxBuses; ++b) {
+        const int busRoute = b == 0 ? 0 : m_busRoute[b].load(k_Relaxed);
+        pairOf[b] = m_busPair[b].load(k_Relaxed);
+        active[b] = busRoute == r && 2 * pairOf[b] + 2 <= channels;
+        if (active[b]) {
+            float* mix = route.busMix.data() + static_cast<size_t>(b) * busStride;
+            std::fill(mix, mix + stereoCount, 0.0f);
+        }
+    }
     float* pflBus = route.pflBus.data();
-    std::fill(pflBus, pflBus + sampleCount, 0.0f);
+    std::fill(pflBus, pflBus + stereoCount, 0.0f);
     bool anyPfl = false;
 
     // Órdenes primero (también los arranques armados) y luego se resuelven los
@@ -921,16 +1132,15 @@ void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigne
         applyCommands(*voice);
         voice->rendering.store(false, std::memory_order_release);
     }
-    resolveArmedStarts(list, frameCount, outRate, auxRoute);
+    resolveArmedStarts(list, frameCount, outRate, r);
 
     for (Voice* voice : list.voices) {
         if (voice->rendering.exchange(true, std::memory_order_acquire)) continue;
 
         applyCommands(*voice);
 
-        const bool isAux = voice->aux.load(k_Relaxed);
-        const bool mine = auxRoute ? isAux : !(isAux && auxActive);
-        if (!mine || !voice->audio || voice->audio->isEmpty()) {
+        const int bus = effectiveBus(*voice);
+        if (!active[bus] || !voice->audio || voice->audio->isEmpty()) {
             voice->rendering.store(false, std::memory_order_release);
             continue;
         }
@@ -952,63 +1162,86 @@ void PortAudioBackend::renderBlock(const VoiceList& list, float* output, unsigne
 
         const unsigned long delay = std::min<unsigned long>(voice->startDelay, frameCount);
         voice->startDelay = 0;
-        const bool pfl = !auxRoute && voice->pfl.load(k_Relaxed);
+        const bool pfl = voice->pfl.load(k_Relaxed);
         anyPfl = anyPfl || pfl;
-        renderVoice(*voice, output + delay * k_Channels, frameCount - delay, outRate,
+        float* mix = route.busMix.data() + static_cast<size_t>(bus) * busStride;
+        renderVoice(*voice, mix + delay * k_Channels, frameCount - delay, outRate,
                     route.scratch.data(), route.feed.data(),
                     pfl ? pflBus + delay * k_Channels : nullptr);
         voice->playingNow.store(voice->playing, k_Relaxed);
         voice->rendering.store(false, std::memory_order_release);
     }
 
-    // PFL: la ruta principal lo deja en la cola; la AUX lo mezcla en su salida.
-    // Si la AUX no consume (no hay dispositivo AUX), la cola se llena y lo nuevo
-    // se descarta sin bloquear.
+    // PFL: va al bus AUX. Si está en esta ruta se mezcla directamente; si está
+    // en la otra, se deja en la cola y la otra ruta lo recoge. Sin consumidor
+    // la cola se llena y lo nuevo se descarta sin bloquear.
+    const int pflRoute = m_busRoute[1].load(k_Relaxed);
+    float* auxMix = route.busMix.data() + busStride;
     if (anyPfl) {
-        for (size_t i = 0; i < sampleCount; ++i)
-            if (!m_pflRing.push(pflBus[i])) break;
+        if (pflRoute == r && active[1]) {
+            for (size_t i = 0; i < stereoCount; ++i) auxMix[i] += pflBus[i];
+        } else if (pflRoute >= 0) {
+            for (size_t i = 0; i < stereoCount; ++i)
+                if (!m_pflRing.push(pflBus[i])) break;
+        }
     }
-    if (auxRoute) {
+    if (pflRoute == r && active[1]) {
         float sample = 0.0f;
-        for (size_t i = 0; i < sampleCount && m_pflRing.pop(sample); ++i) output[i] += sample;
+        for (size_t i = 0; i < stereoCount && m_pflRing.pop(sample); ++i) auxMix[i] += sample;
     }
 
-    // --- Bus: master suavizado, medidor, limitador ---
-    route.master.setTarget(m_channelMasterVolume.load(k_Relaxed), k_SmoothingFrames);
-    float busPeakLeft = 0.0f;
-    float busPeakRight = 0.0f;
-    for (unsigned long i = 0; i < frameCount; ++i) {
-        const float m = route.master.next();
-        output[i * 2] *= m;
-        output[i * 2 + 1] *= m;
-        busPeakLeft = std::max(busPeakLeft, std::fabs(output[i * 2]));
-        busPeakRight = std::max(busPeakRight, std::fabs(output[i * 2 + 1]));
-    }
-    if (!auxRoute) {
-        m_channelBusPeakLeft.store(std::max(m_channelBusPeakLeft.load(k_Relaxed), busPeakLeft),
-                                   k_Relaxed);
-        m_channelBusPeakRight.store(std::max(m_channelBusPeakRight.load(k_Relaxed), busPeakRight),
-                                    k_Relaxed);
+    // --- Cada bus: master suavizado, medidor, limitador y a su par de canales ---
+    const float masterVolume = m_channelMasterVolume.load(k_Relaxed);
+    for (int b = 0; b < k_MaxBuses; ++b) {
+        if (!active[b]) continue;
+        BusState& bus = m_bus[b];
+        float* mix = route.busMix.data() + static_cast<size_t>(b) * busStride;
+        bus.master.setTarget(masterVolume, k_SmoothingFrames);
+        float peakLeft = 0.0f;
+        float peakRight = 0.0f;
+        for (unsigned long i = 0; i < frameCount; ++i) {
+            const float m = bus.master.next();
+            mix[i * 2] *= m;
+            mix[i * 2 + 1] *= m;
+            peakLeft = std::max(peakLeft, std::fabs(mix[i * 2]));
+            peakRight = std::max(peakRight, std::fabs(mix[i * 2 + 1]));
+        }
+        bus.peakLeft.store(std::max(bus.peakLeft.load(k_Relaxed), peakLeft), k_Relaxed);
+        bus.peakRight.store(std::max(bus.peakRight.load(k_Relaxed), peakRight), k_Relaxed);
+        if (b == 0) {
+            m_channelBusPeakLeft.store(std::max(m_channelBusPeakLeft.load(k_Relaxed), peakLeft),
+                                       k_Relaxed);
+            m_channelBusPeakRight.store(std::max(m_channelBusPeakRight.load(k_Relaxed), peakRight),
+                                        k_Relaxed);
+        }
+
+        bus.limiter.process(mix, static_cast<int>(frameCount));
+        bus.reductionDb.store(bus.limiter.lastReductionDb(), k_Relaxed);
+        if (b == 0) {
+            bus.loudness.process(mix, static_cast<int>(frameCount));
+            bus.shortTermLufs.store(static_cast<float>(bus.loudness.lufs()), k_Relaxed);
+        }
+
+        // Dos buses en el mismo par se suman.
+        float* dst = output + 2 * pairOf[b];
+        for (unsigned long i = 0; i < frameCount; ++i) {
+            dst[i * static_cast<size_t>(channels)] += mix[i * 2];
+            dst[i * static_cast<size_t>(channels) + 1] += mix[i * 2 + 1];
+        }
     }
 
-    route.limiter.process(output, static_cast<int>(frameCount));
-    route.reductionDb.store(route.limiter.lastReductionDb(), k_Relaxed);
-    if (!auxRoute) {
-        route.loudness.process(output, static_cast<int>(frameCount));
-        route.shortTermLufs.store(static_cast<float>(route.loudness.lufs()), k_Relaxed);
-    }
-
+    const size_t sampleCount = static_cast<size_t>(frameCount) * static_cast<size_t>(channels);
     for (size_t i = 0; i < sampleCount; ++i) output[i] = std::clamp(output[i], -1.0f, 1.0f);
 }
 
 void PortAudioBackend::resolveArmedStarts(const VoiceList& list, unsigned long frameCount,
-                                          double outRate, bool auxRoute)
+                                          double outRate, int route)
 {
-    const bool auxActive = m_auxStreamActive.load(std::memory_order_acquire);
     for (Voice* voice : list.voices) {
         if (!voice->armed || voice->playing || !voice->audio) continue;
-        const bool isAux = voice->aux.load(k_Relaxed);
-        if (auxRoute ? !isAux : (isAux && auxActive)) continue; // la arranca su ruta
+        const int bus = effectiveBus(*voice);
+        if ((bus == 0 ? 0 : m_busRoute[bus].load(k_Relaxed)) != route)
+            continue; // la arranca su ruta
         const Voice* watch = nullptr;
         for (const Voice* other : list.voices)
             if (other->id == voice->armWatchId) {
@@ -1271,13 +1504,22 @@ void PortAudioBackend::onVuTimerTick()
     emit channelBusVuReady(m_channelBusPeakLeft.exchange(0.0f, k_Relaxed),
                            m_channelBusPeakRight.exchange(0.0f, k_Relaxed));
 
-    const float lufs = m_route[0].shortTermLufs.load(k_Relaxed);
+    for (int b = 1; b < k_MaxBuses; ++b) {
+        const float l = m_bus[b].peakLeft.exchange(0.0f, k_Relaxed);
+        const float r = m_bus[b].peakRight.exchange(0.0f, k_Relaxed);
+        if (liveBusRoute(b) >= 0 || m_busRoute[b].load(k_Relaxed) >= 0)
+            emit outputBusVuReady(b, l, r);
+    }
+    emit outputBusVuReady(0, m_bus[0].peakLeft.exchange(0.0f, k_Relaxed),
+                          m_bus[0].peakRight.exchange(0.0f, k_Relaxed));
+
+    const float lufs = m_bus[0].shortTermLufs.load(k_Relaxed);
     if (std::fabs(lufs - m_lastReportedLufs) > 0.05f) {
         m_lastReportedLufs = lufs;
         emit masterLoudnessReady(lufs);
     }
 
-    const float reduction = m_route[0].reductionDb.load(k_Relaxed);
+    const float reduction = m_bus[0].reductionDb.load(k_Relaxed);
     if (std::fabs(reduction - m_lastReportedReduction) > 0.05f) {
         m_lastReportedReduction = reduction;
         emit limiterReductionReady(reduction);

@@ -105,6 +105,8 @@ constexpr char k_WindowMaximized[] = "window/maximized";
 constexpr char k_AudioCacheMB[] = "audio/cacheMB";
 constexpr char k_PanLaw[] = "audio/panLaw";
 constexpr char k_GoGuardMs[] = "show/goGuardMs";
+constexpr char k_AudioSystem[] = "audio/system";
+constexpr char k_BufferFrames[] = "audio/bufferFrames";
 constexpr int k_DefaultGoGuardMs = 300;
 constexpr char k_OpenLastOnStartup[] = "startup/openLast";
 constexpr char k_Language[] = "ui/language";
@@ -166,6 +168,32 @@ void AppSettings::setGoGuardMs(int ms)
     if (ms == goGuardMs()) return;
     m_settings.setValue(QLatin1String(k_GoGuardMs), ms);
     emit goGuardMsChanged();
+}
+
+QString AppSettings::audioSystem() const
+{
+    return m_settings.value(QLatin1String(k_AudioSystem)).toString();
+}
+
+void AppSettings::setAudioSystem(const QString& system)
+{
+    if (system == audioSystem()) return;
+    m_settings.setValue(QLatin1String(k_AudioSystem), system);
+    emit audioSystemChanged();
+}
+
+int AppSettings::bufferFrames() const
+{
+    const int frames = m_settings.value(QLatin1String(k_BufferFrames), 0).toInt();
+    return frames <= 0 ? 0 : std::clamp(frames, 32, 4096);
+}
+
+void AppSettings::setBufferFrames(int frames)
+{
+    frames = frames <= 0 ? 0 : std::clamp(frames, 32, 4096);
+    if (frames == bufferFrames()) return;
+    m_settings.setValue(QLatin1String(k_BufferFrames), frames);
+    emit bufferFramesChanged();
 }
 
 bool AppSettings::lightTheme() const

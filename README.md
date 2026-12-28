@@ -42,7 +42,11 @@ Dutch, with a dense dark interface designed for low-light stage and studio use.
 
 Luma is built with C++17 and Qt 6 (Qt Quick / QML) and talks to the audio
 hardware through PortAudio, so it runs on any ALSA / PulseAudio / PipeWire
-setup. Audio decoding uses libsndfile (WAV/OGG/FLAC) and libmpg123 (MP3),
+setup. It also speaks JACK natively — and PipeWire through `pipewire-jack` — and
+then shows up as a client called «Luma» in qpwgraph, Carla or QjackCtl;
+Preferences › Audio › Audio system chooses between Automatic (JACK/PipeWire when
+its server is running, ALSA otherwise), JACK / PipeWire and ALSA, plus the block
+size. Audio decoding uses libsndfile (WAV/OGG/FLAC) and libmpg123 (MP3),
 sample-rate conversion uses libsoxr and independent pitch/tempo shifting uses
 SoundTouch.
 
@@ -56,6 +60,26 @@ as window size, audio cache size and recent projects are stored natively with
 QSettings. There are no accounts and no online services. Luma only uses the
 network if you turn on OSC control in Preferences, and then it only talks to
 the devices on your network that send it messages or that you choose.
+
+## Outputs
+
+A channel can go to any of eight stereo outputs: MAIN, AUX and OUT 3 to OUT 8
+(rename them as you like, e.g. «In-ear drums»). In Preferences › Audio each
+output is a pair of channels of the main device — on a multichannel card, 3-4,
+5-6… — or of an optional second device, such as headphones. An output that is
+off, or whose channels the device doesn't have, plays through MAIN, so a show
+never goes silent because a card is missing. Every output has its own limiter
+and a level meter next to it in Preferences; PFL always goes to AUX. The
+outputs are saved with the project. Click the output chip on a channel strip
+(MAIN by default) to change it.
+
+## Taking a project to another computer
+
+The package button in the top bar saves the project and packs it, with all its
+tracks, into a single `.lumapkg` file — tracks that were outside the project
+folder too. On the other computer, *Open a project package…* on the start
+screen (or *Open project…*) asks where to unpack it and opens it. The package
+is a plain tar archive, so any archive manager can also open it.
 
 ## External control
 
@@ -257,7 +281,9 @@ only recipe that is not built here.
 
 The AppImage is built on Ubuntu 22.04 against the official Qt binaries, since no
 distribution with an older glibc ships Qt 6.8, and with its own PortAudio built
-without JACK so it does not depend on a JACK server being installed. Pushing a
+without JACK so it does not depend on a JACK server being installed: the
+AppImage reaches PipeWire and PulseAudio through ALSA, and native JACK needs one
+of the distribution packages. Pushing a
 version tag runs the same scripts in CI and publishes the results to the GitHub
 release.
 
