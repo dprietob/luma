@@ -30,7 +30,6 @@ DOCS = ROOT / "docs"
 CONTENT = Path(__file__).resolve().parent / "content"
 BASE_URL = "https://dprietob.github.io/luma/"
 REPO = "https://github.com/dprietob/luma"
-FLATHUB = "https://flathub.org/apps/io.github.dprietob.luma"
 AUTHOR = {"@type": "Person", "@id": BASE_URL + "#author", "name": "Daniel Prieto", "alternateName": "dprietob",
           "url": "https://github.com/dprietob", "sameAs": ["https://github.com/dprietob"]}
 
@@ -175,7 +174,7 @@ def head(lang, page, c, s, langs):
         "featureList": [title for _, title, _ in s["features"]],
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-        "sameAs": [REPO, FLATHUB], "author": {"@id": AUTHOR["@id"]}}
+        "sameAs": [REPO], "author": {"@id": AUTHOR["@id"]}}
     site = {"@type": "WebSite", "@id": BASE_URL + "#website", "name": "Luma", "url": BASE_URL,
             "inLanguage": [code for code, _, _ in langs], "publisher": {"@id": AUTHOR["@id"]}}
     webpage = {"@type": "WebPage", "@id": url, "url": url, "name": s["title"], "description": s["description"],
@@ -330,12 +329,9 @@ def install(s):
         hidden = "" if n == 0 else " hidden"
         tabs.append(f'        <button class="tab" type="button" role="tab" id="tab-{tid}" aria-controls="panel-{tid}" '
                     f'aria-selected="{sel}"{tabindex}>{esc(label)}</button>')
-        link = ""
-        if tid == "flathub":
-            link = f' <a href="{FLATHUB}" target="_blank" rel="noopener">flathub.org{icon("external", "ico ico-xs")}</a>'
         panels.append(f"""      <div class="tabpanel" role="tabpanel" id="panel-{tid}" aria-labelledby="tab-{tid}"{hidden}>
         <h3 class="tabpanel-title">{esc(label)}</h3>
-        <p>{esc(text)}{link}</p>
+        <p>{esc(text)}</p>
         <div class="code"><pre><code>{esc(cmd)}</code></pre><button class="copy" type="button" data-copied="{esc(s["copied"])}">{icon("copy", "ico ico-sm")}<span>{esc(s["copy"])}</span></button></div>
       </div>""")
     return f"""<section class="band" id="install">

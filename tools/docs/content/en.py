@@ -243,11 +243,11 @@ SITE = {
     "install_title": "Get Luma",
     "install_sub": "Luma is free software and runs on any recent Linux distribution with ALSA, PulseAudio, PipeWire or JACK.",
     "install_tabs": [
-        ("flathub", "Flathub", "Recommended. Works on any distribution with Flatpak and updates itself.", "flatpak install flathub io.github.dprietob.luma"),
         ("debian", "Debian / Ubuntu", "Download the .deb from the latest release. Needs Debian 13 or Ubuntu 25.04 or newer.", "sudo apt install ./luma_2.0.0-1_amd64.deb"),
         ("fedora", "Fedora", "Download the .rpm that matches your Fedora release (fc43 or fc44) from the latest release.", "sudo dnf install ./luma-2.0.0-1.fc44.x86_64.rpm"),
-        ("arch", "Arch Linux", "Build and install the tagged release with the PKGBUILD included in the repository.", "cd packaging/arch && makepkg -si"),
+        ("arch", "Arch Linux", "Build and install the tagged release with the PKGBUILD included in the repository.", "git clone https://github.com/dprietob/luma.git && cd luma/packaging/arch\nmakepkg -si"),
         ("appimage", "AppImage", "A single file that runs on any distribution with glibc 2.35 or newer, with nothing to install.", "chmod +x Luma-2.0.0-x86_64.AppImage\n./Luma-2.0.0-x86_64.AppImage"),
+        ("flatpak", "Flatpak", "Build and install from the manifest in the repository. Luma is not on Flathub yet: it is waiting for review.", "git clone https://github.com/dprietob/luma.git && cd luma\nflatpak install flathub org.kde.Platform//6.11 org.kde.Sdk//6.11\nflatpak-builder --user --install --force-clean build-dir io.github.dprietob.luma.yml\nflatpak run io.github.dprietob.luma"),
     ],
     "install_all": "All downloads and release notes",
     "install_source": "Build from source",
