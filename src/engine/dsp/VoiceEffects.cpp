@@ -13,9 +13,15 @@ VoiceEffects::VoiceEffects(int sampleRate)
 {
     m_st.setSampleRate(static_cast<unsigned int>(sampleRate));
     m_st.setChannels(2);
+    // SoundTouch procesa por ventanas: cuando se completa una, ese bloque
+    // cuesta mucho más que los demás. La búsqueda rápida y ventanas más
+    // cortas reparten el trabajo y evitan los picos en el hilo de audio.
+    m_st.setSetting(SETTING_USE_QUICKSEEK, 1);
+    m_st.setSetting(SETTING_SEQUENCE_MS, 40);
+    m_st.setSetting(SETTING_SEEKWINDOW_MS, 15);
+    m_st.setSetting(SETTING_OVERLAP_MS, 8);
 
     m_reverb.prepare(sampleRate);
-    m_delay.prepare(sampleRate, fx::k_DelayTimeMaxMs);
     m_eq.prepare(sampleRate);
 }
 
@@ -25,21 +31,6 @@ void VoiceEffects::setReverb(bool enabled, float roomSize, float damping, float 
     m_reverbRoom.store(roomSize, std::memory_order_relaxed);
     m_reverbDamp.store(damping, std::memory_order_relaxed);
     m_reverbMix.store(mix, std::memory_order_relaxed);
-}
-
-void VoiceEffects::setDelay(bool enabled, float timeMs, float feedback, float mix)
-{
-    m_delayEnabled.store(enabled, std::memory_order_relaxed);
-    m_delayTime.store(timeMs, std::memory_order_relaxed);
-    m_delayFeedback.store(feedback, std::memory_order_relaxed);
-    m_delayMix.store(mix, std::memory_order_relaxed);
-}
-
-void VoiceEffects::setDistortion(bool enabled, float drive, float mix)
-{
-    m_distortionEnabled.store(enabled, std::memory_order_relaxed);
-    m_distortionDrive.store(drive, std::memory_order_relaxed);
-    m_distortionMix.store(mix, std::memory_order_relaxed);
 }
 
 void VoiceEffects::setPitch(bool enabled, float semitones)
@@ -79,30 +70,57 @@ void VoiceEffects::syncStretchParams()
     m_st.setTempo(speedOn ? m_speedTempo.load(std::memory_order_relaxed) : 1.0f);
 }
 
+void VoiceEffects::setChainOrder(const int* order, int count)
+{
+    // Solo se acepta una permutación completa; si no, se deja la actual.
+    if (count != fx::k_StageCount) return;
+    std::uint32_t packed = 0;
+    unsigned seen = 0;
+    for (int i = 0; i < count; ++i) {
+        const int stage = order[i];
+        if (stage < 0 || stage >= fx::k_StageCount || (seen & (1u << stage))) return;
+        seen |= 1u << stage;
+        packed |= static_cast<std::uint32_t>(stage) << (4 * i);
+    }
+    m_chainOrder.store(packed, std::memory_order_relaxed);
+}
+
 void VoiceEffects::processChain(float* interleavedStereo, int frames)
 {
-    if (m_eqEnabled.load(std::memory_order_relaxed)) {
-        float gains[fx::k_EqBandCount];
-        for (int b = 0; b < fx::k_EqBandCount; ++b)
-            gains[b] = m_eqGains[static_cast<size_t>(b)].load(std::memory_order_relaxed);
-        m_eq.setParams(gains, fx::k_EqBandCount);
-        m_eq.process(interleavedStereo, frames);
+    const std::uint32_t order = m_chainOrder.load(std::memory_order_relaxed);
+    for (int i = 0; i < fx::k_StageCount; ++i)
+        processStage(static_cast<int>((order >> (4 * i)) & 0xF), interleavedStereo, frames);
+}
+
+void VoiceEffects::processStage(int stage, float* interleavedStereo, int frames)
+{
+    switch (stage) {
+    case fx::StageEq: {
+        const bool eqOn = m_eqEnabled.load(std::memory_order_relaxed);
+        if (eqOn) {
+            float gains[fx::k_EqBandCount];
+            for (int b = 0; b < fx::k_EqBandCount; ++b)
+                gains[b] = m_eqGains[static_cast<size_t>(b)].load(std::memory_order_relaxed);
+            // Los coeficientes solo se recalculan cuando cambia una ganancia.
+            m_eq.setParams(gains, fx::k_EqBandCount);
+            if (!m_eqWasOn) m_eq.reset();
+            m_eq.process(interleavedStereo, frames);
+        }
+        m_eqWasOn = eqOn;
+        break;
     }
-    if (m_distortionEnabled.load(std::memory_order_relaxed)) {
-        m_distortion.setParams(m_distortionDrive.load(std::memory_order_relaxed),
-                               m_distortionMix.load(std::memory_order_relaxed));
-        m_distortion.process(interleavedStereo, frames);
+    case fx::StageReverb: {
+        const bool reverbOn = m_reverbEnabled.load(std::memory_order_relaxed);
+        if (reverbOn) {
+            m_reverb.setParams(m_reverbRoom.load(std::memory_order_relaxed),
+                               m_reverbDamp.load(std::memory_order_relaxed),
+                               m_reverbMix.load(std::memory_order_relaxed));
+            if (!m_reverbWasOn) m_reverb.reset();
+            m_reverb.process(interleavedStereo, frames);
+        }
+        m_reverbWasOn = reverbOn;
+        break;
     }
-    if (m_delayEnabled.load(std::memory_order_relaxed)) {
-        m_delay.setParams(m_delayTime.load(std::memory_order_relaxed),
-                          m_delayFeedback.load(std::memory_order_relaxed),
-                          m_delayMix.load(std::memory_order_relaxed));
-        m_delay.process(interleavedStereo, frames);
-    }
-    if (m_reverbEnabled.load(std::memory_order_relaxed)) {
-        m_reverb.setParams(m_reverbRoom.load(std::memory_order_relaxed),
-                           m_reverbDamp.load(std::memory_order_relaxed),
-                           m_reverbMix.load(std::memory_order_relaxed));
-        m_reverb.process(interleavedStereo, frames);
+    default: break;
     }
 }

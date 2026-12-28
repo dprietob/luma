@@ -43,13 +43,21 @@ public:
     Q_INVOKABLE void reset();
 
     void bindVoice(int voiceId);
+    // Vuelve a leer duración y forma de onda (cuando la carga asíncrona
+    // termina) sin tocar la región configurada.
+    void refreshFromVoice();
     void unbindVoice();
+    // Borradores sin voz (configuración de un nodo de flow): duración de la pista
+    // para poder editar la región en segundos.
+    void setPreviewDuration(double seconds);
 
     [[nodiscard]] QJsonObject toJson() const;
     void applyJson(const QJsonObject& o);
 
 signals:
     void regionChanged();
+    // Solo cuando se edita la región (no al refrescar la duración al cargar).
+    void regionEdited();
     void durationChanged();
     void waveformChanged();
 

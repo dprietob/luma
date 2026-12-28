@@ -35,6 +35,7 @@ void TrackTimeline::setRegionEnabled(bool enabled)
     m_enabled = enabled;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::setStart(double frac)
@@ -45,6 +46,7 @@ void TrackTimeline::setStart(double frac)
     m_start = v;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::setEnd(double frac)
@@ -55,6 +57,7 @@ void TrackTimeline::setEnd(double frac)
     m_end = v;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::clearStart()
@@ -64,6 +67,7 @@ void TrackTimeline::clearStart()
     m_start = 0.0;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::clearEnd()
@@ -73,6 +77,7 @@ void TrackTimeline::clearEnd()
     m_end = 1.0;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::reset()
@@ -84,6 +89,7 @@ void TrackTimeline::reset()
     m_end = 1.0;
     pushRegion();
     emit regionChanged();
+    emit regionEdited();
 }
 
 void TrackTimeline::bindVoice(int voiceId)
@@ -109,6 +115,20 @@ void TrackTimeline::bindVoice(int voiceId)
     emit regionChanged();
 }
 
+void TrackTimeline::refreshFromVoice()
+{
+    if (!m_backend || m_voiceId == IAudioBackend::k_InvalidVoice) return;
+    m_durationSeconds = m_backend->voiceDurationSeconds(m_voiceId);
+    m_waveform.clear();
+    const QList<float> peaks = m_backend->voiceWaveform(m_voiceId, k_WaveformBuckets);
+    m_waveform.reserve(peaks.size());
+    for (const float p : peaks) m_waveform.append(p);
+    pushRegion();
+    emit durationChanged();
+    emit waveformChanged();
+    emit regionChanged();
+}
+
 void TrackTimeline::unbindVoice()
 {
     m_voiceId = IAudioBackend::k_InvalidVoice;
@@ -121,6 +141,16 @@ void TrackTimeline::unbindVoice()
     m_waveform.clear();
     emit durationChanged();
     emit waveformChanged();
+    emit regionChanged();
+}
+
+void TrackTimeline::setPreviewDuration(double seconds)
+{
+    if (m_voiceId != IAudioBackend::k_InvalidVoice) return;
+    const double v = std::max(0.0, seconds);
+    if (qFuzzyCompare(m_durationSeconds + 1.0, v + 1.0)) return;
+    m_durationSeconds = v;
+    emit durationChanged();
     emit regionChanged();
 }
 

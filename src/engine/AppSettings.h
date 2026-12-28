@@ -20,9 +20,19 @@ class AppSettings final : public QObject
                    windowMaximizedChanged FINAL)
     Q_PROPERTY(int audioCacheMB READ audioCacheMB WRITE setAudioCacheMB NOTIFY audioCacheMBChanged
                    FINAL)
+    // Ley de panorama: 0 = potencia constante (2.0), 1 = balance (Luma 1.0).
+    // Intervalo mínimo entre dos GO (ms; 0 = sin protección).
+    Q_PROPERTY(int goGuardMs READ goGuardMs WRITE setGoGuardMs NOTIFY goGuardMsChanged FINAL)
+    // Sistema de audio (API de PortAudio; vacío = automático) y tamaño de bloque
+    // (0 = por defecto). Son del equipo, no del proyecto.
+    Q_PROPERTY(QString audioSystem READ audioSystem WRITE setAudioSystem NOTIFY audioSystemChanged FINAL)
+    Q_PROPERTY(int bufferFrames READ bufferFrames WRITE setBufferFrames NOTIFY bufferFramesChanged FINAL)
     Q_PROPERTY(bool openLastOnStartup READ openLastOnStartup WRITE setOpenLastOnStartup NOTIFY
                    openLastOnStartupChanged FINAL)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged FINAL)
+    // Interfaz: tema claro y ventana sin marco del sistema.
+    Q_PROPERTY(bool lightTheme READ lightTheme WRITE setLightTheme NOTIFY lightThemeChanged FINAL)
+    Q_PROPERTY(bool frameless READ frameless WRITE setFrameless NOTIFY framelessChanged FINAL)
     Q_PROPERTY(int shortcutsRevision READ shortcutsRevision NOTIFY shortcutsChanged FINAL)
     Q_PROPERTY(bool capturing READ capturing WRITE setCapturing NOTIFY capturingChanged FINAL)
 
@@ -33,7 +43,17 @@ public:
     [[nodiscard]] int windowHeight() const;
     [[nodiscard]] bool windowMaximized() const;
     [[nodiscard]] int audioCacheMB() const;
+    [[nodiscard]] int goGuardMs() const;
+    void setGoGuardMs(int ms);
+    [[nodiscard]] QString audioSystem() const;
+    void setAudioSystem(const QString& system);
+    [[nodiscard]] int bufferFrames() const;
+    void setBufferFrames(int frames);
     [[nodiscard]] bool openLastOnStartup() const;
+    [[nodiscard]] bool lightTheme() const;
+    void setLightTheme(bool light);
+    [[nodiscard]] bool frameless() const;
+    void setFrameless(bool frameless);
     [[nodiscard]] QString language() const;
     [[nodiscard]] Q_INVOKABLE QVariantList availableLanguages() const;
 
@@ -66,7 +86,12 @@ signals:
     void windowHeightChanged();
     void windowMaximizedChanged();
     void audioCacheMBChanged();
+    void goGuardMsChanged();
+    void audioSystemChanged();
+    void bufferFramesChanged();
     void openLastOnStartupChanged();
+    void lightThemeChanged();
+    void framelessChanged();
     void languageChanged();
     void shortcutsChanged();
     void capturingChanged();

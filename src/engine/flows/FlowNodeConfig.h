@@ -21,7 +21,9 @@ class FlowNodeConfig final : public QObject
     Q_PROPERTY(int fadeSeconds READ fadeSeconds WRITE setFadeSeconds NOTIFY fadeSecondsChanged FINAL)
     Q_PROPERTY(int fadeMode READ fadeMode WRITE setFadeMode NOTIFY fadeModeChanged FINAL)
     Q_PROPERTY(bool loop READ loop WRITE setLoop NOTIFY loopChanged FINAL)
-    Q_PROPERTY(double startSeconds READ startSeconds WRITE setStartSeconds NOTIFY startSecondsChanged FINAL)
+    // Con la región del canal (la del preset) en lugar de una propia del nodo.
+    Q_PROPERTY(bool useChannelRegion READ useChannelRegion WRITE setUseChannelRegion NOTIFY
+                   useChannelRegionChanged FINAL)
     Q_PROPERTY(ChannelEffects* effects READ effects CONSTANT FINAL)
     Q_PROPERTY(TrackTimeline* timeline READ timeline CONSTANT FINAL)
 
@@ -35,7 +37,7 @@ public:
     [[nodiscard]] int fadeSeconds() const;
     [[nodiscard]] int fadeMode() const;
     [[nodiscard]] bool loop() const;
-    [[nodiscard]] double startSeconds() const;
+    [[nodiscard]] bool useChannelRegion() const;
     [[nodiscard]] ChannelEffects* effects() const;
     [[nodiscard]] TrackTimeline* timeline() const;
 
@@ -46,10 +48,14 @@ public:
     void setFadeSeconds(int value);
     void setFadeMode(int value);
     void setLoop(bool value);
-    void setStartSeconds(double value);
+    void setUseChannelRegion(bool value);
+    // Duración de la pista del canal, para editar la región en segundos.
+    Q_INVOKABLE void setTrackDuration(double seconds);
 
     Q_INVOKABLE void loadFromMap(const QVariantMap& config);
     [[nodiscard]] Q_INVOKABLE QVariantMap toMap() const;
+    // Si un nodo usa la región del canal (también para configs de versiones anteriores).
+    [[nodiscard]] static bool useChannelRegionOf(const QVariantMap& config);
 
 signals:
     void panChanged();
@@ -59,7 +65,7 @@ signals:
     void fadeSecondsChanged();
     void fadeModeChanged();
     void loopChanged();
-    void startSecondsChanged();
+    void useChannelRegionChanged();
 
 private:
     ChannelEffects* m_effects { nullptr };
@@ -72,5 +78,7 @@ private:
     int m_fadeSeconds { 2 };
     int m_fadeMode { 0 };
     bool m_loop { false };
-    double m_startSeconds { 0.0 };
+    bool m_useChannelRegion { true };
+    // Posición inicial de versiones anteriores (ya no se edita; se conserva tal cual).
+    double m_legacyStartSeconds { 0.0 };
 };

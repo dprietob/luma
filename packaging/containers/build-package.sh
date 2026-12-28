@@ -29,7 +29,8 @@ log "Configurando y compilando (Release)…"
 cmake -S "${SRC_DIR}" -B "${BUILD_DIR}" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr \
-    -DLUMA_BUILD_TESTS=ON
+    -DLUMA_BUILD_TESTS=ON \
+    -DLUMA_BUILD_SIMULATOR=OFF
 cmake --build "${BUILD_DIR}"
 
 log "Ejecutando los tests…"

@@ -19,6 +19,7 @@ RUN dnf install -y \
         rpm-build \
         qt6-qtbase-devel \
         qt6-qtdeclarative-devel \
+        qt6-qtserialport-devel \
         qt6-qtshadertools \
         qt6-linguist \
         qt6-qtsvg \
@@ -26,4 +27,6 @@ RUN dnf install -y \
         libsndfile-devel \
         mpg123-devel \
         soundtouch-devel \
+        soxr-devel \
+        alsa-lib-devel \
     && dnf clean all

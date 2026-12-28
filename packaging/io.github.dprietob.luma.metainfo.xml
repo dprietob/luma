@@ -23,11 +23,14 @@
     <p>Features:</p>
     <ul>
       <li>Independent per-channel playback of WAV, MP3, OGG and FLAC files</li>
-      <li>Per-channel volume, pan, fades and looping</li>
-      <li>Effects per channel: reverb, delay, distortion, pitch and speed, plus a graphic equalizer</li>
-      <li>Main and auxiliary outputs, routed independently</li>
+      <li>Per-channel volume, pan, sample-accurate fades, looping, mute, solo and PFL</li>
+      <li>Effects per channel: reverb, pitch and speed, plus a graphic equalizer</li>
+      <li>A cue list with GO, notes, rehearsal and a printable cue sheet</li>
+      <li>Show mode that locks editing during the performance</li>
+      <li>Up to eight stereo outputs on multichannel cards, with JACK and PipeWire support</li>
       <li>Presets (scenes) and node-graph automation flows</li>
-      <li>Projects stored in a portable folder, with imported tracks copied alongside</li>
+      <li>OSC and MIDI control, and a USB control surface</li>
+      <li>Portable projects that can be packed into a single file</li>
     </ul>
     <p xml:lang="es">
       Luma es un mezclador de audio multipista en tiempo real para Linux con
@@ -41,11 +44,11 @@
   <screenshots>
     <screenshot type="default">
       <image>https://raw.githubusercontent.com/dprietob/luma/master/screenshots/main.png</image>
-      <caption>The mixer with several channels</caption>
+      <caption>Channel strips with mute, solo, PFL and fades</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/dprietob/luma/master/screenshots/effects.png</image>
-      <caption>Per-channel effects</caption>
+      <caption>Per-channel effect chain</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/dprietob/luma/master/screenshots/equalizer.png</image>
@@ -57,11 +60,11 @@
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/dprietob/luma/master/screenshots/flow_node.png</image>
-      <caption>Configuring a flow node</caption>
+      <caption>Editing a cue</caption>
     </screenshot>
     <screenshot>
       <image>https://raw.githubusercontent.com/dprietob/luma/master/screenshots/spectrum.png</image>
-      <caption>Waveform and region trimming</caption>
+      <caption>The cue list with GO</caption>
     </screenshot>
   </screenshots>
 
@@ -102,6 +105,19 @@
   </recommends>
 
   <releases>
+    <release version="2.0.0" date="2026-12-28" type="stable">
+      <description>
+        <p>A new audio engine, a new interface and everything needed to run a show.</p>
+        <ul>
+          <li>Real-time engine: sample-accurate fades and starts, smoothed levels, a limiter on every output and no glitches when presets change.</li>
+          <li>New interface with channel strips, mute, solo and PFL, loudness normalisation and undo.</li>
+          <li>Cue list with GO, standby, notes, rehearsal and a printable cue sheet.</li>
+          <li>Show mode that locks editing and protects GO against double presses.</li>
+          <li>OSC and MIDI control, and support for a USB control surface with its simulator.</li>
+          <li>Up to eight stereo outputs, native JACK and PipeWire, and project packages to move a show to another computer.</li>
+        </ul>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-08-15" type="stable">
       <description>
         <p>First public release.</p>

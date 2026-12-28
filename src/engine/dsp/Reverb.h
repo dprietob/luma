@@ -77,4 +77,5 @@ private:
     float m_roomSize { 0.5f };
     float m_damping { 0.5f };
     float m_mix { 0.3f };
+    float m_mixApplied { 0.3f };
 };

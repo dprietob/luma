@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(Luma
-    VERSION 1.0.0
+    VERSION 2.0.0
     DESCRIPTION "Mezclador de audio multipista para Linux"
     LANGUAGES CXX)
 
@@ -17,7 +17,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # --- Dependencias ---
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Network SerialPort)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # Los .qml del módulo viven en varios subdirectorios (qml/, components/,
@@ -30,6 +30,13 @@ pkg_check_modules(PORTAUDIO  REQUIRED IMPORTED_TARGET GLOBAL portaudio-2.0)
 pkg_check_modules(SNDFILE    REQUIRED IMPORTED_TARGET GLOBAL sndfile)
 pkg_check_modules(MPG123     REQUIRED IMPORTED_TARGET GLOBAL libmpg123)
 pkg_check_modules(SOUNDTOUCH REQUIRED IMPORTED_TARGET GLOBAL soundtouch)
+pkg_check_modules(SOXR       REQUIRED IMPORTED_TARGET GLOBAL soxr)
+# Entrada MIDI por el secuenciador ALSA (opcional: sin ella Luma se compila sin
+# MIDI y lo indica en Preferencias). alsa-lib-devel / libasound2-dev / alsa-lib.
+pkg_check_modules(ALSA IMPORTED_TARGET GLOBAL alsa)
+if(NOT ALSA_FOUND)
+    message(WARNING "ALSA (alsa-lib) not found: Luma will be built without MIDI input.")
+endif()
 
 # --- Biblioteca del motor/negocio (reutilizada por app y tests) ---
 add_library(mixer_engine STATIC
@@ -45,120 +52,105 @@ add_library(mixer_engine STATIC
     src/engine/PresetManager.cpp
     src/engine/ProjectManager.cpp
     src/engine/SessionManager.cpp
+    src/engine/ProjectPackage.cpp
     src/engine/flows/FlowManager.cpp
     src/engine/flows/FlowNodeConfig.cpp
     src/engine/flows/FlowPlayer.cpp
+    src/engine/cues/CueList.cpp
+    src/engine/cues/CueSheet.cpp
+    src/engine/UndoManager.cpp
+    src/engine/control/ControlCommands.cpp
+    src/engine/control/ExternalControl.cpp
+    src/engine/control/MidiInput.cpp
+    src/engine/control/OscCodec.cpp
+    src/engine/control/ControlSurfaceManager.cpp
+    src/engine/control/SerialSurface.cpp
+    src/engine/control/SurfaceFeedback.cpp
+    src/engine/control/SurfaceProtocol.cpp
+    src/engine/control/SurfaceTransport.h
     src/engine/backend/AudioFileDecoder.cpp
+    src/engine/backend/DecodeService.cpp
     src/engine/backend/PortAudioBackend.cpp
     src/engine/dsp/Reverb.cpp
-    src/engine/dsp/Delay.cpp
-    src/engine/dsp/Distortion.cpp
     src/engine/dsp/Eq.cpp
+    src/engine/dsp/Limiter.cpp
+    src/engine/dsp/Loudness.cpp
     src/engine/dsp/VoiceEffects.cpp
 )
 set_target_properties(mixer_engine PROPERTIES AUTOMOC ON)
 target_include_directories(mixer_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/engine)
 target_link_libraries(mixer_engine
-    PUBLIC  Qt6::Core Qt6::Gui Qt6::Qml
+    PUBLIC  Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::SerialPort
     PRIVATE PkgConfig::PORTAUDIO PkgConfig::SNDFILE PkgConfig::MPG123 PkgConfig::SOUNDTOUCH
+            PkgConfig::SOXR
 )
 target_compile_options(mixer_engine PRIVATE -Wall -Wextra -Wpedantic)
+if(ALSA_FOUND)
+    target_link_libraries(mixer_engine PRIVATE PkgConfig::ALSA)
+    target_compile_definitions(mixer_engine PRIVATE LUMA_HAVE_ALSA)
+endif()
+# Metatipos del motor: los usa el registro declarativo de QML de la app
+# (src/QmlTypes.h, QML_FOREIGN).
+qt_extract_metatypes(mixer_engine)
+
+# --- Interfaz (módulo QML "Luma") ---
+# Biblioteca estática con su plugin: la usan la aplicación y las pruebas QML.
+# Contiene los singletons del motor (QmlTypes.h), los elementos con pintado
+# propio (medidores, fader, forma de onda) y toda la interfaz de src/qml2.
+file(GLOB_RECURSE LUMA_QML_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}
+    CONFIGURE_DEPENDS src/qml2/*.qml)
+# Singletons QML (pragma Singleton): deben marcarse antes de qt_add_qml_module.
+set_source_files_properties(src/qml2/style/Theme.qml src/qml2/style/Icons.qml
+    src/qml2/style/FadeModes.qml src/qml2/style/Fmt.qml
+    PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+
+qt_add_library(luma_qml STATIC)
+qt_add_qml_module(luma_qml
+    URI Luma
+    VERSION 1.0
+    RESOURCE_PREFIX /qt/qml
+    OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Luma
+    DEPENDENCIES QtQuick
+    SOURCES
+        src/QmlTypes.h
+        src/engine/ui/DbScale.h src/engine/ui/DbScale.cpp
+        src/engine/ui/MeterItem.h src/engine/ui/MeterItem.cpp
+        src/engine/ui/FaderItem.h src/engine/ui/FaderItem.cpp
+        src/engine/ui/WaveformItem.h src/engine/ui/WaveformItem.cpp
+    QML_FILES ${LUMA_QML_FILES}
+)
+target_include_directories(luma_qml PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src ${CMAKE_CURRENT_SOURCE_DIR}/src/engine
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/engine/ui)
+target_link_libraries(luma_qml PUBLIC mixer_engine Qt6::Quick Qt6::QuickControls2)
+target_compile_options(luma_qml PRIVATE -Wall -Wextra -Wpedantic)
+
+# Tipografías de la interfaz (Inter y JetBrains Mono, licencia OFL, subconjunto
+# latino) en :/fonts; main.cpp las registra antes de cargar la interfaz.
+qt_add_resources(luma_qml "luma_fonts"
+    PREFIX "/fonts"
+    BASE   "assets/fonts"
+    FILES
+        assets/fonts/inter-400.ttf
+        assets/fonts/inter-500.ttf
+        assets/fonts/inter-600.ttf
+        assets/fonts/inter-700.ttf
+        assets/fonts/inter-800.ttf
+        assets/fonts/jetbrains-mono-500.ttf
+        assets/fonts/jetbrains-mono-700.ttf
+)
+qt_add_resources(luma_qml "luma_images"
+    PREFIX "/icons"
+    BASE   "assets/icons"
+    FILES  assets/icons/luma_128.png
+)
 
 # --- Aplicación ---
 qt_add_executable(luma src/main.cpp)
+target_compile_definitions(luma PRIVATE LUMA_VERSION="${PROJECT_VERSION}")
 target_link_libraries(luma PRIVATE
-    mixer_engine Qt6::Gui Qt6::Quick Qt6::QuickControls2)
-
-# Theme.qml y FadeModes.qml son singletons QML (pragma Singleton). Deben
-# marcarse ANTES de qt_add_qml_module para que el qmldir los declare como tales.
-set_source_files_properties(src/qml/style/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-set_source_files_properties(src/qml/style/FadeModes.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
-
-qt_add_qml_module(luma
-    URI Luma
-    VERSION 1.0
-    QML_FILES
-        src/qml/Main.qml
-        src/qml/components/FlowList.qml
-        src/qml/components/MixerView.qml
-        src/qml/components/WelcomeScreen.qml
-        src/qml/components/SplashScreen.qml
-        src/qml/components/TrackList.qml
-        src/qml/components/WindowButtons.qml
-        src/qml/components/atomic/CButton.qml
-        src/qml/components/atomic/CMenu.qml
-        src/qml/components/atomic/CMenuItem.qml
-        src/qml/components/atomic/CTextField.qml
-        src/qml/components/atomic/ConfirmDialog.qml
-        src/qml/components/atomic/HFader.qml
-        src/qml/components/atomic/HSeparator.qml
-        src/qml/components/atomic/HSlider.qml
-        src/qml/components/atomic/HVuMeter.qml
-        src/qml/components/atomic/PanDial.qml
-        src/qml/components/atomic/VFader.qml
-        src/qml/components/atomic/VSeparator.qml
-        src/qml/components/atomic/VSlider.qml
-        src/qml/components/atomic/VVuMeter.qml
-        src/qml/components/channels/ChannelIndicator.qml
-        src/qml/components/channels/ChannelProgress.qml
-        src/qml/components/channels/ChannelsArea.qml
-        src/qml/components/channels/ChannelStrip.qml
-        src/qml/components/channels/EffectButtons.qml
-        src/qml/components/channels/EqDialog.qml
-        src/qml/components/channels/FadeButtons.qml
-        src/qml/components/channels/FxDialog.qml
-        src/qml/components/channels/ProgressDialog.qml
-        src/qml/components/channels/TransportButtons.qml
-        src/qml/components/flows/FlowEdgeConfigDialog.qml
-        src/qml/components/flows/FlowEditorDialog.qml
-        src/qml/components/flows/FlowNode.qml
-        src/qml/components/flows/FlowNodeConfigDialog.qml
-        src/qml/components/options/AudioOutputDialog.qml
-        src/qml/components/options/ChannelCountDialog.qml
-        src/qml/components/options/OptionsArea.qml
-        src/qml/components/options/PreferencesDialog.qml
-        src/qml/components/presets/PresetButton.qml
-        src/qml/components/presets/PresetDialog.qml
-        src/qml/components/presets/PresetsArea.qml
-        src/qml/components/toolbar/PanicButton.qml
-        src/qml/components/toolbar/Toolbar.qml
-        src/qml/style/Theme.qml
-        src/qml/style/FadeModes.qml
-    RESOURCE_PREFIX /qt/qml
-)
-
-# Recursos de imagen embebidos (iconos usados desde QML). Se compilan en el
-# binario y se referencian con URL qrc estable (qrc:/icons/...), independiente
-# del layout de ficheros, de modo que también funcionan en la app distribuida.
-qt_add_resources(luma "app_images"
-    PREFIX "/icons"
-    BASE   "assets/icons"
-    FILES
-        "assets/icons/thumb.svg"
-        "assets/icons/thumb_h.svg"
-        "assets/icons/devices.svg"
-        "assets/icons/effects.svg"
-        "assets/icons/equalizer.svg"
-        "assets/icons/fadein.svg"
-        "assets/icons/fadeout.svg"
-        "assets/icons/grid.svg"
-        "assets/icons/left.svg"
-        "assets/icons/luma_128.png"
-        "assets/icons/menu.svg"
-        "assets/icons/number.svg"
-        "assets/icons/pause.svg"
-        "assets/icons/play.svg"
-        "assets/icons/reorder.svg"
-        "assets/icons/repeat.svg"
-        "assets/icons/reset.svg"
-        "assets/icons/right.svg"
-        "assets/icons/settings.svg"
-        "assets/icons/stop.svg"
-        "assets/icons/minimize.svg"
-        "assets/icons/maximize.svg"
-        "assets/icons/restore.svg"
-        "assets/icons/close.svg"
-)
+    luma_qmlplugin mixer_engine Qt6::Gui Qt6::Quick Qt6::QuickControls2)
+target_include_directories(luma PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # --- Traducciones (.po → .qm, embebidas en :/i18n) ---
 # Fuente de traducción: ficheros gettext .po en translations/ (aptos para Flathub/
@@ -227,6 +219,11 @@ install(FILES packaging/io.github.dprietob.luma.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages)
 
 # --- Tests ---
+option(LUMA_BUILD_SIMULATOR "Build the control surface simulator (tools/luma-console-sim)" ON)
+if(LUMA_BUILD_SIMULATOR)
+    add_subdirectory(tools/luma-console-sim)
+endif()
+
 option(LUMA_BUILD_TESTS "Build the unit tests" ON)
 if(LUMA_BUILD_TESTS)
     enable_testing()

@@ -1,0 +1,466 @@
+{
+    "activePreset": 0,
+    "channelCount": 8,
+    "channelOrder": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+    ],
+    "gridMode": false,
+    "presets": [
+        {
+            "channelMasterVolume": 0.8500000238418579,
+            "channels": [
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "filePath": "tracklist/voz.wav",
+                    "id": 0,
+                    "loop": false,
+                    "name": "Locutor",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.800000011920929
+                },
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "id": 1,
+                    "loop": false,
+                    "name": "CH 02",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.800000011920929
+                },
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "id": 2,
+                    "loop": false,
+                    "name": "CH 03",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.800000011920929
+                },
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "id": 3,
+                    "loop": false,
+                    "name": "CH 04",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.800000011920929
+                },
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "id": 4,
+                    "loop": false,
+                    "name": "CH 05",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.800000011920929
+                },
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "id": 5,
+                    "loop": false,
+                    "name": "CH 06",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.800000011920929
+                },
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "id": 6,
+                    "loop": false,
+                    "name": "CH 07",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.800000011920929
+                },
+                {
+                    "aux": false,
+                    "color": "#e8601c",
+                    "effects": {
+                        "delayEnabled": false,
+                        "delayFeedback": 0.3499999940395355,
+                        "delayMix": 0.30000001192092896,
+                        "delayTime": 300,
+                        "distortionDrive": 5,
+                        "distortionEnabled": false,
+                        "distortionMix": 0.5,
+                        "eqBands": [
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0,
+                            0
+                        ],
+                        "eqEnabled": false,
+                        "pitchEnabled": false,
+                        "pitchSemitones": 0,
+                        "reverbDamping": 0.5,
+                        "reverbEnabled": false,
+                        "reverbMix": 0.30000001192092896,
+                        "reverbRoomSize": 0.5,
+                        "speedEnabled": false,
+                        "speedTempo": 1
+                    },
+                    "fadeMax": 1,
+                    "fadeMin": 0,
+                    "fadeMode": 0,
+                    "fadeSeconds": 2,
+                    "filePath": "tracklist/campana.wav",
+                    "id": 7,
+                    "loop": false,
+                    "name": "Sintonía",
+                    "pan": 0,
+                    "region": {
+                        "enabled": true,
+                        "end": 1,
+                        "hasEnd": false,
+                        "hasStart": false,
+                        "start": 0
+                    },
+                    "volume": 0.6000000238418579
+                }
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        },
+        {
+            "channels": [
+            ]
+        }
+    ],
+    "trackLibraryPaths": [
+    ],
+    "tracks": [
+        "tracklist/campana.wav",
+        "tracklist/voz.wav"
+    ]
+}

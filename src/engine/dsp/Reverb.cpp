@@ -47,6 +47,7 @@ void Reverb::reset()
     for (auto& c : m_combR) c.setBuffer(static_cast<int>(c.buffer.size()));
     for (auto& a : m_allpassL) a.setBuffer(static_cast<int>(a.buffer.size()));
     for (auto& a : m_allpassR) a.setBuffer(static_cast<int>(a.buffer.size()));
+    m_mixApplied = m_mix;
 }
 
 void Reverb::setParams(float roomSize, float damping, float mix)
@@ -76,9 +77,12 @@ void Reverb::updateInternal()
 
 void Reverb::process(float* interleavedStereo, int frames)
 {
-    if (m_mix <= 0.0f) return;
+    if (frames <= 0 || (m_mix <= 0.0f && m_mixApplied <= 0.0f)) return;
 
+    const float mixStep = (m_mix - m_mixApplied) / static_cast<float>(frames);
+    float mix = m_mixApplied;
     for (int n = 0; n < frames; ++n) {
+        mix += mixStep;
         const float inL = interleavedStereo[n * 2];
         const float inR = interleavedStereo[n * 2 + 1];
         const float input = (inL + inR) * k_FixedGain;
@@ -94,7 +98,8 @@ void Reverb::process(float* interleavedStereo, int frames)
             outR = m_allpassR[static_cast<size_t>(i)].process(outR);
         }
 
-        interleavedStereo[n * 2] = inL * (1.0f - m_mix) + outL * m_mix;
-        interleavedStereo[n * 2 + 1] = inR * (1.0f - m_mix) + outR * m_mix;
+        interleavedStereo[n * 2] = inL * (1.0f - mix) + outL * mix;
+        interleavedStereo[n * 2 + 1] = inR * (1.0f - mix) + outR * mix;
     }
+    m_mixApplied = m_mix;
 }

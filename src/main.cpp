@@ -1,33 +1,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2025 Luma Contributors
 
-#include "engine/AppSettings.h"
-#include "engine/AudioChannel.h"
-#include "engine/AudioDeviceManager.h"
-#include "engine/AudioEngine.h"
-#include "engine/ChannelEffects.h"
-#include "engine/MasterBus.h"
-#include "engine/PresetManager.h"
-#include "engine/ProjectManager.h"
-#include "engine/SessionManager.h"
-#include "engine/TrackLibrary.h"
-#include "engine/TrackTimeline.h"
+#include "QmlTypes.h"
 #include "engine/backend/PortAudioBackend.h"
-#include "engine/flows/FlowManager.h"
-#include "engine/flows/FlowNodeConfig.h"
+#include "engine/control/SerialSurface.h"
 
 #include <QFileInfo>
+#include <QFont>
+#include <QFontDatabase>
 #include <QGuiApplication>
 #include <QLocale>
 #include <QQmlApplicationEngine>
-#include <QQmlContext>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QSettings>
 #include <QTimer>
 #include <QTranslator>
 #include <QtQml>
 
 #include <memory>
+
+// Módulo QML "Luma" enlazado estáticamente (luma_qmlplugin).
+Q_IMPORT_QML_PLUGIN(LumaPlugin)
 
 namespace {
 constexpr char k_QmlUri[] = "Luma";
@@ -38,12 +32,28 @@ int main(int argc, char* argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Luma"));
     QGuiApplication::setOrganizationName(QStringLiteral("Luma"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral(LUMA_VERSION));
     QGuiApplication::setDesktopFileName(QStringLiteral("io.github.dprietob.luma"));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
+    // Tipografías del sistema visual (Inter para texto, JetBrains Mono para cifras).
+    for (const char* font : { "inter-400", "inter-500", "inter-600", "inter-700", "inter-800",
+                              "jetbrains-mono-500", "jetbrains-mono-700" }) {
+        if (QFontDatabase::addApplicationFont(
+                QStringLiteral(":/fonts/%1.ttf").arg(QLatin1String(font))) < 0)
+            qWarning("Luma: could not load font %s", font);
+    }
+    QFont uiFont(QStringLiteral("Inter"));
+    uiFont.setPixelSize(13);
+    uiFont.setHintingPreference(QFont::PreferNoHinting);
+    QGuiApplication::setFont(uiFont);
+
     // --- Infraestructura (Motor de audio) ---
+    auto appSettings = std::make_unique<AppSettings>();
     auto backend = std::make_unique<PortAudioBackend>();
+    // Sistema de audio y bloque del equipo, antes de abrir la salida.
+    backend->setHostApi(appSettings->audioSystem());
+    backend->setBufferFrames(appSettings->bufferFrames());
     if (!backend->initialize()) {
         qWarning("Luma: audio backend failed to initialize; continuing (UI only).");
     }
@@ -59,11 +69,34 @@ int main(int argc, char* argv[])
     auto flowManager =
         std::make_unique<FlowManager>(audioEngine.get(), presetManager.get(), backend.get());
     auto flowNodeConfig = std::make_unique<FlowNodeConfig>(backend.get());
-    auto appSettings = std::make_unique<AppSettings>();
     auto projectManager = std::make_unique<ProjectManager>(sessionManager.get(), trackLibrary.get(),
                                                            appSettings.get());
     sessionManager->setAudioDeviceManager(audioDevices.get());
+    audioDevices->setHostApi(appSettings->audioSystem());
+    audioDevices->setBufferFrames(appSettings->bufferFrames());
+    QObject::connect(audioDevices.get(), &AudioDeviceManager::hostApiChanged, &app,
+                     [&]() { appSettings->setAudioSystem(audioDevices->hostApi()); });
+    QObject::connect(audioDevices.get(), &AudioDeviceManager::bufferFramesChanged, &app,
+                     [&]() { appSettings->setBufferFrames(audioDevices->bufferFrames()); });
+    projectManager->setPresetManager(presetManager.get());
     sessionManager->setFlowManager(flowManager.get());
+    auto undoManager = std::make_unique<UndoManager>();
+    auto cueList =
+        std::make_unique<CueList>(audioEngine.get(), presetManager.get(), flowManager.get());
+    auto controlCommands =
+        std::make_unique<ControlCommands>(audioEngine.get(), presetManager.get(), cueList.get(),
+                                          flowManager.get(), undoManager.get());
+    sessionManager->setCueList(cueList.get());
+    QSettings externalSettings;
+    auto externalControl =
+        std::make_unique<ExternalControl>(controlCommands.get(), audioEngine.get(),
+                                          presetManager.get(), cueList.get(), &externalSettings);
+    sessionManager->setAudioEngine(audioEngine.get());
+    // Mesa de control física (Raspberry Pi Pico por USB, o el simulador).
+    auto surfaceTransport = std::make_unique<SerialSurface>();
+    auto controlSurface = std::make_unique<ControlSurfaceManager>(
+        surfaceTransport.get(), controlCommands.get(), audioEngine.get(), presetManager.get(),
+        cueList.get(), &externalSettings);
 
     auto translator = std::make_unique<QTranslator>();
     const QString languagePref = appSettings->language();
@@ -97,45 +130,35 @@ int main(int argc, char* argv[])
 
     QObject::connect(projectManager.get(), &ProjectManager::projectChanged, &app, [&]() {
         if (!projectManager->hasProject()) audioEngine->stopAll();
+        undoManager->clear(); // el historial no cruza proyectos
+        cueList->cancel();
     });
 
-    // --- Registro de tipos en QML (uncreatable: instancias vienen de C++) ---
-    qmlRegisterUncreatableType<AudioEngine>(k_QmlUri, 1, 0, "AudioEngine",
-                                            QStringLiteral("AudioEngine se inyecta desde C++"));
-    qmlRegisterUncreatableType<AudioChannel>(
-        k_QmlUri, 1, 0, "AudioChannel",
-        QStringLiteral("AudioChannel se obtiene de AudioEngine.channels"));
-    qmlRegisterUncreatableType<ChannelEffects>(
-        k_QmlUri, 1, 0, "ChannelEffects",
-        QStringLiteral("ChannelEffects se obtiene de AudioChannel.effects"));
-    qmlRegisterUncreatableType<TrackTimeline>(
-        k_QmlUri, 1, 0, "TrackTimeline",
-        QStringLiteral("TrackTimeline se obtiene de AudioChannel.timeline"));
-    qmlRegisterUncreatableType<MasterBus>(k_QmlUri, 1, 0, "MasterBus",
-                                          QStringLiteral("MasterBus se inyecta desde C++"));
-    qmlRegisterUncreatableType<TrackLibrary>(k_QmlUri, 1, 0, "TrackLibrary",
-                                             QStringLiteral("TrackLibrary se inyecta desde C++"));
-    qmlRegisterUncreatableType<PresetManager>(k_QmlUri, 1, 0, "PresetManager",
-                                              QStringLiteral("PresetManager se inyecta desde C++"));
-    qmlRegisterUncreatableType<FlowNodeConfig>(
-        k_QmlUri, 1, 0, "FlowNodeConfig", QStringLiteral("FlowNodeConfig se inyecta desde C++"));
-    qmlRegisterUncreatableType<ProjectManager>(
-        k_QmlUri, 1, 0, "ProjectManager", QStringLiteral("ProjectManager se inyecta desde C++"));
+    // --- Objetos para QML: singletons declarados en QmlTypes.h ---
+    AudioEngineForeign::s_instance = audioEngine.get();
+    MasterBusForeign::s_instance = masterBus.get();
+    TrackLibraryForeign::s_instance = trackLibrary.get();
+    PresetManagerForeign::s_instance = presetManager.get();
+    FlowManagerForeign::s_instance = flowManager.get();
+    FlowNodeConfigForeign::s_instance = flowNodeConfig.get();
+    ProjectManagerForeign::s_instance = projectManager.get();
+    SessionManagerForeign::s_instance = sessionManager.get();
+    AppSettingsForeign::s_instance = appSettings.get();
+    AudioDeviceManagerForeign::s_instance = audioDevices.get();
+    CueListForeign::s_instance = cueList.get();
+    ControlCommandsForeign::s_instance = controlCommands.get();
+    UndoManagerForeign::s_instance = undoManager.get();
+    ExternalControlForeign::s_instance = externalControl.get();
+    ControlSurfaceForeign::s_instance = controlSurface.get();
+    externalControl->start();
+    controlSurface->start();
+    controlCommands->setGoGuardMs(appSettings->goGuardMs());
+    QObject::connect(appSettings.get(), &AppSettings::goGuardMsChanged, controlCommands.get(),
+                     [cmd = controlCommands.get(), settings = appSettings.get()]() {
+                         cmd->setGoGuardMs(settings->goGuardMs());
+                     });
 
     QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty(QStringLiteral("audioEngine"), audioEngine.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("masterBus"), masterBus.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("trackLibrary"), trackLibrary.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("presetManager"), presetManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("audioDevices"), audioDevices.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("flowManager"), flowManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("flowNodeConfig"),
-                                             flowNodeConfig.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("projectManager"),
-                                             projectManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("sessionManager"),
-                                             sessionManager.get());
-    engine.rootContext()->setContextProperty(QStringLiteral("appSettings"), appSettings.get());
 
     QObject::connect(&app, &QGuiApplication::aboutToQuit, [&]() {
         projectManager->save();
@@ -148,6 +171,22 @@ int main(int argc, char* argv[])
 
     engine.loadFromModule(k_QmlUri, QStringLiteral("Main"));
     if (engine.rootObjects().isEmpty()) return -1;
+
+    // LUMA_FPS=1: imprime los fotogramas por segundo de la ventana (pruebas de
+    // rendimiento de la interfaz con muchos canales).
+    if (qEnvironmentVariableIntValue("LUMA_FPS") == 1) {
+        if (auto* window = qobject_cast<QQuickWindow*>(engine.rootObjects().constFirst())) {
+            auto frames = std::make_shared<int>(0);
+            QObject::connect(window, &QQuickWindow::frameSwapped, window,
+                             [frames]() { ++*frames; });
+            auto* fpsTimer = new QTimer(window);
+            QObject::connect(fpsTimer, &QTimer::timeout, window, [frames]() {
+                qInfo("Luma: %d fps", *frames);
+                *frames = 0;
+            });
+            fpsTimer->start(1000);
+        }
+    }
 
     if (!startupProject.isEmpty()) {
         ProjectManager* pm = projectManager.get();

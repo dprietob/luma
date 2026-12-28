@@ -8,10 +8,15 @@
 #include "TrackLibrary.h"
 #include "interfaces/IAudioBackend.h"
 
+#include <QFileInfo>
 #include <QLoggingCategory>
 #include <QTimer>
 
+#include "dsp/Loudness.h"
+
 #include <algorithm>
+#include <cmath>
+#include <limits>
 
 Q_LOGGING_CATEGORY(lcAudioEngine, "luma.audio.engine")
 
@@ -29,6 +34,9 @@ AudioEngine::AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibr
     for (int i = 0; i < k_MaxChannelCount; ++i) {
         auto* channel = new AudioChannel(i, m_backend, this);
         connect(channel, &AudioChannel::errorOccurred, this, &AudioEngine::errorOccurred);
+        connect(channel, &AudioChannel::soloChanged, this, &AudioEngine::updateSolo);
+        connect(channel, &AudioChannel::filePathChanged, this,
+                [this, channel]() { applyLoudness(channel); });
         m_channels.append(channel);
     }
     for (int i = 0; i < m_channelCount; ++i) m_channelOrder.append(i);
@@ -39,10 +47,42 @@ AudioEngine::AudioEngine(IAudioBackend* backend, MasterBus* masterBus, TrackLibr
             &AudioEngine::onBackendVoicePosition, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::voiceFinished, this, &AudioEngine::onBackendVoiceFinished,
             Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceVolumeReady, this, &AudioEngine::onBackendVoiceVolume,
+            Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceRampFinished, this,
+            &AudioEngine::onBackendVoiceRampFinished, Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceReady, this, &AudioEngine::onBackendVoiceReady,
+            Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceFailed, this, &AudioEngine::onBackendVoiceFailed,
+            Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceLoadProgress, this,
+            &AudioEngine::onBackendVoiceLoadProgress, Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::preloadFinished, this,
+            &AudioEngine::onBackendPreloadFinished, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::errorOccurred, this, &AudioEngine::errorOccurred,
             Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::limiterReductionReady, m_masterBus,
+            &MasterBus::updateLimiterReduction, Qt::QueuedConnection);
     connect(m_backend, &IAudioBackend::channelBusVuReady, m_masterBus, &MasterBus::updateMasterVu,
             Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::masterLoudnessReady, m_masterBus,
+            &MasterBus::updateShortTermLoudness, Qt::QueuedConnection);
+    connect(
+        m_backend, &IAudioBackend::voiceArmedStartFired, this,
+        [this](int voiceId) {
+            if (AudioChannel* ch = channelForVoice(voiceId)) ch->onArmedStartFired();
+        },
+        Qt::QueuedConnection);
+    m_statusTimer = new QTimer(this);
+    m_statusTimer->setInterval(1000);
+    connect(m_statusTimer, &QTimer::timeout, this, &AudioEngine::refreshAudioStatus);
+    m_statusTimer->start();
+    refreshAudioStatus();
+    connect(m_backend, &IAudioBackend::voiceFinished, this, [this](int voiceId) {
+        if (voiceId == m_previewVoice) stopPreview();
+    });
+    connect(m_trackLibrary, &TrackLibrary::normalizeChanged, this, &AudioEngine::applyLoudnessFor);
+    connect(m_trackLibrary, &TrackLibrary::loudnessChanged, this, &AudioEngine::applyLoudnessFor);
 }
 
 AudioEngine::~AudioEngine() = default;
@@ -81,6 +121,7 @@ void AudioEngine::setChannelCount(int count)
 
     m_channelCount = n;
     normalizeChannelOrder();
+    updateSolo();
     emit channelCountChanged();
     emit channelsChanged();
 }
@@ -206,33 +247,30 @@ bool AudioEngine::warming() const { return m_warming; }
 
 void AudioEngine::warmTrackCache()
 {
-    if (!m_warmTimer) {
-        m_warmTimer = new QTimer(this);
-        m_warmTimer->setInterval(0);
-        connect(m_warmTimer, &QTimer::timeout, this, &AudioEngine::onWarmTick);
+    // Decodifica todas las pistas del proyecto en segundo plano; la interfaz
+    // sigue respondiendo y `warming` indica cuándo termina.
+    const QStringList paths = m_trackLibrary->trackPaths();
+    for (const QString& path : paths) {
+        if (m_warmPending.contains(path)) continue;
+        m_warmPending.insert(path);
+        m_backend->preloadDecode(path);
     }
-    m_warmQueue = m_trackLibrary->trackPaths();
-    if (m_warmQueue.isEmpty()) return;
-
-    if (!m_warming) {
-        m_warming = true;
+    const bool warming = !m_warmPending.isEmpty();
+    if (warming != m_warming) {
+        m_warming = warming;
         emit warmingChanged();
     }
-    m_warmTimer->start();
 }
 
-void AudioEngine::onWarmTick()
+void AudioEngine::onBackendPreloadFinished(const QString& filePath, bool ok)
 {
-    if (m_warmQueue.isEmpty()) {
-        m_warmTimer->stop();
-        if (m_warming) {
-            m_warming = false;
-            emit warmingChanged();
-        }
+    Q_UNUSED(ok)
+    if (!m_warmPending.remove(filePath)) return;
+    if (m_warmPending.isEmpty() && m_warming) {
+        m_warming = false;
         qCInfo(lcAudioEngine) << "decode cache warmed";
-        return;
+        emit warmingChanged();
     }
-    m_backend->preloadDecode(m_warmQueue.takeFirst());
 }
 
 void AudioEngine::stopAll()
@@ -275,7 +313,160 @@ void AudioEngine::onBackendVoiceFinished(int voiceId)
     }
 }
 
+void AudioEngine::onBackendVoiceVolume(int voiceId, float volume)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->updateVolumeFromEngine(volume);
+}
+
+void AudioEngine::onBackendVoiceRampFinished(int voiceId)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onEngineRampFinished();
+}
+
+void AudioEngine::onBackendVoiceReady(int voiceId)
+{
+    AudioChannel* ch = channelForVoice(voiceId);
+    if (!ch) return;
+    ch->onVoiceReady();
+    // La sonoridad se mide al decodificar; se guarda en la biblioteca para no
+    // tener que volver a medirla al abrir el proyecto.
+    const double lufs = m_backend->voiceLoudness(voiceId);
+    if (!std::isnan(lufs)) m_trackLibrary->setLoudness(ch->filePath(), lufs);
+    applyLoudness(ch);
+}
+
+// --- Estado del audio ---
+
+void AudioEngine::refreshAudioStatus()
+{
+    const AudioStreamStatus s = m_backend->streamStatus();
+    if (s.running == m_status.running && s.deviceName == m_status.deviceName &&
+        s.sampleRate == m_status.sampleRate && s.latencyMs == m_status.latencyMs &&
+        s.glitches == m_status.glitches)
+        return;
+    m_status = s;
+    emit audioStatusChanged();
+}
+
+bool AudioEngine::audioRunning() const { return m_status.running; }
+QString AudioEngine::audioDevice() const { return m_status.deviceName; }
+double AudioEngine::sampleRate() const { return m_status.sampleRate; }
+double AudioEngine::latencyMs() const { return m_status.latencyMs; }
+int AudioEngine::glitches() const { return static_cast<int>(m_status.glitches); }
+
+// --- Preescucha ---
+
+bool AudioEngine::previewTrack(const QString& filePath)
+{
+    stopPreview();
+    if (filePath.isEmpty() || !QFileInfo::exists(filePath)) return false;
+    m_previewVoice = m_backend->loadSourceAsync(filePath);
+    if (m_previewVoice == IAudioBackend::k_InvalidVoice) return false;
+    m_backend->setVoiceMute(m_previewVoice, true); // fuera de la salida principal
+    m_backend->setVoicePfl(m_previewVoice, true);  // antes del mute: llega a la AUX
+    m_backend->setVoiceVolume(m_previewVoice, 1.0f);
+    m_backend->playVoice(m_previewVoice, true);
+    m_previewPath = filePath;
+    emit previewChanged();
+    return true;
+}
+
+void AudioEngine::stopPreview()
+{
+    if (m_previewVoice == IAudioBackend::k_InvalidVoice) return;
+    m_backend->releaseSource(m_previewVoice);
+    m_previewVoice = IAudioBackend::k_InvalidVoice;
+    m_previewPath.clear();
+    emit previewChanged();
+}
+
+QString AudioEngine::previewPath() const { return m_previewPath; }
+
+QList<int> AudioEngine::visibleOrder() const { return m_channelOrder; }
+
+// --- Solo ---
+
+bool AudioEngine::anySolo() const { return m_anySolo; }
+
+void AudioEngine::updateSolo()
+{
+    bool any = false;
+    for (int i = 0; i < m_channelCount; ++i) any = any || m_channels.at(i)->solo();
+    for (int i = 0; i < m_channels.size(); ++i) {
+        AudioChannel* ch = m_channels.at(i);
+        ch->setSoloSilenced(any && !ch->solo());
+    }
+    if (any == m_anySolo) return;
+    m_anySolo = any;
+    emit anySoloChanged();
+}
+
+// --- Normalización de sonoridad ---
+
+double AudioEngine::loudnessTarget() const { return m_loudnessTarget; }
+
+void AudioEngine::setPanLaw(int law)
+{
+    law = law == IAudioBackend::PanBalance ? IAudioBackend::PanBalance
+                                           : IAudioBackend::PanConstantPower;
+    m_backend->setPanLaw(law);
+    if (law == m_panLaw) return;
+    m_panLaw = law;
+    emit panLawChanged();
+}
+
+void AudioEngine::setLoudnessTarget(double lufs)
+{
+    const double clamped = std::clamp(lufs, -36.0, -6.0);
+    if (qFuzzyCompare(m_loudnessTarget, clamped)) return;
+    m_loudnessTarget = clamped;
+    for (AudioChannel* ch : std::as_const(m_channels)) applyLoudness(ch);
+    emit loudnessTargetChanged();
+}
+
+float AudioEngine::trimFor(const QString& filePath) const
+{
+    if (filePath.isEmpty() || !m_trackLibrary->normalizeOf(filePath)) return 0.0f;
+    const double lufs = m_trackLibrary->loudnessOf(filePath);
+    if (std::isnan(lufs) || lufs <= dsp::k_LoudnessFloorLufs) return 0.0f;
+    return std::clamp(static_cast<float>(m_loudnessTarget - lufs), k_MaxTrimCutDb,
+                      k_MaxTrimBoostDb);
+}
+
+void AudioEngine::applyLoudness(AudioChannel* channel)
+{
+    if (!channel) return;
+    const QString path = channel->filePath();
+    channel->setLoudness(path.isEmpty() ? std::numeric_limits<double>::quiet_NaN()
+                                        : m_trackLibrary->loudnessOf(path),
+                         trimFor(path));
+}
+
+void AudioEngine::applyLoudnessFor(const QString& filePath)
+{
+    for (AudioChannel* ch : std::as_const(m_channels))
+        if (ch->filePath() == filePath) applyLoudness(ch);
+}
+
+void AudioEngine::onBackendVoiceFailed(int voiceId, const QString& error)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onVoiceFailed(error);
+}
+
+void AudioEngine::onBackendVoiceLoadProgress(int voiceId, float progress)
+{
+    if (AudioChannel* ch = channelForVoice(voiceId)) ch->onVoiceLoadProgress(progress);
+}
+
 // --- Helpers privados ---
+
+AudioChannel* AudioEngine::channelForVoice(int voiceId) const
+{
+    if (voiceId == IAudioBackend::k_InvalidVoice) return nullptr;
+    for (AudioChannel* ch : m_channels)
+        if (ch->voiceId() == voiceId) return ch;
+    return nullptr;
+}
 
 bool AudioEngine::isValidChannel(int id) const { return id >= 0 && id < m_channelCount; }
 

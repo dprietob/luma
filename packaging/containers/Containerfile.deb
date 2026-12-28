@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         dpkg-dev \
         qt6-base-dev \
         qt6-declarative-dev \
+        qt6-serialport-dev \
         qt6-l10n-tools \
         qt6-tools-dev-tools \
         qml6-module-qtqml-models \
@@ -27,6 +28,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         qml6-module-qtquick-controls \
         qml6-module-qtquick-dialogs \
         qml6-module-qtquick-layouts \
+        qml6-module-qtquick-shapes \
         qml6-module-qtquick-templates \
         qml6-module-qtquick-window \
         qml6-module-qttest \
@@ -35,4 +37,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libsndfile1-dev \
         libmpg123-dev \
         libsoundtouch-dev \
+        libsoxr-dev \
+        libasound2-dev \
     && rm -rf /var/lib/apt/lists/*

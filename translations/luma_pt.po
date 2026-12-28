@@ -1,10 +1,11 @@
+#
 msgid ""
 msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
-"X-Language: pt_BR\n"
+"X-Language: pt\n"
 "X-Qt-Contexts: true\n"
 
 #: ../src/engine/AppSettings.cpp:23
@@ -42,11 +43,6 @@ msgctxt "AppSettings|"
 msgid "Reorder channels"
 msgstr "Reordenar canais"
 
-#: ../src/engine/AppSettings.cpp:39
-msgctxt "AppSettings|"
-msgid "Grid mode"
-msgstr "Modo de grelha"
-
 #: ../src/engine/AppSettings.cpp:42
 msgctxt "AppSettings|"
 msgid "Master to minimum"
@@ -61,6 +57,86 @@ msgstr "Pânico"
 msgctxt "AppSettings|"
 msgid "Preferences"
 msgstr "Preferências"
+
+#: ../src/engine/AppSettings.cpp:48
+msgctxt "AppSettings|"
+msgid "Undo"
+msgstr "Desfazer"
+
+#: ../src/engine/AppSettings.cpp:50
+msgctxt "AppSettings|"
+msgid "Redo"
+msgstr "Refazer"
+
+#: ../src/engine/AppSettings.cpp:53
+msgctxt "AppSettings|"
+msgid "Show mode (lock editing)"
+msgstr "Modo espetáculo (bloquear a edição)"
+
+#: ../src/engine/AppSettings.cpp:50
+msgctxt "AppSettings|"
+msgid "Save project"
+msgstr "Guardar projeto"
+
+#: ../src/engine/AppSettings.cpp:52
+msgctxt "AppSettings|"
+msgid "GO (next cue)"
+msgstr "GO (próximo cue)"
+
+#: ../src/engine/AppSettings.cpp:54
+msgctxt "AppSettings|"
+msgid "Back one cue"
+msgstr "Recuar um cue"
+
+#: ../src/engine/AppSettings.cpp:58
+msgctxt "AppSettings|"
+msgid "Select previous channel"
+msgstr "Selecionar o canal anterior"
+
+#: ../src/engine/AppSettings.cpp:61
+msgctxt "AppSettings|"
+msgid "Select next channel"
+msgstr "Selecionar o canal seguinte"
+
+#: ../src/engine/AppSettings.cpp:64
+msgctxt "AppSettings|"
+msgid "Play/pause selected channel"
+msgstr "Reproduzir/pausar o canal selecionado"
+
+#: ../src/engine/AppSettings.cpp:67
+msgctxt "AppSettings|"
+msgid "Stop selected channel"
+msgstr "Parar o canal selecionado"
+
+#: ../src/engine/AppSettings.cpp:70
+msgctxt "AppSettings|"
+msgid "Fade in selected channel"
+msgstr "Fade in do canal selecionado"
+
+#: ../src/engine/AppSettings.cpp:73
+msgctxt "AppSettings|"
+msgid "Fade out selected channel"
+msgstr "Fade out do canal selecionado"
+
+#: ../src/engine/AppSettings.cpp:76
+msgctxt "AppSettings|"
+msgid "Mute selected channel"
+msgstr "Silenciar o canal selecionado"
+
+#: ../src/engine/AppSettings.cpp:79
+msgctxt "AppSettings|"
+msgid "Solo selected channel"
+msgstr "Solo do canal selecionado"
+
+#: ../src/engine/AppSettings.cpp:82
+msgctxt "AppSettings|"
+msgid "Selected channel +1 dB"
+msgstr "Canal selecionado +1 dB"
+
+#: ../src/engine/AppSettings.cpp:85
+msgctxt "AppSettings|"
+msgid "Selected channel −1 dB"
+msgstr "Canal selecionado −1 dB"
 
 #: ../src/engine/AppSettings.cpp:51
 #, qt-format
@@ -80,549 +156,2959 @@ msgctxt "AudioChannel|"
 msgid "Could not load file: %1"
 msgstr "Não foi possível carregar o ficheiro: %1"
 
+#: ../src/engine/AudioDeviceManager.cpp:188
+msgctxt "AudioDeviceManager|"
+msgid "Off (plays through MAIN)"
+msgstr "Desligada (toca por MAIN)"
+
+#: ../src/engine/AudioDeviceManager.cpp:190
+#, qt-format
+msgctxt "AudioDeviceManager|"
+msgid "Main device · %1"
+msgstr "Dispositivo principal · %1"
+
+#: ../src/engine/AudioDeviceManager.cpp:191
+#, qt-format
+msgctxt "AudioDeviceManager|"
+msgid "Second device · %1"
+msgstr "Segundo dispositivo · %1"
+
 #: ../src/engine/AudioEngine.cpp:139
 #, qt-format
 msgctxt "AudioEngine|"
 msgid "Only local files are supported: %1"
 msgstr "Apenas ficheiros locais são suportados: %1"
 
-#: ../src/qml/components/options/AudioOutputDialog.qml:29
-msgctxt "AudioOutputDialog|"
-msgid "Audio output"
-msgstr "Saída de áudio"
+#: ../src/qml2/channels/ChannelGrid.qml:48
+msgctxt "ChannelGrid|"
+msgid "Channels"
+msgstr "Canais"
 
-#: ../src/qml/components/options/AudioOutputDialog.qml:37
-msgctxt "AudioOutputDialog|"
-msgid "Main"
-msgstr "Principal"
-
-#: ../src/qml/components/options/AudioOutputDialog.qml:43
-msgctxt "AudioOutputDialog|"
-msgid "Aux"
-msgstr "Auxiliar"
-
-#: ../src/qml/components/options/AudioOutputDialog.qml:68
-#: ../src/qml/components/options/AudioOutputDialog.qml:75
-msgctxt "AudioOutputDialog|"
-msgid "System default"
-msgstr "Predefinição do sistema"
-
-#: ../src/qml/components/options/ChannelCountDialog.qml:46
-msgctxt "ChannelCountDialog|"
-msgid "Number of channels"
-msgstr "Número de canais"
-
-#: ../src/qml/components/options/ChannelCountDialog.qml:101
-msgctxt "ChannelCountDialog|"
-msgid "Between 1 and 40 · applies to every preset"
-msgstr "Entre 1 e 40 · aplica-se a todos os presets"
-
-#: ../src/qml/components/options/ChannelCountDialog.qml:118
-msgctxt "ChannelCountDialog|"
-msgid "Cancel"
-msgstr "Cancelar"
-
-#: ../src/qml/components/options/ChannelCountDialog.qml:112
-msgctxt "ChannelCountDialog|"
-msgid "Apply"
-msgstr "Aplicar"
-
-#: ../src/qml/components/options/ChannelCountDialog.qml:127
-msgctxt "ChannelCountDialog|"
-msgid "Reduce channels"
-msgstr "Reduzir canais"
-
-#: ../src/qml/components/options/ChannelCountDialog.qml:128
+#: ../src/qml2/channels/ChannelGrid.qml:55
 #, qt-format
-msgctxt "ChannelCountDialog|"
-msgid ""
-"The last %1 channel(s) will be removed and their configuration and track "
-"binding will be lost. Continue?"
-msgstr ""
-"Os últimos %1 canais serão removidos e a sua configuração e vínculo de faixa "
-"serão perdidos. Continuar?"
+msgctxt "ChannelGrid|"
+msgid "%1 of %2 visible"
+msgstr "%1 de %2 visíveis"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:274
+#: ../src/qml2/channels/ChannelGrid.qml:80
+msgctxt "ChannelGrid|"
+msgid "Edit mode"
+msgstr "Modo de edição"
+
+#: ../src/qml2/channels/ChannelGrid.qml:90
+msgctxt "ChannelGrid|"
+msgid "Drag the strips to reorder the channels. The order is saved with the project."
+msgstr "Arraste as faixas para reordenar os canais. A ordem é guardada com o projeto."
+
+#: ../src/qml2/panels/ChannelPanel.qml:22
+msgctxt "ChannelPanel|"
+msgid "Channel settings"
+msgstr "Definições do canal"
+
+#: ../src/qml2/panels/ChannelPanel.qml:45
+msgctxt "ChannelPanel|"
+msgid "No channel selected"
+msgstr "Nenhum canal selecionado"
+
+#: ../src/qml2/panels/ChannelPanel.qml:53
+#, qt-format
+msgctxt "ChannelPanel|"
+msgid "Channel %1"
+msgstr "Canal %1"
+
+#: ../src/qml2/panels/ChannelPanel.qml:62
+msgctxt "ChannelPanel|"
+msgid "Close panel"
+msgstr "Fechar painel"
+
+#: ../src/qml2/panels/ChannelPanel.qml:71
+msgctxt "ChannelPanel|"
+msgid "Channel"
+msgstr "Canal"
+
+#: ../src/qml2/panels/ChannelPanel.qml:71
+msgctxt "ChannelPanel|"
+msgid "Effects"
+msgstr "Efeitos"
+
+#: ../src/qml2/panels/ChannelPanel.qml:71
+msgctxt "ChannelPanel|"
+msgid "EQ"
+msgstr "EQ"
+
+#: ../src/qml2/panels/ChannelPanel.qml:71
+msgctxt "ChannelPanel|"
+msgid "Region"
+msgstr "Região"
+
+#: ../src/qml2/panels/ChannelPanel.qml:97
+msgctxt "ChannelPanel|"
+msgid "Show mode: settings are locked"
+msgstr "Modo espetáculo: definições bloqueadas"
+
+#: ../src/qml2/panels/ChannelPanel.qml:86
+msgctxt "ChannelPanel|"
+msgid "Select a channel to see its settings."
+msgstr "Selecione um canal para ver as suas definições."
+
+#: ../src/qml2/panels/ChannelSettings.qml:12
+msgctxt "ChannelSettings|"
+msgid "Track"
+msgstr "Faixa"
+
+#: ../src/qml2/panels/ChannelSettings.qml:24
+msgctxt "ChannelSettings|"
+msgid "No track"
+msgstr "Sem faixa"
+
+#: ../src/qml2/panels/ChannelSettings.qml:35
+#, qt-format
+msgctxt "ChannelSettings|"
+msgid "%1 LUFS"
+msgstr "%1 LUFS"
+
+#: ../src/qml2/panels/ChannelSettings.qml:46
+msgctxt "ChannelSettings|"
+msgid "Change…"
+msgstr "Alterar…"
+
+#: ../src/qml2/panels/ChannelSettings.qml:46
+msgctxt "ChannelSettings|"
+msgid "Choose file"
+msgstr "Escolher arquivo"
+
+#: ../src/qml2/panels/ChannelSettings.qml:53
+msgctxt "ChannelSettings|"
+msgid "Unbind"
+msgstr "Desassociar"
+
+#: ../src/qml2/panels/ChannelSettings.qml:61
+msgctxt "ChannelSettings|"
+msgid "Output"
+msgstr "Saída"
+
+#: ../src/qml2/panels/ChannelSettings.qml:70
+msgctxt "ChannelSettings|"
+msgid "No destination now: plays through MAIN."
+msgstr "Sem destino agora: toca por MAIN."
+
+#: ../src/qml2/panels/ChannelSettings.qml:74
+msgctxt "ChannelSettings|"
+msgid "Channel output"
+msgstr "Saída do canal"
+
+#: ../src/qml2/panels/ChannelSettings.qml:75
+#, qt-format
+msgctxt "ChannelSettings|"
+msgid "%1 (→ MAIN)"
+msgstr "%1 (→ MAIN)"
+
+#: ../src/qml2/panels/ChannelSettings.qml:75 ../src/qml2/panels/ChannelSettings.qml:78
+msgctxt "ChannelSettings|"
+msgid "Loop"
+msgstr "Repetição"
+
+#: ../src/qml2/panels/ChannelSettings.qml:84
+msgctxt "ChannelSettings|"
+msgid "Pan"
+msgstr "Panorâmica"
+
+#: ../src/qml2/panels/ChannelSettings.qml:90
+msgctxt "ChannelSettings|"
+msgid "Center"
+msgstr "Centro"
+
+#: ../src/qml2/panels/ChannelSettings.qml:90
+#, qt-format
+msgctxt "ChannelSettings|"
+msgid "L %1"
+msgstr "E %1"
+
+#: ../src/qml2/panels/ChannelSettings.qml:90
+#, qt-format
+msgctxt "ChannelSettings|"
+msgid "R %1"
+msgstr "D %1"
+
+#: ../src/qml2/panels/ChannelSettings.qml:95
+msgctxt "ChannelSettings|"
+msgid "Fades"
+msgstr "Fades"
+
+#: ../src/qml2/panels/ChannelSettings.qml:99
+msgctxt "ChannelSettings|"
+msgid "Duration"
+msgstr "Duração"
+
+#: ../src/qml2/panels/ChannelSettings.qml:106
+msgctxt "ChannelSettings|"
+msgid "Fade duration in seconds"
+msgstr "Duração do fade em segundos"
+
+#: ../src/qml2/panels/ChannelSettings.qml:117
+msgctxt "ChannelSettings|"
+msgid "Fade in to"
+msgstr "Fade in até"
+
+#: ../src/qml2/panels/ChannelSettings.qml:118
+msgctxt "ChannelSettings|"
+msgid "Level the fade in reaches."
+msgstr "Nível que o fade in atinge."
+
+#: ../src/qml2/panels/ChannelSettings.qml:125
+msgctxt "ChannelSettings|"
+msgid "Fade in target in dB"
+msgstr "Nível final do fade in em dB"
+
+#: ../src/qml2/panels/ChannelSettings.qml:131
+msgctxt "ChannelSettings|"
+msgid "Fade out to"
+msgstr "Fade out até"
+
+#: ../src/qml2/panels/ChannelSettings.qml:132
+msgctxt "ChannelSettings|"
+msgid "At −∞ the channel stops when the fade ends."
+msgstr "Em −∞ o canal para quando o fade termina."
+
+#: ../src/qml2/panels/ChannelSettings.qml:139
+msgctxt "ChannelSettings|"
+msgid "Fade out target in dB"
+msgstr "Nível final do fade out em dB"
+
+#: ../src/qml2/panels/ChannelSettings.qml:146
+#, qt-format
+msgctxt "ChannelSettings|"
+msgid "Bind file to channel %1"
+msgstr "Vincular ficheiro ao canal %1"
+
+#: ../src/qml2/panels/ChannelSettings.qml:148
+msgctxt "ChannelSettings|"
+msgid "Audio (*.wav *.mp3 *.ogg *.flac)"
+msgstr "Áudio (*.wav *.mp3 *.ogg *.flac)"
+
+#: ../src/qml2/panels/ChannelSettings.qml:148
+msgctxt "ChannelSettings|"
+msgid "All files (*)"
+msgstr "Todos os ficheiros (*)"
+
+#: ../src/qml2/channels/ChannelStrip.qml:36
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Channel %1"
+msgstr "Canal %1"
+
+#: ../src/qml2/channels/ChannelStrip.qml:54
+msgctxt "ChannelStrip|"
+msgid "Error"
+msgstr "Erro"
+
+#: ../src/qml2/channels/ChannelStrip.qml:60
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Loading %1 %"
+msgstr "A carregar %1 %"
+
+#: ../src/qml2/channels/ChannelStrip.qml:66
+msgctxt "ChannelStrip|"
+msgid "Empty"
+msgstr "Vazia"
+
+#: ../src/qml2/channels/ChannelStrip.qml:72 ../src/qml2/channels/ChannelStrip.qml:437
+msgctxt "ChannelStrip|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/qml2/channels/ChannelStrip.qml:72 ../src/qml2/channels/ChannelStrip.qml:454
+msgctxt "ChannelStrip|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/qml2/channels/ChannelStrip.qml:78
+msgctxt "ChannelStrip|"
+msgid "Playing"
+msgstr "A tocar"
+
+#: ../src/qml2/channels/ChannelStrip.qml:84
+msgctxt "ChannelStrip|"
+msgid "Paused"
+msgstr "Em pausa"
+
+#: ../src/qml2/channels/ChannelStrip.qml:89
+msgctxt "ChannelStrip|"
+msgid "Ready"
+msgstr "Pronta"
+
+#: ../src/qml2/channels/ChannelStrip.qml:160
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Output %1 has no destination now: it plays through MAIN"
+msgstr "A saída %1 não tem destino agora: toca por MAIN"
+
+#: ../src/qml2/channels/ChannelStrip.qml:160
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Output: %1 (click to change)"
+msgstr "Saída: %1 (clique para mudar)"
+
+#: ../src/qml2/channels/ChannelStrip.qml:168
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "%1 (→ MAIN)"
+msgstr "%1 (→ MAIN)"
+
+#: ../src/qml2/channels/ChannelStrip.qml:593
+msgctxt "ChannelStrip|"
+msgid "Loop"
+msgstr "Repetição"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop on · click to turn it off"
+msgstr "Repetição ativa · clique para desativar"
+
+#: ../src/qml2/channels/ChannelStrip.qml:165
+msgctxt "ChannelStrip|"
+msgid "Loop off · click to turn it on"
+msgstr "Repetição desativada · clique para ativar"
+
+#: ../src/qml2/channels/ChannelStrip.qml:169
+msgctxt "ChannelStrip|"
+msgid "EQ"
+msgstr "EQ"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer modified · click to edit it"
+msgstr "Equalizador modificado · clique para editar"
+
+#: ../src/qml2/channels/ChannelStrip.qml:171
+msgctxt "ChannelStrip|"
+msgid "Equalizer flat · click to edit it"
+msgstr "Equalizador plano · clique para editar"
+
+#: ../src/qml2/channels/ChannelStrip.qml:175
+msgctxt "ChannelStrip|"
+msgid "FX"
+msgstr "FX"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "Effects on · click to edit them"
+msgstr "Efeitos ativos · clique para editar"
+
+#: ../src/qml2/channels/ChannelStrip.qml:177
+msgctxt "ChannelStrip|"
+msgid "No effects · click to add one"
+msgstr "Sem efeitos · clique para adicionar um"
+
+#: ../src/qml2/channels/ChannelStrip.qml:162
+msgctxt "ChannelStrip|"
+msgid "Channel name"
+msgstr "Nome do canal"
+
+#: ../src/qml2/channels/ChannelStrip.qml:203
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Decoding · %1 %"
+msgstr "A descodificar · %1 %"
+
+#: ../src/qml2/channels/ChannelStrip.qml:205
+msgctxt "ChannelStrip|"
+msgid "File not found"
+msgstr "Arquivo não encontrado"
+
+#: ../src/qml2/channels/ChannelStrip.qml:207
+msgctxt "ChannelStrip|"
+msgid "Drag a track here"
+msgstr "Arraste uma faixa para aqui"
+
+#: ../src/qml2/channels/ChannelStrip.qml:242
+msgctxt "ChannelStrip|"
+msgid "Relocate file…"
+msgstr "Relocalizar arquivo…"
+
+#: ../src/qml2/channels/ChannelStrip.qml:242
+msgctxt "ChannelStrip|"
+msgid "Choose file"
+msgstr "Escolher arquivo"
+
+#: ../src/qml2/channels/ChannelStrip.qml:272
+msgctxt "ChannelStrip|"
+msgid "Waveform: click to jump, drag to mark the region"
+msgstr "Forma de onda: clique para saltar, arraste para marcar a região"
+
+#: ../src/qml2/channels/ChannelStrip.qml:287
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Remaining %1"
+msgstr "Restam %1"
+
+#: ../src/qml2/channels/ChannelStrip.qml:290
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "%1 of %2"
+msgstr "%1 de %2"
+
+#: ../src/qml2/channels/ChannelStrip.qml:308
+msgctxt "ChannelStrip|"
+msgid "Mute"
+msgstr "Silenciar"
+
+#: ../src/qml2/channels/ChannelStrip.qml:307
+msgctxt "ChannelStrip|"
+msgid "Mute: silences this channel"
+msgstr "Mute: silencia este canal"
+
+#: ../src/qml2/channels/ChannelStrip.qml:319
+msgctxt "ChannelStrip|"
+msgid "Solo"
+msgstr "Solo"
+
+#: ../src/qml2/channels/ChannelStrip.qml:321
+msgctxt "ChannelStrip|"
+msgid "Solo: only soloed channels play on the main output"
+msgstr "Solo: na saída principal só tocam os canais em solo"
+
+#: ../src/qml2/channels/ChannelStrip.qml:331
+msgctxt "ChannelStrip|"
+msgid "Pre-fader listen"
+msgstr "Pré-escuta (PFL)"
+
+#: ../src/qml2/channels/ChannelStrip.qml:336
+msgctxt "ChannelStrip|"
+msgid "PFL: listen to this channel on the auxiliary output (headphones), before the fader"
+msgstr "PFL: ouvir este canal na saída auxiliar (auscultadores), antes do fader"
+
+#: ../src/qml2/channels/ChannelStrip.qml:365
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "Volume of %1"
+msgstr "Volume de %1"
+
+#: ../src/qml2/channels/ChannelStrip.qml:420
+msgctxt "ChannelStrip|"
+msgid "CLIP"
+msgstr "CLIP"
+
+#: ../src/qml2/channels/ChannelStrip.qml:475
+#, qt-format
+msgctxt "ChannelStrip|"
+msgid "%1 s · %2"
+msgstr "%1 s · %2"
+
+#: ../src/qml2/channels/ChannelStrip.qml:476
+msgctxt "ChannelStrip|"
+msgid "Fade duration and curve"
+msgstr "Duração e curva do fade"
+
+#: ../src/qml2/channels/ChannelStrip.qml:492
+msgctxt "ChannelStrip|"
+msgid "Pause"
+msgstr "Pausa"
+
+#: ../src/qml2/channels/ChannelStrip.qml:492
+msgctxt "ChannelStrip|"
+msgid "Play"
+msgstr "Reproduzir"
+
+#: ../src/qml2/channels/ChannelStrip.qml:513
+msgctxt "ChannelStrip|"
+msgid "Stop"
+msgstr "Parar"
+
 #, qt-format
 msgctxt "ChannelStrip|"
 msgid "Channel %1 color"
 msgstr "Cor do canal %1"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:299
 #, qt-format
 msgctxt "ChannelStrip|"
 msgid "Bind file to channel %1"
 msgstr "Vincular ficheiro ao canal %1"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:301
 msgctxt "ChannelStrip|"
 msgid "Audio (*.wav *.mp3 *.ogg *.flac)"
-msgstr ""
+msgstr "Áudio (*.wav *.mp3 *.ogg *.flac)"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:301
 msgctxt "ChannelStrip|"
 msgid "All files (*)"
 msgstr "Todos os ficheiros (*)"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:308
 msgctxt "ChannelStrip|"
 msgid "Bind track…"
 msgstr "Vincular faixa…"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:312
 msgctxt "ChannelStrip|"
 msgid "Unbind channel"
 msgstr "Desvincular canal"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:318
+#: ../src/qml2/channels/ChannelStrip.qml:572
+msgctxt "ChannelStrip|"
+msgid "Rename"
+msgstr "Renomear"
+
 msgctxt "ChannelStrip|"
 msgid "Set color…"
 msgstr "Definir cor…"
 
-#: ../src/qml/components/channels/ChannelStrip.qml:322
 msgctxt "ChannelStrip|"
 msgid "Reset color"
 msgstr "Repor cor"
 
-#: ../src/qml/components/atomic/ConfirmDialog.qml:64
-msgctxt "ConfirmDialog|"
-msgid "No"
-msgstr "Não"
+#: ../src/qml2/channels/ChannelStrip.qml:585
+msgctxt "ChannelStrip|"
+msgid "Effects…"
+msgstr "Efeitos…"
 
-#: ../src/qml/components/atomic/ConfirmDialog.qml:70
-msgctxt "ConfirmDialog|"
-msgid "Yes"
-msgstr "Sim"
+#: ../src/qml2/channels/ChannelStrip.qml:589
+msgctxt "ChannelStrip|"
+msgid "Region…"
+msgstr "Região…"
 
-#: ../src/qml/components/channels/EqDialog.qml:36
+#: ../src/qml2/channels/ChannelStrip.qml:593
+msgctxt "ChannelStrip|"
+msgid "Stop looping"
+msgstr "Parar repetição"
+
+#: ../src/engine/control/ControlCommands.cpp:285
+msgctxt "ControlCommands|"
+msgid "Rename preset"
+msgstr "Renomear preset"
+
+#: ../src/engine/control/ControlCommands.cpp:295 ../src/engine/control/ControlCommands.cpp:305
+msgctxt "ControlCommands|"
+msgid "Preset color"
+msgstr "Cor do preset"
+
+#: ../src/engine/control/ControlCommands.cpp:370
+msgctxt "ControlCommands|"
+msgid "Add cue"
+msgstr "Adicionar cue"
+
+#: ../src/engine/control/ControlCommands.cpp:379
+msgctxt "ControlCommands|"
+msgid "Edit cue"
+msgstr "Editar cue"
+
+#: ../src/engine/control/ControlCommands.cpp:384
+msgctxt "ControlCommands|"
+msgid "Remove cue"
+msgstr "Remover cue"
+
+#: ../src/engine/control/ControlCommands.cpp:389
+msgctxt "ControlCommands|"
+msgid "Move cue"
+msgstr "Mover cue"
+
+#: ../src/engine/control/ControlCommands.cpp:425
+msgctxt "ControlCommands|"
+msgid "New flow"
+msgstr "Novo flow"
+
+#: ../src/engine/control/ControlCommands.cpp:434
+msgctxt "ControlCommands|"
+msgid "Edit flow"
+msgstr "Editar flow"
+
+#: ../src/engine/control/ControlCommands.cpp:442
+msgctxt "ControlCommands|"
+msgid "Rename flow"
+msgstr "Renomear flow"
+
+#: ../src/engine/control/ControlCommands.cpp:450
+msgctxt "ControlCommands|"
+msgid "Remove flow"
+msgstr "Eliminar flow"
+
+#: ../src/engine/control/ControlCommands.cpp:479
+msgctxt "ControlCommands|"
+msgid "Rename channel"
+msgstr "Renomear canal"
+
+#: ../src/engine/control/ControlCommands.cpp:485 ../src/engine/control/ControlCommands.cpp:490
+msgctxt "ControlCommands|"
+msgid "Channel color"
+msgstr "Cor do canal"
+
+#: ../src/engine/control/ControlCommands.cpp:496
+msgctxt "ControlCommands|"
+msgid "Loop"
+msgstr "Repetição"
+
+#: ../src/engine/control/ControlCommands.cpp:501
+msgctxt "ControlCommands|"
+msgid "AUX output"
+msgstr "Saída AUX"
+
+#: ../src/engine/control/ControlCommands.cpp:582
+msgctxt "ControlCommands|"
+msgid "Channel output"
+msgstr "Saída do canal"
+
+#: ../src/engine/control/ControlCommands.cpp:507
+msgctxt "ControlCommands|"
+msgid "Fade time"
+msgstr "Tempo de transição"
+
+#: ../src/engine/control/ControlCommands.cpp:512
+msgctxt "ControlCommands|"
+msgid "Fade curve"
+msgstr "Curva de transição"
+
+#: ../src/engine/control/ControlCommands.cpp:518
+msgctxt "ControlCommands|"
+msgid "Fade-in level"
+msgstr "Nível de fade in"
+
+#: ../src/engine/control/ControlCommands.cpp:524
+msgctxt "ControlCommands|"
+msgid "Fade-out level"
+msgstr "Nível de fade out"
+
+#: ../src/engine/control/ControlCommands.cpp:557
+msgctxt "ControlCommands|"
+msgid "Effect"
+msgstr "Efeito"
+
+#: ../src/engine/control/ControlCommands.cpp:567
+msgctxt "ControlCommands|"
+msgid "Equalizer"
+msgstr "Equalizador"
+
+#: ../src/engine/control/ControlCommands.cpp:596
+msgctxt "ControlCommands|"
+msgid "Effect order"
+msgstr "Ordem dos efeitos"
+
+#: ../src/engine/control/ControlCommands.cpp:585
+msgctxt "ControlCommands|"
+msgid "Reset effect"
+msgstr "Repor efeito"
+
+#: ../src/engine/control/ControlCommands.cpp:614 ../src/engine/control/ControlCommands.cpp:628
+msgctxt "ControlCommands|"
+msgid "Region start"
+msgstr "Início da região"
+
+#: ../src/engine/control/ControlCommands.cpp:621 ../src/engine/control/ControlCommands.cpp:634
+msgctxt "ControlCommands|"
+msgid "Region end"
+msgstr "Fim da região"
+
+#: ../src/engine/control/ControlCommands.cpp:640
+msgctxt "ControlCommands|"
+msgid "Reset region"
+msgstr "Repor região"
+
+#: ../src/engine/control/ControlCommands.cpp:646
+msgctxt "ControlCommands|"
+msgid "Region"
+msgstr "Região"
+
+#: ../src/engine/control/ControlCommands.cpp:659
+msgctxt "ControlCommands|"
+msgid "Assign track"
+msgstr "Atribuir faixa"
+
+#: ../src/engine/control/ControlCommands.cpp:683
+msgctxt "ControlCommands|"
+msgid "Remove track from channel"
+msgstr "Remover faixa do canal"
+
+#: ../src/engine/control/ControlCommands.cpp:694
+msgctxt "ControlCommands|"
+msgid "Normalize loudness"
+msgstr "Normalizar loudness"
+
+#: ../src/engine/control/ControlCommands.cpp:732
+msgctxt "ControlCommands|"
+msgid "Track tags"
+msgstr "Etiquetas da faixa"
+
+#: ../src/engine/control/ControlCommands.cpp:733
+msgctxt "ControlCommands|"
+msgid "Reorder channels"
+msgstr "Reordenar canais"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:242
+msgctxt "ControlSurfaceManager|"
+msgid "Off"
+msgstr "Desligada"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:243
+msgctxt "ControlSurfaceManager|"
+msgid "Looking for the control surface…"
+msgstr "A procurar a mesa de controlo…"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:244
 #, qt-format
-msgctxt "EqDialog|"
-msgid "Equalizer — %1"
-msgstr "Equalizador — %1"
+msgctxt "ControlSurfaceManager|"
+msgid "Port %1 open, waiting for the surface to say hello"
+msgstr "Porta %1 aberta, à espera do cumprimento da mesa"
 
-#: ../src/qml/components/channels/FadeButtons.qml:35
-msgctxt "FadeButtons|"
-msgid "Fade duration (s)"
-msgstr "Duração do fade (s)"
+#: ../src/engine/control/ControlSurfaceManager.cpp:246
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Connected on %1 · protocol %2 · %n strip(s)"
+msgid_plural "Connected on %1 · protocol %2 · %n strip(s)"
+msgstr[0] "Ligada em %1 · protocolo %2 · %n canal"
+msgstr[1] "Ligada em %1 · protocolo %2 · %n canais"
 
-#: ../src/qml/style/FadeModes.qml:7
+#: ../src/engine/control/ControlSurfaceManager.cpp:249
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "The surface on %1 is not responding"
+msgstr "A mesa em %1 não responde"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:251
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "The surface on %1 uses another protocol version: update its firmware"
+msgstr "A mesa em %1 usa outra versão do protocolo: atualize o firmware"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:370
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Fader %1"
+msgstr "Fader %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:372
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Pan dial %1"
+msgstr "Botão de panorâmica %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:373
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "M %1"
+msgstr "M %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:374
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "S %1"
+msgstr "S %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:375
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "PFL %1"
+msgstr "PFL %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:376
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "PLAY %1"
+msgstr "PLAY %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:377
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "STOP %1"
+msgstr "STOP %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:378
+msgctxt "ControlSurfaceManager|"
+msgid "Master fader"
+msgstr "Fader master"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:379
+msgctxt "ControlSurfaceManager|"
+msgid "SET −"
+msgstr "SET −"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:380
+msgctxt "ControlSurfaceManager|"
+msgid "SET +"
+msgstr "SET +"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:381
+msgctxt "ControlSurfaceManager|"
+msgid "FUNCTION"
+msgstr "FUNÇÃO"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:382
+msgctxt "ControlSurfaceManager|"
+msgid "PST −"
+msgstr "PST −"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:383
+msgctxt "ControlSurfaceManager|"
+msgid "PST +"
+msgstr "PST +"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:384
+msgctxt "ControlSurfaceManager|"
+msgid "BACK"
+msgstr "BACK"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:385
+msgctxt "ControlSurfaceManager|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:386
+msgctxt "ControlSurfaceManager|"
+msgid "GO pedal"
+msgstr "Pedal de GO"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:387
+msgctxt "ControlSurfaceManager|"
+msgid "PANIC"
+msgstr "PÂNICO"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:405
+msgctxt "ControlSurfaceManager|"
+msgid "General"
+msgstr "Geral"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:408
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Strip %1"
+msgstr "Canal %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:579 ../src/engine/control/ControlSurfaceManager.cpp:677
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "%1 → %2"
+msgstr "%1 → %2"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:686 ../src/engine/control/ControlSurfaceManager.cpp:688
+msgctxt "ControlSurfaceManager|"
+msgid "pressed"
+msgstr "premido"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:686 ../src/engine/control/ControlSurfaceManager.cpp:688
+msgctxt "ControlSurfaceManager|"
+msgid "released"
+msgstr "solto"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:776
+msgctxt "ControlSurfaceManager|"
+msgid "Hold FUNCTION to leave show mode"
+msgstr "Mantenha FUNÇÃO para sair do modo espetáculo"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:780
+msgctxt "ControlSurfaceManager|"
+msgid "No more presets"
+msgstr "Não há mais presets"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:781
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Hold: P%1 %2"
+msgstr "Mantenha: P%1 %2"
+
+#: ../src/qml2/cues/CueEditDialog.qml:28
+#, qt-format
+msgctxt "CueEditDialog|"
+msgid "Cue %1"
+msgstr "Cue %1"
+
+#: ../src/qml2/cues/CueEditDialog.qml:29
+msgctxt "CueEditDialog|"
+msgid "Done"
+msgstr "Concluído"
+
+#: ../src/qml2/cues/CueEditDialog.qml:42
+msgctxt "CueEditDialog|"
+msgid "Name"
+msgstr "Nome"
+
+#: ../src/qml2/cues/CueEditDialog.qml:48
+msgctxt "CueEditDialog|"
+msgid "Cue name"
+msgstr "Nome do cue"
+
+#: ../src/qml2/cues/CueEditDialog.qml:53 ../src/qml2/cues/CueEditDialog.qml:58
+msgctxt "CueEditDialog|"
+msgid "Action"
+msgstr "Ação"
+
+#: ../src/qml2/cues/CueEditDialog.qml:65
+msgctxt "CueEditDialog|"
+msgid "Preset"
+msgstr "Preset"
+
+#: ../src/qml2/cues/CueEditDialog.qml:65
+msgctxt "CueEditDialog|"
+msgid "Flow"
+msgstr "Flow"
+
+#: ../src/qml2/cues/CueEditDialog.qml:71
+msgctxt "CueEditDialog|"
+msgid "Target"
+msgstr "Destino"
+
+#: ../src/qml2/cues/CueEditDialog.qml:114
+msgctxt "CueEditDialog|"
+msgid "Channels"
+msgstr "Canais"
+
+#: ../src/qml2/cues/CueEditDialog.qml:136
+#, qt-format
+msgctxt "CueEditDialog|"
+msgid "Channel %1 · %2"
+msgstr "Canal %1 · %2"
+
+#: ../src/qml2/cues/CueEditDialog.qml:136 ../src/qml2/cues/CueEditDialog.qml:151
+#, qt-format
+msgctxt "CueEditDialog|"
+msgid "Channel %1"
+msgstr "Canal %1"
+
+#: ../src/qml2/cues/CueEditDialog.qml:161
+msgctxt "CueEditDialog|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/qml2/cues/CueEditDialog.qml:167
+msgctxt "CueEditDialog|"
+msgid "Fade everything out instead of cutting"
+msgstr "Fundir tudo em vez de cortar"
+
+#: ../src/qml2/cues/CueEditDialog.qml:173
+msgctxt "CueEditDialog|"
+msgid "Set level"
+msgstr "Definir nível"
+
+#: ../src/qml2/cues/CueEditDialog.qml:179
+msgctxt "CueEditDialog|"
+msgid "Set the channel level before playing"
+msgstr "Definir o nível do canal antes de reproduzir"
+
+#: ../src/qml2/cues/CueEditDialog.qml:94
+msgctxt "CueEditDialog|"
+msgid "Level"
+msgstr "Nível"
+
+#: ../src/qml2/cues/CueEditDialog.qml:103
+msgctxt "CueEditDialog|"
+msgid "Target level in dB"
+msgstr "Nível final em dB"
+
+#: ../src/qml2/cues/CueEditDialog.qml:200
+msgctxt "CueEditDialog|"
+msgid "The channel starts from silence and rises to this level, even if it was already playing."
+msgstr "O canal parte do silêncio e sobe até este nível, mesmo que já estivesse a tocar."
+
+#: ../src/qml2/cues/CueEditDialog.qml:200
+msgctxt "CueEditDialog|"
+msgid "The channel is set to this level before it plays and stays there."
+msgstr "O canal é posto neste nível antes de tocar e fica aí."
+
+#: ../src/qml2/cues/CueEditDialog.qml:108
+msgctxt "CueEditDialog|"
+msgid "Fade time"
+msgstr "Tempo de transição"
+
+#: ../src/qml2/cues/CueEditDialog.qml:117
+msgctxt "CueEditDialog|"
+msgid "Fade time in seconds"
+msgstr "Tempo de fade em segundos"
+
+#: ../src/qml2/cues/CueEditDialog.qml:224
+msgctxt "CueEditDialog|"
+msgid "Curve"
+msgstr "Curva"
+
+#: ../src/qml2/cues/CueEditDialog.qml:121
+msgctxt "CueEditDialog|"
+msgid "Wait before"
+msgstr "Espera prévia"
+
+#: ../src/qml2/cues/CueEditDialog.qml:129
+msgctxt "CueEditDialog|"
+msgid "Wait before in seconds"
+msgstr "Espera prévia em segundos"
+
+#: ../src/qml2/cues/CueEditDialog.qml:133
+msgctxt "CueEditDialog|"
+msgid "Then"
+msgstr "Depois"
+
+#: ../src/qml2/cues/CueEditDialog.qml:138
+msgctxt "CueEditDialog|"
+msgid "What happens next"
+msgstr "O que acontece a seguir"
+
+#: ../src/qml2/cues/CueEditDialog.qml:151
+msgctxt "CueEditDialog|"
+msgid "The next cue fires at the same time as this one (after its wait)."
+msgstr "O próximo cue dispara ao mesmo tempo que este (após a sua espera)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:154
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when this track ends (right away if the channel loops)."
+msgstr "O próximo cue dispara quando esta faixa acaba (de imediato se o canal estiver em repetição)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:156
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when this track ends (when the fade ends if the channel loops)."
+msgstr "O próximo cue dispara quando esta faixa acaba (no fim do fade se o canal estiver em repetição)."
+
+#: ../src/qml2/cues/CueEditDialog.qml:159
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when the fade ends."
+msgstr "O próximo cue dispara quando o fade termina."
+
+#: ../src/qml2/cues/CueEditDialog.qml:161
+msgctxt "CueEditDialog|"
+msgid "The next cue fires when the flow ends."
+msgstr "O próximo cue dispara quando o flow termina."
+
+#: ../src/qml2/cues/CueEditDialog.qml:163
+msgctxt "CueEditDialog|"
+msgid "This action is instantaneous: the next cue fires right away."
+msgstr "Esta ação é instantânea: o próximo cue dispara de imediato."
+
+#: ../src/qml2/cues/CueEditDialog.qml:255
+msgctxt "CueEditDialog|"
+msgid "Notes"
+msgstr "Notas"
+
+#: ../src/qml2/cues/CueEditDialog.qml:270
+msgctxt "CueEditDialog|"
+msgid "Cue line, what to watch for…"
+msgstr "Deixa, o que observar…"
+
+#: ../src/qml2/cues/CueEditDialog.qml:276
+msgctxt "CueEditDialog|"
+msgid "Cue notes"
+msgstr "Notas do cue"
+
+#: ../src/qml2/cues/CueEditDialog.qml:150
+msgctxt "CueEditDialog|"
+msgid "Delete cue"
+msgstr "Apagar cue"
+
+#: ../src/engine/cues/CueList.cpp:163
+#, qt-format
+msgctxt "CueList|"
+msgid "Cue %1"
+msgstr "Cue %1"
+
+#: ../src/engine/cues/CueSheet.cpp:59
+msgctxt "CueList|"
+msgid "Play"
+msgstr "Reproduzir"
+
+#: ../src/engine/cues/CueSheet.cpp:59
+msgctxt "CueList|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/engine/cues/CueSheet.cpp:60
+msgctxt "CueList|"
+msgid "Fade to"
+msgstr "Transição para"
+
+#: ../src/engine/cues/CueSheet.cpp:60
+msgctxt "CueList|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/engine/cues/CueSheet.cpp:61
+msgctxt "CueList|"
+msgid "Stop"
+msgstr "Parar"
+
+#: ../src/engine/cues/CueSheet.cpp:61
+msgctxt "CueList|"
+msgid "Pause"
+msgstr "Pausa"
+
+#: ../src/engine/cues/CueSheet.cpp:62
+msgctxt "CueList|"
+msgid "Preset"
+msgstr "Preset"
+
+#: ../src/engine/cues/CueSheet.cpp:62
+msgctxt "CueList|"
+msgid "Flow"
+msgstr "Flow"
+
+#: ../src/engine/cues/CueSheet.cpp:63
+msgctxt "CueList|"
+msgid "Stop all"
+msgstr "Parar tudo"
+
+#: ../src/engine/cues/CueSheet.cpp:69
+#, qt-format
+msgctxt "CueList|"
+msgid "P%1"
+msgstr "P%1"
+
+#: ../src/engine/cues/CueSheet.cpp:73
+msgctxt "CueList|"
+msgid "No flow"
+msgstr "Sem flow"
+
+#: ../src/engine/cues/CueSheet.cpp:83
+msgctxt "CueList|"
+msgid "All channels"
+msgstr "Todos os canais"
+
+#: ../src/engine/cues/CueSheet.cpp:88
+#, qt-format
+msgctxt "CueList|"
+msgid "Channel %1"
+msgstr "Canal %1"
+
+#: ../src/engine/cues/CueSheet.cpp:104
+msgctxt "CueList|"
+msgid "Linear"
+msgstr "Linear"
+
+#: ../src/engine/cues/CueSheet.cpp:104
+msgctxt "CueList|"
+msgid "Ease"
+msgstr "Suave"
+
+#: ../src/engine/cues/CueSheet.cpp:105
+msgctxt "CueList|"
+msgid "Ease In"
+msgstr "Entrada suave"
+
+#: ../src/engine/cues/CueSheet.cpp:105
+msgctxt "CueList|"
+msgid "Ease Out"
+msgstr "Saída suave"
+
+#: ../src/engine/cues/CueSheet.cpp:106
+msgctxt "CueList|"
+msgid "Ease In-Out"
+msgstr "Entrada-saída suave"
+
+#: ../src/engine/cues/CueSheet.cpp:106
+msgctxt "CueList|"
+msgid "Cubic Bezier"
+msgstr "Bézier cúbica"
+
+#: ../src/engine/cues/CueSheet.cpp:108
+msgctxt "CueList|"
+msgid "Auto-continue"
+msgstr "Continuar logo"
+
+#: ../src/engine/cues/CueSheet.cpp:109
+msgctxt "CueList|"
+msgid "Auto-follow"
+msgstr "Continuar ao terminar"
+
+#: ../src/engine/cues/CueSheet.cpp:110
+msgctxt "CueList|"
+msgid "Wait for GO"
+msgstr "Esperar GO"
+
+#: ../src/engine/cues/CueSheet.cpp:121 ../src/engine/cues/CueSheet.cpp:170
+msgctxt "CueList|"
+msgid "#"
+msgstr "#"
+
+#: ../src/engine/cues/CueSheet.cpp:121 ../src/engine/cues/CueSheet.cpp:170
+msgctxt "CueList|"
+msgid "Name"
+msgstr "Nome"
+
+#: ../src/engine/cues/CueSheet.cpp:121 ../src/engine/cues/CueSheet.cpp:170
+msgctxt "CueList|"
+msgid "Action"
+msgstr "Ação"
+
+#: ../src/engine/cues/CueSheet.cpp:121
+msgctxt "CueList|"
+msgid "Wait before (s)"
+msgstr "Espera antes (s)"
+
+#: ../src/engine/cues/CueSheet.cpp:122 ../src/engine/cues/CueSheet.cpp:171
+msgctxt "CueList|"
+msgid "Then"
+msgstr "Depois"
+
+#: ../src/engine/cues/CueSheet.cpp:122 ../src/engine/cues/CueSheet.cpp:171
+msgctxt "CueList|"
+msgid "Notes"
+msgstr "Notas"
+
+#: ../src/engine/cues/CueSheet.cpp:163
+#, qt-format
+msgctxt "CueList|"
+msgid "Cue sheet · %n cue(s) · %1"
+msgid_plural "Cue sheet · %n cue(s) · %1"
+msgstr[0] "Folha de cues · %n cue · %1"
+msgstr[1] "Folha de cues · %n cues · %1"
+
+#: ../src/engine/cues/CueSheet.cpp:175
+#, qt-format
+msgctxt "CueList|"
+msgid "Wait %1 s · %2"
+msgstr "Espera %1 s · %2"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Play"
+msgstr "Reproduzir"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Fade to"
+msgstr "Transição para"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Stop"
+msgstr "Parar"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Pause"
+msgstr "Pausa"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Preset"
+msgstr "Preset"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Flow"
+msgstr "Flow"
+
+#: ../src/qml2/cues/CueNames.qml:5
+msgctxt "CueNames|"
+msgid "Stop all"
+msgstr "Parar tudo"
+
+#: ../src/qml2/cues/CueNames.qml:6
+msgctxt "CueNames|"
+msgid "Wait for GO"
+msgstr "Esperar GO"
+
+#: ../src/qml2/cues/CueNames.qml:6
+msgctxt "CueNames|"
+msgid "Auto-continue"
+msgstr "Continuar logo"
+
+#: ../src/qml2/cues/CueNames.qml:6
+msgctxt "CueNames|"
+msgid "Auto-follow"
+msgstr "Continuar ao terminar"
+
+#: ../src/qml2/cues/CuePanel.qml:22
+#, qt-format
+msgctxt "CuePanel|"
+msgid "%n cue(s)"
+msgid_plural "%n cue(s)"
+msgstr[0] "%n cue"
+msgstr[1] "%n cues"
+
+#: ../src/qml2/cues/CuePanel.qml:38
+msgctxt "CuePanel|"
+msgid "Cue list options"
+msgstr "Opções da lista de cues"
+
+#: ../src/qml2/cues/CuePanel.qml:43
+msgctxt "CuePanel|"
+msgid "Rehearse from the cue in standby"
+msgstr "Ensaiar a partir do cue em espera"
+
+#: ../src/qml2/cues/CuePanel.qml:49
+msgctxt "CuePanel|"
+msgid "Export cue sheet (PDF)…"
+msgstr "Exportar folha de cues (PDF)…"
+
+#: ../src/qml2/cues/CuePanel.qml:56
+msgctxt "CuePanel|"
+msgid "Export cue sheet (CSV)…"
+msgstr "Exportar folha de cues (CSV)…"
+
+#: ../src/qml2/cues/CuePanel.qml:27
+msgctxt "CuePanel|"
+msgid "Cue"
+msgstr "Cue"
+
+#: ../src/qml2/cues/CuePanel.qml:28
+msgctxt "CuePanel|"
+msgid "Add cue"
+msgstr "Adicionar cue"
+
+#: ../src/qml2/cues/CuePanel.qml:32
+#, qt-format
+msgctxt "CuePanel|"
+msgid "Cue %1"
+msgstr "Cue %1"
+
+#: ../src/qml2/cues/CuePanel.qml:65
+msgctxt "CuePanel|"
+msgid "No cues yet."
+msgstr "Ainda não há cues."
+
+#: ../src/qml2/cues/CuePanel.qml:72
+msgctxt "CuePanel|"
+msgid "A cue is one step of the show: play, fade, change preset or run a flow. GO fires the next one."
+msgstr "Um cue é um passo do espetáculo: reproduzir, fazer fade, mudar de preset ou iniciar um flow. GO dispara o próximo."
+
+#: ../src/qml2/cues/CuePanel.qml:170
+#, qt-format
+msgctxt "CuePanel|"
+msgid "wait %1 s"
+msgstr "espera %1 s"
+
+#: ../src/qml2/cues/CuePanel.qml:178
+msgctxt "CuePanel|"
+msgid "Running"
+msgstr "Em curso"
+
+#: ../src/qml2/cues/CuePanel.qml:178
+msgctxt "CuePanel|"
+msgid "Next"
+msgstr "Próximo"
+
+#: ../src/qml2/cues/CuePanel.qml:178
+msgctxt "CuePanel|"
+msgid "Done"
+msgstr "Concluído"
+
+#: ../src/qml2/cues/CuePanel.qml:189
+#, qt-format
+msgctxt "CuePanel|"
+msgid "Next · %1"
+msgstr "Próximo · %1"
+
+#: ../src/qml2/cues/CuePanel.qml:189
+msgctxt "CuePanel|"
+msgid "End of the list"
+msgstr "Fim da lista"
+
+#: ../src/qml2/cues/CuePanel.qml:201
+msgctxt "CuePanel|"
+msgid "Back one cue"
+msgstr "Recuar um cue"
+
+#: ../src/qml2/cues/CuePanel.qml:204
+#, qt-format
+msgctxt "CuePanel|"
+msgid "Back (%1)"
+msgstr "Voltar (%1)"
+
+#: ../src/qml2/cues/CuePanel.qml:215
+msgctxt "CuePanel|"
+msgid "Fire the next cue"
+msgstr "Disparar o próximo cue"
+
+#: ../src/qml2/cues/CuePanel.qml:247
+#, qt-format
+msgctxt "CuePanel|"
+msgid "%1 fires the next cue · show mode"
+msgstr "%1 dispara o cue seguinte · modo espetáculo"
+
+#: ../src/qml2/cues/CuePanel.qml:221
+#, qt-format
+msgctxt "CuePanel|"
+msgid "%1 fires the next cue · double-click to edit"
+msgstr "%1 dispara o próximo cue · duplo clique para editar"
+
+#: ../src/qml2/cues/CuePanel.qml:333
+msgctxt "CuePanel|"
+msgid "Rehearse from this cue"
+msgstr "Ensaiar a partir deste cue"
+
+#: ../src/qml2/cues/CuePanel.qml:337
+msgctxt "CuePanel|"
+msgid "Edit…"
+msgstr "Editar…"
+
+#: ../src/qml2/cues/CuePanel.qml:346
+msgctxt "CuePanel|"
+msgid "Export cue sheet as PDF"
+msgstr "Exportar folha de cues em PDF"
+
+#: ../src/qml2/cues/CuePanel.qml:346
+msgctxt "CuePanel|"
+msgid "Export cue sheet as CSV"
+msgstr "Exportar folha de cues em CSV"
+
+#: ../src/qml2/cues/CuePanel.qml:351
+msgctxt "CuePanel|"
+msgid "cue sheet"
+msgstr "folha de cues"
+
+#: ../src/qml2/cues/CuePanel.qml:352
+msgctxt "CuePanel|"
+msgid "PDF (*.pdf)"
+msgstr "PDF (*.pdf)"
+
+#: ../src/qml2/cues/CuePanel.qml:352
+msgctxt "CuePanel|"
+msgid "CSV (*.csv)"
+msgstr "CSV (*.csv)"
+
+#: ../src/qml2/flows/EdgeProperties.qml:21
+msgctxt "EdgeProperties|"
+msgid "Link"
+msgstr "Ligação"
+
+#: ../src/qml2/flows/EdgeProperties.qml:35 ../src/qml2/flows/EdgeProperties.qml:40
+msgctxt "EdgeProperties|"
+msgid "Trigger"
+msgstr "Gatilho"
+
+#: ../src/qml2/flows/EdgeProperties.qml:41
+msgctxt "EdgeProperties|"
+msgid "Immediate"
+msgstr "Imediato"
+
+#: ../src/qml2/flows/EdgeProperties.qml:41
+msgctxt "EdgeProperties|"
+msgid "After"
+msgstr "Após"
+
+#: ../src/qml2/flows/EdgeProperties.qml:41
+msgctxt "EdgeProperties|"
+msgid "Before end"
+msgstr "Antes do fim"
+
+#: ../src/qml2/flows/EdgeProperties.qml:41
+msgctxt "EdgeProperties|"
+msgid "On end"
+msgstr "No fim"
+
+#: ../src/qml2/flows/EdgeProperties.qml:56
+msgctxt "EdgeProperties|"
+msgid "Offset in seconds"
+msgstr "Desvio em segundos"
+
+#: ../src/qml2/flows/EdgeProperties.qml:63
+msgctxt "EdgeProperties|"
+msgid "before the source ends"
+msgstr "antes de a origem terminar"
+
+#: ../src/qml2/flows/EdgeProperties.qml:63
+msgctxt "EdgeProperties|"
+msgid "after the flow starts"
+msgstr "depois de o flow começar"
+
+#: ../src/qml2/flows/EdgeProperties.qml:63
+msgctxt "EdgeProperties|"
+msgid "after the source starts"
+msgstr "depois de a origem começar"
+
+#: ../src/qml2/flows/EdgeProperties.qml:73
+msgctxt "EdgeProperties|"
+msgid "On the source"
+msgstr "Na origem"
+
+#: ../src/qml2/flows/EdgeProperties.qml:79
+msgctxt "EdgeProperties|"
+msgid "Action on the source"
+msgstr "Ação na origem"
+
+#: ../src/qml2/flows/EdgeProperties.qml:80
+msgctxt "EdgeProperties|"
+msgid "Nothing"
+msgstr "Nada"
+
+#: ../src/qml2/flows/EdgeProperties.qml:80
+msgctxt "EdgeProperties|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/qml2/flows/EdgeProperties.qml:80
+msgctxt "EdgeProperties|"
+msgid "Stop"
+msgstr "Parar"
+
+#: ../src/qml2/flows/EdgeProperties.qml:89
+msgctxt "EdgeProperties|"
+msgid "On the target"
+msgstr "No destino"
+
+#: ../src/qml2/flows/EdgeProperties.qml:94
+msgctxt "EdgeProperties|"
+msgid "Action on the target"
+msgstr "Ação no destino"
+
+#: ../src/qml2/flows/EdgeProperties.qml:95
+msgctxt "EdgeProperties|"
+msgid "Play"
+msgstr "Reproduzir"
+
+#: ../src/qml2/flows/EdgeProperties.qml:95
+msgctxt "EdgeProperties|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/qml2/flows/EdgeProperties.qml:146
+msgctxt "EdgeProperties|"
+msgid "Grey: source · orange: target"
+msgstr "Cinzento: origem · laranja: destino"
+
+#: ../src/qml2/flows/EdgeProperties.qml:156
+msgctxt "EdgeProperties|"
+msgid "Delete link"
+msgstr "Apagar ligação"
+
+#: ../src/qml2/panels/EffectCard.qml:38
+#, qt-format
+msgctxt "EffectCard|"
+msgid "Move %1 up"
+msgstr "Subir %1"
+
+#: ../src/qml2/panels/EffectCard.qml:49
+#, qt-format
+msgctxt "EffectCard|"
+msgid "Move %1 down"
+msgstr "Descer %1"
+
+#: ../src/qml2/panels/EffectCard.qml:67
+#, qt-format
+msgctxt "EffectCard|"
+msgid "Reset %1"
+msgstr "Repor %1"
+
+#: ../src/qml2/panels/EffectCard.qml:72
+#, qt-format
+msgctxt "EffectCard|"
+msgid "Enable %1"
+msgstr "Ativar %1"
+
+#: ../src/qml2/panels/EffectsEditor.qml:56
+msgctxt "EffectsEditor|"
+msgid "Equalizer"
+msgstr "Equalizador"
+
+#: ../src/qml2/panels/EffectsEditor.qml:59
+msgctxt "EffectsEditor|"
+msgid "Reverb"
+msgstr "Reverberação"
+
+#: ../src/qml2/panels/EffectsEditor.qml:63
+msgctxt "EffectsEditor|"
+msgid "Effect chain"
+msgstr "Cadeia de efeitos"
+
+#: ../src/qml2/panels/EffectsEditor.qml:67
+msgctxt "EffectsEditor|"
+msgid "The signal goes through the effects from top to bottom. Use the arrows to change the order."
+msgstr "O sinal passa pelos efeitos de cima para baixo. Use as setas para mudar a ordem."
+
+#: ../src/qml2/panels/EffectsEditor.qml:109
+msgctxt "EffectsEditor|"
+msgid "Pitch and speed"
+msgstr "Tom e velocidade"
+
+#: ../src/qml2/panels/EffectsEditor.qml:113
+msgctxt "EffectsEditor|"
+msgid "Pitch"
+msgstr "Tom"
+
+#: ../src/qml2/panels/EffectsEditor.qml:120
+msgctxt "EffectsEditor|"
+msgid "Semitones"
+msgstr "Semitons"
+
+#: ../src/qml2/panels/EffectsEditor.qml:132
+msgctxt "EffectsEditor|"
+msgid "Speed"
+msgstr "Velocidade"
+
+#: ../src/qml2/panels/EffectsEditor.qml:139
+msgctxt "EffectsEditor|"
+msgid "Tempo"
+msgstr "Tempo"
+
+#: ../src/qml2/panels/EffectsEditor.qml:156
+msgctxt "EffectsEditor|"
+msgid "Room"
+msgstr "Sala"
+
+#: ../src/qml2/panels/EffectsEditor.qml:164
+msgctxt "EffectsEditor|"
+msgid "Damping"
+msgstr "Amortecimento"
+
+#: ../src/qml2/panels/EffectsEditor.qml:172 ../src/qml2/panels/EffectsEditor.qml:206 ../src/qml2/panels/EffectsEditor.qml:231
+msgctxt "EffectsEditor|"
+msgid "Mix"
+msgstr "Mistura"
+
+#: ../src/qml2/panels/EffectsEditor.qml:244
+msgctxt "EffectsEditor|"
+msgid "Edit bands…"
+msgstr "Editar bandas…"
+
+#: ../src/qml2/panels/EqEditor.qml:24
+msgctxt "EqEditor|"
+msgid "Equalizer"
+msgstr "Equalizador"
+
+#: ../src/qml2/panels/EqEditor.qml:36
+msgctxt "EqEditor|"
+msgid "Flat"
+msgstr "Plano"
+
+#: ../src/qml2/panels/EqEditor.qml:81
+#, qt-format
+msgctxt "EqEditor|"
+msgid "%1 band"
+msgstr "Banda %1"
+
+#: ../src/qml2/panels/EqEditor.qml:130
+msgctxt "EqEditor|"
+msgid "Gain in dB · double-click a band to return it to 0"
+msgstr "Ganho em dB · duplo clique numa banda para voltar a 0"
+
+#: ../src/engine/control/ExternalControl.cpp:280
+msgctxt "ExternalControl|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/engine/control/ExternalControl.cpp:281
+msgctxt "ExternalControl|"
+msgid "Back to the previous cue"
+msgstr "Voltar ao cue anterior"
+
+#: ../src/engine/control/ExternalControl.cpp:282
+msgctxt "ExternalControl|"
+msgid "GO from cue"
+msgstr "GO a partir de um cue"
+
+#: ../src/engine/control/ExternalControl.cpp:283
+msgctxt "ExternalControl|"
+msgid "Cancel pending cues"
+msgstr "Cancelar cues pendentes"
+
+#: ../src/engine/control/ExternalControl.cpp:284
+msgctxt "ExternalControl|"
+msgid "Select preset"
+msgstr "Selecionar preset"
+
+#: ../src/engine/control/ExternalControl.cpp:285
+msgctxt "ExternalControl|"
+msgid "Stop all"
+msgstr "Parar tudo"
+
+#: ../src/engine/control/ExternalControl.cpp:286
+msgctxt "ExternalControl|"
+msgid "Panic"
+msgstr "Pânico"
+
+#: ../src/engine/control/ExternalControl.cpp:287
+msgctxt "ExternalControl|"
+msgid "Play / stop"
+msgstr "Reproduzir / parar"
+
+#: ../src/engine/control/ExternalControl.cpp:288
+msgctxt "ExternalControl|"
+msgid "Play"
+msgstr "Reproduzir"
+
+#: ../src/engine/control/ExternalControl.cpp:289
+msgctxt "ExternalControl|"
+msgid "Pause"
+msgstr "Pausa"
+
+#: ../src/engine/control/ExternalControl.cpp:290
+msgctxt "ExternalControl|"
+msgid "Stop"
+msgstr "Parar"
+
+#: ../src/engine/control/ExternalControl.cpp:291
+msgctxt "ExternalControl|"
+msgid "Fade in"
+msgstr "Fade in"
+
+#: ../src/engine/control/ExternalControl.cpp:292
+msgctxt "ExternalControl|"
+msgid "Fade out"
+msgstr "Fade out"
+
+#: ../src/engine/control/ExternalControl.cpp:293
+msgctxt "ExternalControl|"
+msgid "Mute"
+msgstr "Silenciar"
+
+#: ../src/engine/control/ExternalControl.cpp:294
+msgctxt "ExternalControl|"
+msgid "Solo"
+msgstr "Solo"
+
+#: ../src/engine/control/ExternalControl.cpp:295
+msgctxt "ExternalControl|"
+msgid "PFL"
+msgstr "PFL"
+
+#: ../src/engine/control/ExternalControl.cpp:296
+msgctxt "ExternalControl|"
+msgid "Channel volume (fader)"
+msgstr "Volume do canal (fader)"
+
+#: ../src/engine/control/ExternalControl.cpp:297
+msgctxt "ExternalControl|"
+msgid "Master volume (fader)"
+msgstr "Volume master (fader)"
+
+#: ../src/engine/control/ExternalControl.cpp:298
+msgctxt "ExternalControl|"
+msgid "Select next channel"
+msgstr "Selecionar o canal seguinte"
+
+#: ../src/engine/control/ExternalControl.cpp:299
+msgctxt "ExternalControl|"
+msgid "Select previous channel"
+msgstr "Selecionar o canal anterior"
+
+#: ../src/engine/control/ExternalControl.cpp:329
+msgctxt "ExternalControl|"
+msgid "any channel"
+msgstr "qualquer canal"
+
+#: ../src/engine/control/ExternalControl.cpp:329
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "channel %1"
+msgstr "canal %1"
+
+#: ../src/engine/control/ExternalControl.cpp:331
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "CC %1 · %2"
+msgstr "CC %1 · %2"
+
+#: ../src/engine/control/ExternalControl.cpp:332
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Program %1 · %2"
+msgstr "Programa %1 · %2"
+
+#: ../src/engine/control/ExternalControl.cpp:333
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Note %1 (%2) · %3"
+msgstr "Nota %1 (%2) · %3"
+
+#: ../src/engine/control/ExternalControl.cpp:464
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Could not listen on port %1: %2"
+msgstr "Não é possível escutar na porta %1: %2"
+
+#: ../src/engine/control/ExternalControl.cpp:481
+msgctxt "ExternalControl|"
+msgid "Malformed packet ignored"
+msgstr "Pacote malformado ignorado"
+
+#: ../src/engine/control/ExternalControl.cpp:756
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Note on %1 (%2) · ch %3 · %4"
+msgstr "Nota on %1 (%2) · can %3 · %4"
+
+#: ../src/engine/control/ExternalControl.cpp:763
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Note off %1 (%2) · ch %3"
+msgstr "Nota off %1 (%2) · can %3"
+
+#: ../src/engine/control/ExternalControl.cpp:766
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "CC %1 · ch %2 · %3"
+msgstr "CC %1 · can %2 · %3"
+
+#: ../src/engine/control/ExternalControl.cpp:768
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "Program %1 · ch %2"
+msgstr "Programa %1 · can %2"
+
+#: ../src/engine/control/ExternalControl.cpp:785
+#, qt-format
+msgctxt "ExternalControl|"
+msgid "%1 → learned"
+msgstr "%1 → aprendido"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:29
+msgctxt "ExternalControlTab|"
+msgid "Selected channel"
+msgstr "Canal selecionado"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:32 ../src/qml2/dialogs/ExternalControlTab.qml:36 ../src/qml2/dialogs/ExternalControlTab.qml:40
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "%1 · %2"
+msgstr "%1 · %2"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:32
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Channel %1"
+msgstr "Canal %1"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:48
+msgctxt "ExternalControlTab|"
+msgid "OSC"
+msgstr "OSC"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:52 ../src/qml2/dialogs/ExternalControlTab.qml:56
+msgctxt "ExternalControlTab|"
+msgid "Receive OSC"
+msgstr "Receber OSC"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:53
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Listening on %1:%2. Type this address and port in the lighting desk or the OSC app."
+msgstr "A escutar em %1:%2. Introduza este endereço e esta porta na mesa de luz ou na app de OSC."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:53
+msgctxt "ExternalControlTab|"
+msgid "A lighting desk, a tablet (TouchOSC, Open Stage Control) or another program can fire cues and control channels over the network."
+msgstr "Uma mesa de luz, um tablet (TouchOSC, Open Stage Control) ou outro programa podem disparar cues e controlar canais pela rede."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:62
+msgctxt "ExternalControlTab|"
+msgid "Port"
+msgstr "Porta"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:75 ../src/qml2/dialogs/ExternalControlTab.qml:79
+msgctxt "ExternalControlTab|"
+msgid "Send state"
+msgstr "Enviar o estado"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:76
+msgctxt "ExternalControlTab|"
+msgid "Sends the cue in standby, the active preset and the state of each channel, so the desk or the tablet can show them."
+msgstr "Envia o cue em espera, o preset ativo e o estado de cada canal, para que a mesa ou o tablet os mostrem."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:86
+msgctxt "ExternalControlTab|"
+msgid "Destination"
+msgstr "Destino"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:87
+msgctxt "ExternalControlTab|"
+msgid "Leave the address empty to reply to the device that sent the last message."
+msgstr "Deixe o endereço vazio para responder ao dispositivo que enviou a última mensagem."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:94
+msgctxt "ExternalControlTab|"
+msgid "Last sender"
+msgstr "Último remetente"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:95
+msgctxt "ExternalControlTab|"
+msgid "Destination address"
+msgstr "Endereço de destino"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:118
+msgctxt "ExternalControlTab|"
+msgid "Addresses (numbers start at 1)"
+msgstr "Endereços (os números começam em 1)"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Previous cue to standby"
+msgstr "Cue anterior em espera"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "GO from cue 3"
+msgstr "GO a partir do cue 3"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Select preset 2"
+msgstr "Selecionar o preset 2"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Stop all · panic"
+msgstr "Parar tudo · pânico"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Also pause, stop, toggle, fadein, fadeout, select"
+msgstr "Também pause, stop, toggle, fadein, fadeout, select"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Also solo, pfl · no value toggles, 1/0 sets"
+msgstr "Também solo, pfl · sem valor alterna, 1/0 define"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Volume in dB · fader takes 0–1"
+msgstr "Volume em dB · fader aceita 0–1"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:124
+msgctxt "ExternalControlTab|"
+msgid "Master volume in dB · fader takes 0–1"
+msgstr "Volume master em dB · fader aceita 0–1"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:152
+msgctxt "ExternalControlTab|"
+msgid "MIDI"
+msgstr "MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:157 ../src/qml2/dialogs/ExternalControlTab.qml:161
+msgctxt "ExternalControlTab|"
+msgid "Receive MIDI"
+msgstr "Receber MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:158
+msgctxt "ExternalControlTab|"
+msgid "This build of Luma has no MIDI support (ALSA was not found)."
+msgstr "Esta compilação do Luma não tem MIDI (ALSA não encontrado)."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:158
+msgctxt "ExternalControlTab|"
+msgid "Pedals, pads and fader controllers. Notes, CC and program changes can fire any action below."
+msgstr "Pedais, pads e controladores de faders. Notas, CC e mudanças de programa podem disparar qualquer ação abaixo."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:168
+msgctxt "ExternalControlTab|"
+msgid "Source"
+msgstr "Origem"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:173
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Connected to %n source(s)."
+msgid_plural "Connected to %n source(s)."
+msgstr[0] "Ligado a %n origem."
+msgstr[1] "Ligado a %n origens."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:175
+#, qt-format
+msgctxt "ExternalControlTab|"
+msgid "Waiting for “%1”. It connects by itself when plugged in."
+msgstr "À espera de «%1». Liga-se sozinho quando for conectado."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:176
+msgctxt "ExternalControlTab|"
+msgid "No MIDI device found."
+msgstr "Nenhum dispositivo MIDI encontrado."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:183
+msgctxt "ExternalControlTab|"
+msgid "MIDI source"
+msgstr "Origem MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:189
+msgctxt "ExternalControlTab|"
+msgid "All sources"
+msgstr "Todas as origens"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:199
+msgctxt "ExternalControlTab|"
+msgid "Search for MIDI devices"
+msgstr "Procurar dispositivos MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:214
+msgctxt "ExternalControlTab|"
+msgid "Assignments"
+msgstr "Atribuições"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:221
+msgctxt "ExternalControlTab|"
+msgid "Add"
+msgstr "Adicionar"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:234
+msgctxt "ExternalControlTab|"
+msgid "No assignments. Add one and press the pedal, pad or button you want to use."
+msgstr "Sem atribuições. Adicione uma e prima o pedal, pad ou botão que quer usar."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:256
+msgctxt "ExternalControlTab|"
+msgid "Press a control…"
+msgstr "Prima um controlo…"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:257
+msgctxt "ExternalControlTab|"
+msgid "MIDI message · click to learn"
+msgstr "Mensagem MIDI · clique para aprender"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:260
+msgctxt "ExternalControlTab|"
+msgid "Click and press the control on the MIDI device"
+msgstr "Clique e prima o controlo no dispositivo MIDI"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:272
+msgctxt "ExternalControlTab|"
+msgid "Action"
+msgstr "Ação"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:290
+msgctxt "ExternalControlTab|"
+msgid "Target"
+msgstr "Destino"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:306
+msgctxt "ExternalControlTab|"
+msgid "Remove assignment"
+msgstr "Remover atribuição"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:314
+msgctxt "ExternalControlTab|"
+msgid "Faders only act after reaching the current volume, so the level never jumps when you touch them."
+msgstr "Os faders só atuam depois de alcançarem o volume atual, assim o nível nunca salta ao tocá-los."
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:327
+msgctxt "ExternalControlTab|"
+msgid "Received messages"
+msgstr "Mensagens recebidas"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:332
+msgctxt "ExternalControlTab|"
+msgid "Clear"
+msgstr "Limpar"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:379
+msgctxt "ExternalControlTab|"
+msgid "ignored"
+msgstr "ignorado"
+
+#: ../src/qml2/dialogs/ExternalControlTab.qml:387
+msgctxt "ExternalControlTab|"
+msgid "Nothing received yet."
+msgstr "Ainda nada recebido."
+
 msgctxt "FadeModes|"
 msgid "Linear"
 msgstr "Linear"
 
-#: ../src/qml/style/FadeModes.qml:11
 msgctxt "FadeModes|"
 msgid "Ease"
 msgstr "Suave"
 
-#: ../src/qml/style/FadeModes.qml:15
 msgctxt "FadeModes|"
 msgid "Ease In"
 msgstr "Entrada suave"
 
-#: ../src/qml/style/FadeModes.qml:19
 msgctxt "FadeModes|"
 msgid "Ease Out"
 msgstr "Saída suave"
 
-#: ../src/qml/style/FadeModes.qml:23
 msgctxt "FadeModes|"
 msgid "Ease In-Out"
 msgstr "Entrada-saída suave"
 
-#: ../src/qml/style/FadeModes.qml:27
 msgctxt "FadeModes|"
 msgid "Cubic Bezier"
 msgstr "Bézier cúbica"
 
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:74
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Link settings"
-msgstr "Definições da ligação"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:82
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Trigger"
-msgstr "Gatilho"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:93
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Immediate"
-msgstr "Imediato"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:98
-msgctxt "FlowEdgeConfigDialog|"
-msgid "After time"
-msgstr "Após tempo"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:103
-msgctxt "FlowEdgeConfigDialog|"
-msgid "On finish"
-msgstr "Ao terminar"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:138
-msgctxt "FlowEdgeConfigDialog|"
-msgid "seconds after the source starts."
-msgstr "segundos após o início da origem."
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:159
-msgctxt "FlowEdgeConfigDialog|"
-msgid "None"
-msgstr "Nenhuma"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:164
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Fade out"
-msgstr "Fade out"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:169
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Stop"
-msgstr "Parar"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:187
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Play"
-msgstr "Reproduzir"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:192
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Fade in"
-msgstr "Fade in"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:204
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Delete"
-msgstr "Eliminar"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:115
-msgctxt "FlowEdgeConfigDialog|"
-msgid "After"
-msgstr "Após"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:147
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Action on origin"
-msgstr "Ação na origem"
-
-#: ../src/qml/components/flows/FlowEdgeConfigDialog.qml:176
-msgctxt "FlowEdgeConfigDialog|"
-msgid "Action on target"
-msgstr "Ação no destino"
-
-#: ../src/qml/components/flows/FlowEditorDialog.qml:362
+#: ../src/qml2/flows/FlowEditor.qml:56 ../src/qml2/flows/FlowEditor.qml:756
 #, qt-format
-msgctxt "FlowEditorDialog|"
-msgid "Flow editor — %1"
-msgstr "Editor de fluxo — %1"
+msgctxt "FlowEditor|"
+msgid "Channel %1"
+msgstr "Canal %1"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:371
-msgctxt "FlowEditorDialog|"
-msgid "Preset"
-msgstr ""
+#: ../src/qml2/flows/FlowEditor.qml:326 ../src/qml2/flows/FlowEditor.qml:328
+msgctxt "FlowEditor|"
+msgid "end"
+msgstr "fim"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:386
-#, qt-format
-msgctxt "FlowEditorDialog|"
-msgid "P%1"
-msgstr ""
+#: ../src/qml2/flows/FlowEditor.qml:443
+msgctxt "FlowEditor|"
+msgid "Mixer"
+msgstr "Misturador"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:403
-msgctxt "FlowEditorDialog|"
-msgid "Save"
-msgstr "Guardar"
+#: ../src/qml2/flows/FlowEditor.qml:454
+msgctxt "FlowEditor|"
+msgid "Flow name"
+msgstr "Nome do flow"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:409
-#, fuzzy
-msgctxt "FlowEditorDialog|"
-msgid "Cancel"
-msgstr "Cancelar"
+#: ../src/qml2/flows/FlowEditor.qml:462
+msgctxt "FlowEditor|"
+msgid "Running"
+msgstr "Em curso"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:433
-msgctxt "FlowEditorDialog|"
-msgid "Channels"
-msgstr "Canais"
+#: ../src/qml2/flows/FlowEditor.qml:468
+msgctxt "FlowEditor|"
+msgid "Unsaved changes"
+msgstr "Alterações por guardar"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:442
-msgctxt "FlowEditorDialog|"
-msgid "Click a channel to add it to the canvas."
-msgstr "Clique num canal para adicioná-lo à tela."
+#: ../src/qml2/flows/FlowEditor.qml:478
+msgctxt "FlowEditor|"
+msgid "Undo"
+msgstr "Desfazer"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:451
-msgctxt "FlowEditorDialog|"
-msgid "Scroll or drag the canvas to pan."
-msgstr "Desloca ou arrasta a tela para navegar."
+#: ../src/qml2/flows/FlowEditor.qml:485
+msgctxt "FlowEditor|"
+msgid "Arrange"
+msgstr "Organizar"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:682
-msgctxt "FlowEditorDialog|"
-msgid ""
-"Drag channels here and connect them\n"
-"from the start point."
-msgstr ""
-"Arrasta canais para aqui e liga-os\n"
-"a partir do ponto de início."
+#: ../src/qml2/flows/FlowEditor.qml:493
+msgctxt "FlowEditor|"
+msgid "Stop flow"
+msgstr "Parar flow"
 
-#: ../src/qml/components/flows/FlowEditorDialog.qml:589
-msgctxt "FlowEditorDialog|"
-msgid "START"
-msgstr "INÍCIO"
-
-#: ../src/qml/components/FlowList.qml:33
-msgctxt "FlowList|"
-msgid "Flow list"
-msgstr "Lista de fluxos"
-
-#: ../src/qml/components/FlowList.qml:45
-msgctxt "FlowList|"
-msgid "New flow"
-msgstr "Novo fluxo"
-
-#: ../src/qml/components/FlowList.qml:78
-msgctxt "FlowList|"
-msgid ""
-"No flows yet.\n"
-"Press “New flow” to create one."
-msgstr ""
-"Ainda não há fluxos.\n"
-"Clica em “Novo fluxo” para criar um."
-
-#: ../src/qml/components/FlowList.qml:174
-msgctxt "FlowList|"
-msgid "Stop"
-msgstr "Parar"
-
-#: ../src/qml/components/FlowList.qml:174
-msgctxt "FlowList|"
+#: ../src/qml2/flows/FlowEditor.qml:499
+msgctxt "FlowEditor|"
 msgid "Run"
 msgstr "Executar"
 
-#: ../src/qml/components/FlowList.qml:189
-msgctxt "FlowList|"
-msgid "Edit"
-msgstr "Editar"
-
-#: ../src/qml/components/FlowList.qml:196
-msgctxt "FlowList|"
-msgid "Delete"
-msgstr "Eliminar"
-
-#: ../src/qml/components/FlowList.qml:212
-msgctxt "FlowList|"
-msgid "Delete flow"
-msgstr "Eliminar fluxo"
-
-#: ../src/qml/components/FlowList.qml:213
-#, qt-format
-msgctxt "FlowList|"
-msgid "Delete the flow “%1”? This cannot be undone."
-msgstr "Eliminar o fluxo “%1”? Esta ação não pode ser anulada."
-
-#: ../src/qml/components/FlowList.qml:166
-#, qt-format
-msgctxt "FlowList|"
-msgid "P%1"
-msgstr ""
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:85
-#, qt-format
-msgctxt "FlowNodeConfigDialog|"
-msgid "Node — %1"
-msgstr "Nó — %1"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:94
-msgctxt "FlowNodeConfigDialog|"
-msgid "Balance"
-msgstr "Balanço"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:104
-msgctxt "FlowNodeConfigDialog|"
-msgid "Initial volume"
-msgstr "Volume inicial"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:112
-msgctxt "FlowNodeConfigDialog|"
-msgid "Fade-in max"
-msgstr "Máx. de fade in"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:120
-msgctxt "FlowNodeConfigDialog|"
-msgid "Fade-out min"
-msgstr "Mín. de fade out"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:133
-msgctxt "FlowNodeConfigDialog|"
-msgid "Fade duration"
-msgstr "Duração do fade"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:157
-msgctxt "FlowNodeConfigDialog|"
-msgid "seconds"
-msgstr "segundos"
-
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:294
-msgctxt "FlowNodeConfigDialog|"
+#: ../src/qml2/flows/FlowEditor.qml:508
+msgctxt "FlowEditor|"
 msgid "Save"
 msgstr "Guardar"
 
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:301
-#, fuzzy
-msgctxt "FlowNodeConfigDialog|"
+#: ../src/qml2/flows/FlowEditor.qml:538
+msgctxt "FlowEditor|"
+msgid "Search channels"
+msgstr "Procurar canais"
+
+#: ../src/qml2/flows/FlowEditor.qml:543
+#, qt-format
+msgctxt "FlowEditor|"
+msgid "Channels of preset %1"
+msgstr "Canais do preset %1"
+
+#: ../src/qml2/flows/FlowEditor.qml:547
+msgctxt "FlowEditor|"
+msgid "Click or drag a channel onto the canvas. Connect nodes from the round output port."
+msgstr "Clique ou arraste um canal para a tela. Ligue os nós a partir da porta de saída redonda."
+
+#: ../src/qml2/flows/FlowEditor.qml:589
+msgctxt "FlowEditor|"
+msgid "in use"
+msgstr "em uso"
+
+#: ../src/qml2/flows/FlowEditor.qml:734 ../src/qml2/flows/FlowEditor.qml:988
+msgctxt "FlowEditor|"
+msgid "Start"
+msgstr "Início"
+
+#: ../src/qml2/flows/FlowEditor.qml:735
+msgctxt "FlowEditor|"
+msgid "GO / Run"
+msgstr "GO / Executar"
+
+#: ../src/qml2/flows/FlowEditor.qml:756
+msgctxt "FlowEditor|"
+msgid "Playing"
+msgstr "A tocar"
+
+#: ../src/qml2/flows/FlowEditor.qml:827
+msgctxt "FlowEditor|"
+msgid "Empty flow"
+msgstr "Flow vazio"
+
+#: ../src/qml2/flows/FlowEditor.qml:833
+msgctxt "FlowEditor|"
+msgid "Add channels from the left and connect them from the start point."
+msgstr "Adicione canais pela esquerda e ligue-os a partir do início."
+
+#: ../src/qml2/flows/FlowEditor.qml:847
+msgctxt "FlowEditor|"
+msgid "Zoom out"
+msgstr "Afastar"
+
+#: ../src/qml2/flows/FlowEditor.qml:854
+msgctxt "FlowEditor|"
+msgid "Reset zoom"
+msgstr "Repor zoom"
+
+#: ../src/qml2/flows/FlowEditor.qml:860
+msgctxt "FlowEditor|"
+msgid "Zoom in"
+msgstr "Aproximar"
+
+#: ../src/qml2/flows/FlowEditor.qml:947
+msgctxt "FlowEditor|"
+msgid "Flow"
+msgstr "Flow"
+
+#: ../src/qml2/flows/FlowEditor.qml:953 ../src/qml2/flows/FlowEditor.qml:957
+msgctxt "FlowEditor|"
+msgid "Preset"
+msgstr "Preset"
+
+#: ../src/qml2/flows/FlowEditor.qml:968
+msgctxt "FlowEditor|"
+msgid "The preset can only change while the flow is empty."
+msgstr "O preset só pode mudar com o flow vazio."
+
+#: ../src/qml2/flows/FlowEditor.qml:968
+msgctxt "FlowEditor|"
+msgid "A flow plays the channels of one preset."
+msgstr "Um flow reproduz os canais de um preset."
+
+#: ../src/qml2/flows/FlowEditor.qml:976
+msgctxt "FlowEditor|"
+msgid "Select a node to configure how its channel starts, or a link to set when it fires. Delete removes the selection; Ctrl+Z undoes."
+msgstr "Selecione um nó para configurar como o seu canal arranca, ou uma ligação para definir quando dispara. Delete apaga a seleção; Ctrl+Z anula."
+
+#: ../src/qml2/flows/FlowEditor.qml:1012
+msgctxt "FlowEditor|"
+msgid "Discard changes?"
+msgstr "Descartar as alterações?"
+
+#: ../src/qml2/flows/FlowEditor.qml:1013
+msgctxt "FlowEditor|"
+msgid "The flow has unsaved changes."
+msgstr "O flow tem alterações por guardar."
+
+#: ../src/qml2/flows/FlowEditor.qml:1014
+msgctxt "FlowEditor|"
+msgid "Discard"
+msgstr "Descartar"
+
+#: ../src/qml2/flows/FlowListPanel.qml:23
+#, qt-format
+msgctxt "FlowListPanel|"
+msgid "%n flow(s)"
+msgid_plural "%n flow(s)"
+msgstr[0] "%n flow"
+msgstr[1] "%n flows"
+
+#: ../src/qml2/flows/FlowListPanel.qml:28
+msgctxt "FlowListPanel|"
+msgid "Flow"
+msgstr "Flow"
+
+#: ../src/qml2/flows/FlowListPanel.qml:29
+msgctxt "FlowListPanel|"
+msgid "New flow"
+msgstr "Novo fluxo"
+
+#: ../src/qml2/flows/FlowListPanel.qml:52
+msgctxt "FlowListPanel|"
+msgid "No flows yet."
+msgstr "Ainda não há flows."
+
+#: ../src/qml2/flows/FlowListPanel.qml:59
+msgctxt "FlowListPanel|"
+msgid "A flow chains channels: when one starts or ends, the next one plays or fades in."
+msgstr "Um flow encadeia canais: quando um começa ou termina, o seguinte toca ou entra em fade."
+
+#: ../src/qml2/flows/FlowListPanel.qml:104
+msgctxt "FlowListPanel|"
+msgid "Running"
+msgstr "Em curso"
+
+#: ../src/qml2/flows/FlowListPanel.qml:104
+#, qt-format
+msgctxt "FlowListPanel|"
+msgid "P%1"
+msgstr "P%1"
+
+#: ../src/qml2/flows/FlowListPanel.qml:115
+msgctxt "FlowListPanel|"
+msgid "Stop flow"
+msgstr "Parar flow"
+
+#: ../src/qml2/flows/FlowListPanel.qml:115
+msgctxt "FlowListPanel|"
+msgid "Run flow"
+msgstr "Executar flow"
+
+#: ../src/qml2/flows/FlowListPanel.qml:125
+msgctxt "FlowListPanel|"
+msgid "Flow options"
+msgstr "Opções do flow"
+
+#: ../src/qml2/flows/FlowListPanel.qml:131
+msgctxt "FlowListPanel|"
+msgid "Edit"
+msgstr "Editar"
+
+#: ../src/qml2/flows/FlowListPanel.qml:135 ../src/qml2/flows/FlowListPanel.qml:156
+msgctxt "FlowListPanel|"
+msgid "Delete"
+msgstr "Eliminar"
+
+#: ../src/qml2/flows/FlowListPanel.qml:154
+msgctxt "FlowListPanel|"
+msgid "Delete flow"
+msgstr "Eliminar fluxo"
+
+#: ../src/qml2/flows/FlowListPanel.qml:155
+#, qt-format
+msgctxt "FlowListPanel|"
+msgid "Delete the flow “%1”?"
+msgstr "Apagar o flow «%1»?"
+
+#: ../src/qml2/style/Fmt.qml:51
+#, qt-format
+msgctxt "Fmt|"
+msgid "%n s ago"
+msgid_plural "%n s ago"
+msgstr[0] "há %n s"
+msgstr[1] "há %n s"
+
+#: ../src/qml2/style/Fmt.qml:53
+#, qt-format
+msgctxt "Fmt|"
+msgid "%n min ago"
+msgid_plural "%n min ago"
+msgstr[0] "há %n min"
+msgstr[1] "há %n min"
+
+#: ../src/qml2/style/Fmt.qml:54
+#, qt-format
+msgctxt "Fmt|"
+msgid "at %1"
+msgstr "às %1"
+
+#: ../src/qml2/components/base/LDialog.qml:9
+msgctxt "LDialog|"
+msgid "Accept"
+msgstr "Aceitar"
+
+#: ../src/qml2/components/base/LDialog.qml:10
+msgctxt "LDialog|"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:175
-msgctxt "FlowNodeConfigDialog|"
-msgid "Fade mode"
-msgstr "Modo de fade"
+#: ../src/qml2/library/LibraryPanel.qml:101
+msgctxt "LibraryPanel|"
+msgid "Search tracks or tags"
+msgstr "Procurar faixas ou etiquetas"
 
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:211
-msgctxt "FlowNodeConfigDialog|"
-msgid "Start position"
-msgstr "Posição inicial"
+#: ../src/qml2/library/LibraryPanel.qml:110 ../src/qml2/library/LibraryPanel.qml:112 ../src/qml2/library/LibraryPanel.qml:214
+msgctxt "LibraryPanel|"
+msgid "Add files"
+msgstr "Adicionar ficheiros"
 
-#: ../src/qml/components/flows/FlowNodeConfigDialog.qml:256
-msgctxt "FlowNodeConfigDialog|"
-msgid "min:sec"
-msgstr "min:seg"
+#: ../src/qml2/library/LibraryPanel.qml:123
+msgctxt "LibraryPanel|"
+msgid "Sort by"
+msgstr "Ordenar por"
 
-#: ../src/qml/components/channels/FxDialog.qml:32
+#: ../src/qml2/library/LibraryPanel.qml:124
+msgctxt "LibraryPanel|"
+msgid "By name"
+msgstr "Por nome"
+
+#: ../src/qml2/library/LibraryPanel.qml:124
+msgctxt "LibraryPanel|"
+msgid "By duration"
+msgstr "Por duração"
+
+#: ../src/qml2/library/LibraryPanel.qml:124
+msgctxt "LibraryPanel|"
+msgid "By format"
+msgstr "Por formato"
+
+#: ../src/qml2/library/LibraryPanel.qml:197
+msgctxt "LibraryPanel|"
+msgid "The library is empty."
+msgstr "A biblioteca está vazia."
+
+#: ../src/qml2/library/LibraryPanel.qml:197
+msgctxt "LibraryPanel|"
+msgid "No tracks match the search."
+msgstr "Nenhuma faixa corresponde à pesquisa."
+
+#: ../src/qml2/library/LibraryPanel.qml:205
+msgctxt "LibraryPanel|"
+msgid "Add audio files and drag them onto a channel."
+msgstr "Adicione arquivos de áudio e arraste-os para um canal."
+
+#: ../src/qml2/library/LibraryPanel.qml:236
+msgctxt "LibraryPanel|"
+msgid "Add audio files"
+msgstr "Adicionar ficheiros de áudio"
+
+#: ../src/qml2/library/LibraryPanel.qml:238
+msgctxt "LibraryPanel|"
+msgid "Audio (*.wav *.mp3 *.ogg *.flac)"
+msgstr "Áudio (*.wav *.mp3 *.ogg *.flac)"
+
+#: ../src/qml2/library/LibraryPanel.qml:238
+msgctxt "LibraryPanel|"
+msgid "All files (*)"
+msgstr "Todos os ficheiros (*)"
+
+#: ../src/qml2/library/LibraryPanel.qml:262
+msgctxt "LibraryPanel|"
+msgid "Remove track"
+msgstr "Remover faixa"
+
+#: ../src/qml2/library/LibraryPanel.qml:263
 #, qt-format
-msgctxt "FxDialog|"
-msgid "Effects — %1"
-msgstr "Efeitos — %1"
+msgctxt "LibraryPanel|"
+msgid "Remove “%1” from the library? It will be unbound from every channel in every preset."
+msgstr "Remover “%1” da biblioteca? Será desvinculado de todos os canais em todos os presets."
 
-#: ../src/qml/components/channels/FxDialog.qml:48
-msgctxt "FxDialog|"
-msgid "Reverb"
-msgstr ""
+#: ../src/qml2/library/LibraryPanel.qml:264
+msgctxt "LibraryPanel|"
+msgid "Remove"
+msgstr "Remover"
 
-#: ../src/qml/components/channels/FxDialog.qml:57
-msgctxt "FxDialog|"
-msgid "Room"
-msgstr "Sala"
+#: ../src/qml2/library/LibraryPanel.qml:275 ../src/qml2/library/LibraryPanel.qml:281
+msgctxt "LibraryPanel|"
+msgid "Tags"
+msgstr "Etiquetas"
 
-#: ../src/qml/components/channels/FxDialog.qml:62
-msgctxt "FxDialog|"
-msgid "Damping"
-msgstr "Amortecimento"
+#: ../src/qml2/library/LibraryPanel.qml:276
+msgctxt "LibraryPanel|"
+msgid "Separate tags with commas, e.g. “act 1, ambience”."
+msgstr "Separe as etiquetas com vírgulas, p. ex. «ato 1, ambiente»."
 
-#: ../src/qml/components/channels/FxDialog.qml:67
-#: ../src/qml/components/channels/FxDialog.qml:106
-#: ../src/qml/components/channels/FxDialog.qml:137
-msgctxt "FxDialog|"
-msgid "Mix"
-msgstr ""
+#: ../src/qml2/library/LibraryPanel.qml:277
+msgctxt "LibraryPanel|"
+msgid "Save"
+msgstr "Guardar"
 
-#: ../src/qml/components/channels/FxDialog.qml:80
-msgctxt "FxDialog|"
-msgid "Delay"
-msgstr ""
-
-#: ../src/qml/components/channels/FxDialog.qml:89
-msgctxt "FxDialog|"
-msgid "Time"
-msgstr "Tempo"
-
-#: ../src/qml/components/channels/FxDialog.qml:99
-msgctxt "FxDialog|"
-msgid "Feedback"
-msgstr ""
-
-#: ../src/qml/components/channels/FxDialog.qml:119
-msgctxt "FxDialog|"
-msgid "Distortion"
-msgstr ""
-
-#: ../src/qml/components/channels/FxDialog.qml:128
-msgctxt "FxDialog|"
-msgid "Drive"
-msgstr ""
-
-#: ../src/qml/components/channels/FxDialog.qml:150
-msgctxt "FxDialog|"
-msgid "Pitch"
-msgstr ""
-
-#: ../src/qml/components/channels/FxDialog.qml:159
-msgctxt "FxDialog|"
-msgid "Semitones"
-msgstr "Semitons"
-
-#: ../src/qml/components/channels/FxDialog.qml:177
-msgctxt "FxDialog|"
-msgid "Speed"
-msgstr ""
-
-#: ../src/qml/components/channels/FxDialog.qml:186
-msgctxt "FxDialog|"
-msgid "Tempo"
-msgstr ""
-
-#: ../src/qml/Main.qml:24
+#: ../src/qml2/Main.qml:39
 msgctxt "Main|"
-msgid "Luma"
-msgstr ""
+msgid "Show mode: editing is locked"
+msgstr "Modo espetáculo: a edição está bloqueada"
 
-#: ../src/qml/Main.qml:92
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Leave show mode?"
+msgstr "Sair do modo espetáculo?"
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Editing will be unlocked: regions, effects, cues, flows and assignments can be changed again."
+msgstr "A edição será desbloqueada: regiões, efeitos, cues, fluxos e atribuições poderão ser alterados de novo."
+
+#: ../src/qml2/Main.qml:42
+msgctxt "Main|"
+msgid "Unlock"
+msgstr "Desbloquear"
+
+#: ../src/qml2/Main.qml:33
+msgctxt "Main|"
+msgid "Project saved"
+msgstr "Projeto guardado"
+
+#: ../src/qml2/Main.qml:35
+msgctxt "Main|"
+msgid "Decide first whether to recover the autosave."
+msgstr "Decida primeiro se quer recuperar a cópia automática."
+
+#: ../src/qml2/Main.qml:37
+msgctxt "Main|"
+msgid "The project could not be saved."
+msgstr "Não foi possível guardar o projeto."
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Close Luma during the show?"
+msgstr "Fechar o Luma durante o espetáculo?"
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Show mode is on. Closing Luma stops all the audio."
+msgstr "O modo espetáculo está ativo. Fechar o Luma para todo o áudio."
+
+#: ../src/qml2/Main.qml:79
+msgctxt "Main|"
+msgid "Close Luma"
+msgstr "Fechar o Luma"
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Close the project during the show?"
+msgstr "Fechar o projeto durante o espetáculo?"
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Show mode is on. Closing the project stops all the audio."
+msgstr "O modo espetáculo está ativo. Fechar o projeto para todo o áudio."
+
+#: ../src/qml2/Main.qml:115
+msgctxt "Main|"
+msgid "Close project"
+msgstr "Fechar projeto"
+
+#: ../src/qml2/Main.qml:142
+msgctxt "Main|"
+msgid "About this project"
+msgstr "Sobre este projeto"
+
+#: ../src/qml2/Main.qml:143
+msgctxt "Main|"
+msgid "OK"
+msgstr "OK"
+
+#: ../src/qml2/Main.qml:136
+#, qt-format
+msgctxt "Main|"
+msgid "Show mode: editing is locked (%1 to unlock)"
+msgstr "Modo espetáculo: a edição está bloqueada (%1 para desbloquear)"
+
+#: ../src/qml2/Main.qml:147
+#, qt-format
+msgctxt "Main|"
+msgid "Rehearsal from cue %1 · %n channel(s) sounding"
+msgid_plural "Rehearsal from cue %1 · %n channel(s) sounding"
+msgstr[0] "Ensaio a partir do cue %1 · %n canal a tocar"
+msgstr[1] "Ensaio a partir do cue %1 · %n canais a tocar"
+
+#: ../src/qml2/Main.qml:149
+msgctxt "Main|"
+msgid "earlier flows are not restored"
+msgstr "os fluxos anteriores não são restaurados"
+
+#: ../src/qml2/Main.qml:141
+msgctxt "Main|"
+msgid "Stay in show mode"
+msgstr "Continuar em modo espetáculo"
+
+#: ../src/qml2/Main.qml:108
+#, qt-format
+msgctxt "Main|"
+msgid "Loading tracks… %1 %"
+msgstr "A carregar faixas… %1 %"
+
 msgctxt "Main|"
 msgid "Open project"
 msgstr "Abrir projeto"
 
-#: ../src/qml/Main.qml:93
+#: ../src/qml2/Main.qml:217
+msgctxt "Main|"
+msgid "Luma projects (*.luma *.lumapkg)"
+msgstr "Projetos Luma (*.luma *.lumapkg)"
+
 msgctxt "Main|"
 msgid "Luma project (*.luma)"
 msgstr "Projeto Luma (*.luma)"
 
-#: ../src/qml/Main.qml:99
+#: ../src/qml2/Main.qml:217
 msgctxt "Main|"
-msgid "Choose location"
-msgstr "Escolher localização"
+msgid "Luma project package (*.lumapkg)"
+msgstr "Pacote de projeto Luma (*.lumapkg)"
 
-#: ../src/qml/Main.qml:127
 msgctxt "Main|"
+msgid "Recover unsaved changes?"
+msgstr "Recuperar alterações não guardadas?"
+
+msgctxt "Main|"
+msgid "Luma closed without saving this project. An autosave with more recent changes was found. Recover it?"
+msgstr "O Luma fechou sem guardar este projeto. Foi encontrada uma gravação automática mais recente. Recuperá-la?"
+
+#: ../src/qml2/Main.qml:132
+msgctxt "Main|"
+msgid "Recover"
+msgstr "Recuperar"
+
+#: ../src/qml2/Main.qml:133
+msgctxt "Main|"
+msgid "Discard"
+msgstr "Descartar"
+
+#: ../src/qml2/Main.qml:229
+msgctxt "Main|"
+msgid "Create a project during the show?"
+msgstr "Criar um projeto durante o espetáculo?"
+
+#: ../src/qml2/Main.qml:229 ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Show mode is on. Opening another project stops all the audio."
+msgstr "O modo espetáculo está ativo. Abrir outro projeto para todo o áudio."
+
+#: ../src/qml2/Main.qml:229 ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Continue"
+msgstr "Continuar"
+
+#: ../src/qml2/Main.qml:234
+msgctxt "Main|"
+msgid "Open a project during the show?"
+msgstr "Abrir um projeto durante o espetáculo?"
+
+#: ../src/qml2/master/MasterBar.qml:24
+msgctxt "MasterBar|"
+msgid "MASTER"
+msgstr "MASTER"
+
+#: ../src/qml2/master/MasterBar.qml:52
+msgctxt "MasterBar|"
+msgid "Master volume"
+msgstr "Volume do master"
+
+#: ../src/qml2/master/MasterBar.qml:100
+msgctxt "MasterBar|"
+msgid "Master level"
+msgstr "Nível do master"
+
+#: ../src/qml2/master/MasterBar.qml:109
+#, qt-format
+msgctxt "MasterBar|"
+msgid "peak %1"
+msgstr "pico %1"
+
+#: ../src/qml2/master/MasterBar.qml:119
+msgctxt "MasterBar|"
+msgid "CLIP · click to clear"
+msgstr "CLIP · clique para limpar"
+
+#: ../src/qml2/master/MasterBar.qml:143
+msgctxt "MasterBar|"
+msgid "LUFS short-term"
+msgstr "LUFS de curto prazo"
+
+#: ../src/qml2/master/MasterBar.qml:158
+msgctxt "MasterBar|"
+msgid "limiter dB"
+msgstr "limitador dB"
+
+#: ../src/qml2/master/MasterBar.qml:173
+#, qt-format
+msgctxt "MasterBar|"
+msgid "MAIN · %1"
+msgstr "MAIN · %1"
+
+#: ../src/qml2/master/MasterBar.qml:173 ../src/qml2/master/MasterBar.qml:179
+msgctxt "MasterBar|"
+msgid "default"
+msgstr "predefinida"
+
+#: ../src/qml2/master/MasterBar.qml:179
+#, qt-format
+msgctxt "MasterBar|"
+msgid "%1 / PFL · %2"
+msgstr "%1 / PFL · %2"
+
+#: ../src/qml2/master/MasterBar.qml:179
+msgctxt "MasterBar|"
+msgid "not connected"
+msgstr "não ligada"
+
+#: ../src/engine/control/MidiInput.cpp:57
+msgctxt "MidiInput|"
+msgid "The ALSA MIDI sequencer is not available."
+msgstr "O sequenciador MIDI do ALSA não está disponível."
+
+#: ../src/engine/control/MidiInput.cpp:68
+msgctxt "MidiInput|"
+msgid "Could not create the MIDI input port."
+msgstr "Não foi possível criar a porta de entrada MIDI."
+
+#: ../src/engine/control/MidiInput.cpp:220
+msgctxt "MidiInput|"
+msgid "This build of Luma has no MIDI support (ALSA was not found)."
+msgstr "Esta compilação do Luma não tem MIDI (ALSA não encontrado)."
+
+msgctxt "MissingTracksDialog|"
+msgid "Missing tracks"
+msgstr "Faixas em falta"
+
+#, qt-format
+msgctxt "MissingTracksDialog|"
+msgid "%n track(s) of this project could not be found. Locate them or search a folder; the channels that use them stay silent until then."
+msgid_plural "%n track(s) of this project could not be found. Locate them or search a folder; the channels that use them stay silent until then."
+msgstr[0] "Não foi possível encontrar %n faixa deste projeto. Localize-a ou procure numa pasta; os canais que a usam ficam em silêncio até lá."
+msgstr[1] "Não foi possível encontrar %n faixas deste projeto. Localize-as ou procure numa pasta; os canais que as usam ficam em silêncio até lá."
+
+msgctxt "MissingTracksDialog|"
+msgid "Search folder…"
+msgstr "Procurar na pasta…"
+
+msgctxt "MissingTracksDialog|"
+msgid "Ignore"
+msgstr "Ignorar"
+
+msgctxt "MissingTracksDialog|"
+msgid "Locate…"
+msgstr "Localizar…"
+
+#, qt-format
+msgctxt "MissingTracksDialog|"
+msgid "Locate %1"
+msgstr "Localizar %1"
+
+msgctxt "MissingTracksDialog|"
+msgid "Audio (*.wav *.mp3 *.ogg *.flac)"
+msgstr "Áudio (*.wav *.mp3 *.ogg *.flac)"
+
+msgctxt "MissingTracksDialog|"
+msgid "All files (*)"
+msgstr "Todos os ficheiros (*)"
+
+msgctxt "MissingTracksDialog|"
+msgid "Search folder"
+msgstr "Procurar na pasta"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:17
+msgctxt "NewProjectDialog|"
 msgid "New project"
 msgstr "Novo projeto"
 
-#: ../src/qml/Main.qml:140
-msgctxt "Main|"
-msgid "Name"
-msgstr "Nome"
-
-#: ../src/qml/Main.qml:163
-msgctxt "Main|"
-msgid "Location"
-msgstr "Localização"
-
-#: ../src/qml/Main.qml:172
-msgctxt "Main|"
-msgid "(choose a folder)"
-msgstr "(escolha uma pasta)"
-
-#: ../src/qml/Main.qml:180
-msgctxt "Main|"
-msgid "Choose..."
-msgstr "Escolher..."
-
-#: ../src/qml/Main.qml:194
-msgctxt "Main|"
+#: ../src/qml2/dialogs/NewProjectDialog.qml:18
+msgctxt "NewProjectDialog|"
 msgid "Create"
 msgstr "Criar"
 
-#: ../src/qml/Main.qml:203
-#, fuzzy
-msgctxt "Main|"
+#: ../src/qml2/dialogs/NewProjectDialog.qml:27
+msgctxt "NewProjectDialog|"
+msgid "Name"
+msgstr "Nome"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:33
+msgctxt "NewProjectDialog|"
+msgid "My show"
+msgstr "O meu espetáculo"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:34
+msgctxt "NewProjectDialog|"
+msgid "Project name"
+msgstr "Nome do projeto"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:38
+msgctxt "NewProjectDialog|"
+msgid "Folder"
+msgstr "Pasta"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:45
+msgctxt "NewProjectDialog|"
+msgid "(choose a folder)"
+msgstr "(escolha uma pasta)"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:51
+msgctxt "NewProjectDialog|"
+msgid "Choose…"
+msgstr "Escolher…"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:56
+msgctxt "NewProjectDialog|"
+msgid "Channels"
+msgstr "Canais"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:64
+msgctxt "NewProjectDialog|"
+msgid "Number of channels"
+msgstr "Número de canais"
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:80
+msgctxt "NewProjectDialog|"
+msgid "Write a name and choose a folder."
+msgstr "Escreva um nome e escolha uma pasta."
+
+#: ../src/qml2/dialogs/NewProjectDialog.qml:91
+msgctxt "NewProjectDialog|"
+msgid "Choose location"
+msgstr "Escolher localização"
+
+#: ../src/qml2/flows/NodeProperties.qml:25
+msgctxt "NodeProperties|"
+msgid "Start"
+msgstr "Início"
+
+#: ../src/qml2/flows/NodeProperties.qml:25
+msgctxt "NodeProperties|"
+msgid "Effects"
+msgstr "Efeitos"
+
+#: ../src/qml2/flows/NodeProperties.qml:25
+msgctxt "NodeProperties|"
+msgid "EQ"
+msgstr "EQ"
+
+#: ../src/qml2/flows/NodeProperties.qml:25
+msgctxt "NodeProperties|"
+msgid "Region"
+msgstr "Região"
+
+#: ../src/qml2/flows/NodeProperties.qml:36
+msgctxt "NodeProperties|"
+msgid "Initial volume"
+msgstr "Volume inicial"
+
+#: ../src/qml2/flows/NodeProperties.qml:47
+msgctxt "NodeProperties|"
+msgid "Pan"
+msgstr "Panorâmica"
+
+#: ../src/qml2/flows/NodeProperties.qml:53
+msgctxt "NodeProperties|"
+msgid "Center"
+msgstr "Centro"
+
+#: ../src/qml2/flows/NodeProperties.qml:53
+#, qt-format
+msgctxt "NodeProperties|"
+msgid "L %1"
+msgstr "E %1"
+
+#: ../src/qml2/flows/NodeProperties.qml:53
+#, qt-format
+msgctxt "NodeProperties|"
+msgid "R %1"
+msgstr "D %1"
+
+#: ../src/qml2/flows/NodeProperties.qml:80
+msgctxt "NodeProperties|"
+msgid "Loop"
+msgstr "Repetição"
+
+#: ../src/qml2/flows/NodeProperties.qml:89
+msgctxt "NodeProperties|"
+msgid "Fades"
+msgstr "Fades"
+
+#: ../src/qml2/flows/NodeProperties.qml:95
+msgctxt "NodeProperties|"
+msgid "Duration"
+msgstr "Duração"
+
+#: ../src/qml2/flows/NodeProperties.qml:104
+msgctxt "NodeProperties|"
+msgid "Fade duration in seconds"
+msgstr "Duração do fade em segundos"
+
+#: ../src/qml2/flows/NodeProperties.qml:123
+msgctxt "NodeProperties|"
+msgid "Fade in to"
+msgstr "Fade in até"
+
+#: ../src/qml2/flows/NodeProperties.qml:131
+msgctxt "NodeProperties|"
+msgid "Fade in target in dB"
+msgstr "Nível final do fade in em dB"
+
+#: ../src/qml2/flows/NodeProperties.qml:142
+msgctxt "NodeProperties|"
+msgid "Fade out to"
+msgstr "Fade out até"
+
+#: ../src/qml2/flows/NodeProperties.qml:150
+msgctxt "NodeProperties|"
+msgid "Fade out target in dB"
+msgstr "Nível final do fade out em dB"
+
+#: ../src/qml2/flows/NodeProperties.qml:166
+msgctxt "NodeProperties|"
+msgid "Use the channel region"
+msgstr "Usar a região do canal"
+
+#: ../src/qml2/flows/NodeProperties.qml:177
+msgctxt "NodeProperties|"
+msgid "The channel has no region in this preset: set one for this node or leave the whole track."
+msgstr "O canal não tem região neste preset: defina uma para este nó ou deixe a faixa inteira."
+
+#: ../src/qml2/flows/NodeProperties.qml:182
+#, qt-format
+msgctxt "NodeProperties|"
+msgid "The node plays the channel region: %1 – %2."
+msgstr "O nó reproduz a região do canal: %1 – %2."
+
+#: ../src/qml2/flows/NodeProperties.qml:182
+#, qt-format
+msgctxt "NodeProperties|"
+msgid "Channel region: %1 – %2. This node uses its own region instead."
+msgstr "Região do canal: %1 – %2. Este nó usa em vez disso uma região própria."
+
+#: ../src/qml2/flows/NodeProperties.qml:184
+msgctxt "NodeProperties|"
+msgid "Remove node"
+msgstr "Remover nó"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:36
+msgctxt "PackageDialog|"
+msgid "This file is not a Luma project package."
+msgstr "Este ficheiro não é um pacote de projeto Luma."
+
+#: ../src/qml2/dialogs/PackageDialog.qml:44
+msgctxt "PackageDialog|"
+msgid "Package the project"
+msgstr "Empacotar o projeto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:47 ../src/qml2/dialogs/PackageDialog.qml:57
+msgctxt "PackageDialog|"
+msgid "Luma project package (*.lumapkg)"
+msgstr "Pacote de projeto Luma (*.lumapkg)"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:55
+msgctxt "PackageDialog|"
+msgid "Open a project package"
+msgstr "Abrir um pacote de projeto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:57
+msgctxt "PackageDialog|"
+msgid "All files (*)"
+msgstr "Todos os ficheiros (*)"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:62
+msgctxt "PackageDialog|"
+msgid "Where should the project be unpacked?"
+msgstr "Onde desempacotar o projeto?"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:71
+msgctxt "PackageDialog|"
+msgid "Packaging the project"
+msgstr "A empacotar o projeto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:71
+msgctxt "PackageDialog|"
+msgid "Unpacking the project"
+msgstr "A desempacotar o projeto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:72
+msgctxt "PackageDialog|"
+msgid "Copying the project and all its tracks into the package. Tracks outside the project folder are included too."
+msgstr "A copiar o projeto e todas as faixas para o pacote, incluindo as que estão fora da pasta do projeto."
+
+#: ../src/qml2/dialogs/PackageDialog.qml:72
+msgctxt "PackageDialog|"
+msgid "Unpacking the project and its tracks. It will open when finished."
+msgstr "A desempacotar o projeto e as faixas. Abrirá ao terminar."
+
+#: ../src/qml2/dialogs/PackageDialog.qml:75
+msgctxt "PackageDialog|"
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: ../src/qml/Main.qml:257
-msgctxt "Main|"
-msgid "Loading preset…"
-msgstr "A carregar preset…"
+#: ../src/qml2/dialogs/PackageDialog.qml:114
+#, qt-format
+msgctxt "PackageDialog|"
+msgid "Project packaged: %1"
+msgstr "Projeto empacotado: %1"
 
-#: ../src/qml/components/toolbar/PanicButton.qml:5
+#: ../src/qml2/dialogs/PackageDialog.qml:114
+msgctxt "PackageDialog|"
+msgid "Project unpacked and opened"
+msgstr "Projeto desempacotado e aberto"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:118
+msgctxt "PackageDialog|"
+msgid "Packaging cancelled"
+msgstr "Empacotamento cancelado"
+
+#: ../src/qml2/dialogs/PackageDialog.qml:118
+msgctxt "PackageDialog|"
+msgid "Unpacking cancelled"
+msgstr "Desempacotamento cancelado"
+
 msgctxt "PanicButton|"
 msgid "PANIC"
 msgstr "PÂNICO"
+
+#: ../src/qml2/top/PanicButton.qml:11
+msgctxt "PanicButton|"
+msgid "Panic: hold for one second to stop everything"
+msgstr "Pânico: mantenha um segundo para parar tudo"
+
+#: ../src/qml2/top/PanicButton.qml:13
+#, qt-format
+msgctxt "PanicButton|"
+msgid "Hold 1 s · %1"
+msgstr "Manter 1 s · %1"
 
 #: ../src/engine/backend/PortAudioBackend.cpp:44
 #, qt-format
@@ -641,111 +3127,412 @@ msgctxt "PortAudioBackend|"
 msgid "Could not open audio stream: %1"
 msgstr "Não foi possível abrir o fluxo de áudio: %1"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:33
+#: ../src/engine/backend/PortAudioBackend.cpp:167
+#, qt-format
+msgctxt "PortAudioBackend|"
+msgid "Could not start audio stream: %1"
+msgstr "Não foi possível iniciar o fluxo de áudio: %1"
+
+#: ../src/engine/backend/PortAudioBackend.cpp:1111
+msgctxt "PortAudioBackend|"
+msgid "unknown device"
+msgstr "dispositivo desconhecido"
+
+#: ../src/engine/backend/PortAudioBackend.cpp:1114
+#, qt-format
+msgctxt "PortAudioBackend|"
+msgid "The AUX audio output stopped responding (%1). Check that the device is still connected."
+msgstr "A saída de áudio AUX deixou de responder (%1). Verifique se o dispositivo ainda está ligado."
+
+#: ../src/engine/backend/PortAudioBackend.cpp:1117
+#, qt-format
+msgctxt "PortAudioBackend|"
+msgid "The audio output stopped responding (%1). Check that the device is still connected."
+msgstr "A saída de áudio deixou de responder (%1). Verifique se o dispositivo ainda está ligado."
+
 msgctxt "PreferencesDialog|"
 msgid "Preferences"
 msgstr "Preferências"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:47
+#: ../src/qml2/dialogs/PreferencesDialog.qml:21
 msgctxt "PreferencesDialog|"
-msgid "Open the last project on startup"
-msgstr "Abrir o último projeto ao iniciar"
+msgid "Close"
+msgstr "Fechar"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:74
+#: ../src/qml2/dialogs/PreferencesDialog.qml:30
 msgctxt "PreferencesDialog|"
-msgid "Language"
-msgstr "Idioma"
+msgid "Audio"
+msgstr "Áudio"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:81
+#: ../src/qml2/dialogs/PreferencesDialog.qml:30
 msgctxt "PreferencesDialog|"
-msgid "Applied after restart."
-msgstr "Aplicado após reiniciar."
+msgid "Interface"
+msgstr "Interface"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:122
+#: ../src/qml2/dialogs/PreferencesDialog.qml:30
+msgctxt "PreferencesDialog|"
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:30
+msgctxt "PreferencesDialog|"
+msgid "Project"
+msgstr "Projeto"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:32
+msgctxt "PreferencesDialog|"
+msgid "External control"
+msgstr "Controlo externo"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:39
+msgctxt "PreferencesDialog|"
+msgid "Control surface"
+msgstr "Mesa de controlo"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:62
+msgctxt "PreferencesDialog|"
+msgid "Audio system"
+msgstr "Sistema de áudio"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:63
+msgctxt "PreferencesDialog|"
+msgid "JACK also covers PipeWire (through pipewire-jack): Luma appears as «Luma» in qpwgraph or Carla. Automatic uses JACK/PipeWire when its server is running and ALSA otherwise."
+msgstr "O JACK inclui o PipeWire (via pipewire-jack): o Luma aparece como «Luma» no qpwgraph ou Carla. Automático usa JACK/PipeWire se o servidor estiver a correr e, caso contrário, ALSA."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:68 ../src/qml2/dialogs/PreferencesDialog.qml:99
+msgctxt "PreferencesDialog|"
+msgid "Automatic"
+msgstr "Automático"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:68
+msgctxt "PreferencesDialog|"
+msgid "JACK / PipeWire"
+msgstr "JACK / PipeWire"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:75
+msgctxt "PreferencesDialog|"
+msgid "Main device"
+msgstr "Dispositivo principal"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:52
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "%1 kHz · %2 ms latency · %n glitch(es)"
+msgid_plural "%1 kHz · %2 ms latency · %n glitch(es)"
+msgstr[0] "%1 kHz · %2 ms de latência · %n falha"
+msgstr[1] "%1 kHz · %2 ms de latência · %n falhas"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:52
+msgctxt "PreferencesDialog|"
+msgid "The audio output is not running."
+msgstr "A saída de áudio não está a funcionar."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:84
+msgctxt "PreferencesDialog|"
+msgid "Second device (optional)"
+msgstr "Segundo dispositivo (opcional)"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:85
+msgctxt "PreferencesDialog|"
+msgid "Another card or headphones. By default the AUX output and PFL go here."
+msgstr "Outra placa ou auscultadores. Por omissão, a saída AUX e o PFL vão para aqui."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:87
+msgctxt "PreferencesDialog|"
+msgid "None"
+msgstr "Nenhum"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:94
+msgctxt "PreferencesDialog|"
+msgid "Block size"
+msgstr "Tamanho do bloco"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:95
+msgctxt "PreferencesDialog|"
+msgid "Smaller blocks mean less latency but more risk of glitches. With JACK/PipeWire the server decides. Changing it restarts the audio output."
+msgstr "Blocos menores: menos latência mas mais risco de falhas. Com JACK/PipeWire decide o servidor. Alterá-lo reinicia a saída de áudio."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:99
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "%1 samples"
+msgstr "%1 amostras"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:70
+msgctxt "PreferencesDialog|"
+msgid "Search for new devices"
+msgstr "Procurar novos dispositivos"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:71
+msgctxt "PreferencesDialog|"
+msgid "For devices connected after Luma started. It restarts the audio output: playback cuts out for a moment."
+msgstr "Para dispositivos ligados depois de abrir o Luma. Reinicia a saída de áudio: a reprodução corta-se por um momento."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:75
+msgctxt "PreferencesDialog|"
+msgid "Search"
+msgstr "Procurar"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:119
+msgctxt "PreferencesDialog|"
+msgid "Outputs"
+msgstr "Saídas"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:123
+msgctxt "PreferencesDialog|"
+msgid "Each channel goes to one output. Each output is a pair of channels of the main or the second device; an output that is off, or that the device doesn't have, plays through MAIN. Saved with the project."
+msgstr "Cada canal vai para uma saída. Cada saída é um par de canais do dispositivo principal ou do segundo; uma saída desligada, ou que o dispositivo não tem, toca por MAIN. Guardado com o projeto."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:166
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "Output %1 name"
+msgstr "Nome da saída %1"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:174
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "%1 destination"
+msgstr "Destino de %1"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:195
+msgctxt "PreferencesDialog|"
+msgid "The device doesn't have these channels now: this output plays through MAIN."
+msgstr "O dispositivo não tem estes canais agora: esta saída toca por MAIN."
+
 msgctxt "PreferencesDialog|"
 msgid "Audio cache size"
 msgstr "Tamanho da cache de áudio"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:186
+#: ../src/qml2/dialogs/PreferencesDialog.qml:81
 msgctxt "PreferencesDialog|"
-msgid "Warming..."
-msgstr "A reaquecer..."
+msgid "Decoded tracks kept in memory."
+msgstr "Faixas descodificadas mantidas em memória."
 
-#: ../src/qml/components/options/PreferencesDialog.qml:186
-msgctxt "PreferencesDialog|"
-msgid "Rewarm"
-msgstr "Reaquecer"
-
-#: ../src/qml/components/options/PreferencesDialog.qml:249
-msgctxt "PreferencesDialog|"
-msgid "Press keys…"
-msgstr "Prime teclas…"
-
-#: ../src/qml/components/options/PreferencesDialog.qml:163
 msgctxt "PreferencesDialog|"
 msgid "Rewarm current project cache"
 msgstr "Reaquecer a cache do projeto atual"
 
-#: ../src/qml/components/options/PreferencesDialog.qml:170
 msgctxt "PreferencesDialog|"
 msgid "Decodes all project tracks into memory now."
 msgstr "Descodifica agora todas as faixas do projeto para a memória."
 
-#: ../src/qml/components/options/PreferencesDialog.qml:200
+#: ../src/qml2/dialogs/PreferencesDialog.qml:98
 msgctxt "PreferencesDialog|"
-msgid "Keyboard shortcuts"
-msgstr "Atalhos de teclado"
+msgid "Warming…"
+msgstr "A pré-carregar…"
 
-#: ../src/qml/components/presets/PresetButton.qml:11
+msgctxt "PreferencesDialog|"
+msgid "Rewarm"
+msgstr "Reaquecer"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:110
+msgctxt "PreferencesDialog|"
+msgid "Theme"
+msgstr "Tema"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:113
+msgctxt "PreferencesDialog|"
+msgid "Dark"
+msgstr "Escuro"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:113
+msgctxt "PreferencesDialog|"
+msgid "Light"
+msgstr "Claro"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:129
+msgctxt "PreferencesDialog|"
+msgid "Window without system frame"
+msgstr "Janela sem moldura do sistema"
+
+msgctxt "PreferencesDialog|"
+msgid "Applied after restart."
+msgstr "Aplicado após reiniciar."
+
+msgctxt "PreferencesDialog|"
+msgid "Language"
+msgstr "Idioma"
+
+msgctxt "PreferencesDialog|"
+msgid "Open the last project on startup"
+msgstr "Abrir o último projeto ao iniciar"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:171
+msgctxt "PreferencesDialog|"
+msgid "Show"
+msgstr "Espetáculo"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:175
+msgctxt "PreferencesDialog|"
+msgid "Minimum time between two GOs"
+msgstr "Tempo mínimo entre dois GO"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:176
+msgctxt "PreferencesDialog|"
+msgid "A second GO that arrives sooner is ignored: double presses, bouncing pedals or two controls at once. 0 turns the protection off."
+msgstr "Um segundo GO que chegue antes é ignorado: duplos toques, pedais que ressaltam ou dois controlos ao mesmo tempo. 0 desativa a proteção."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:184
+msgctxt "PreferencesDialog|"
+msgid "Minimum time between two GOs in milliseconds"
+msgstr "Tempo mínimo entre dois GO em milissegundos"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:164
+msgctxt "PreferencesDialog|"
+msgid "Click a shortcut and press the new keys. Esc cancels."
+msgstr "Clique num atalho e prima as novas teclas. Esc cancela."
+
+msgctxt "PreferencesDialog|"
+msgid "Press keys…"
+msgstr "Prime teclas…"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:190
 #, qt-format
-msgctxt "PresetButton|"
+msgctxt "PreferencesDialog|"
+msgid "Shortcut for %1"
+msgstr "Atalho para %1"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:220
+msgctxt "PreferencesDialog|"
+msgid "Restore default shortcut"
+msgstr "Repor o atalho predefinido"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:265
+msgctxt "PreferencesDialog|"
+msgid "Show mode is on: project settings are locked."
+msgstr "O modo espetáculo está ativo: as definições do projeto estão bloqueadas."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:233
+msgctxt "PreferencesDialog|"
+msgid "Open a project to change these settings."
+msgstr "Abra um projeto para alterar estas definições."
+
+msgctxt "PreferencesDialog|"
+msgid "Pan law"
+msgstr "Lei de panorâmica"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:374
+msgctxt "PreferencesDialog|"
+msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned: projects from 1.0 open with it so they sound the same."
+msgstr "A potência constante mantém o nível ao fazer panorâmica. O balanço é a panorâmica do Luma 1.0: os projetos da 1.0 abrem com ele para soarem igual."
+
+msgctxt "PreferencesDialog|"
+msgid "Constant power"
+msgstr "Potência constante"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:73
+msgctxt "PreferencesDialog|"
+msgid "Balance"
+msgstr "Balanço"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:239
+msgctxt "PreferencesDialog|"
+msgid "Number of channels"
+msgstr "Número de canais"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:240
+msgctxt "PreferencesDialog|"
+msgid "Between 1 and 40 · applies to every preset. Removing channels unbinds their tracks."
+msgstr "Entre 1 e 40 · aplica-se a todos os presets. Remover canais desassocia as suas faixas."
+
+msgctxt "PreferencesDialog|"
+msgid "Preset crossfade"
+msgstr "Transição entre presets"
+
+msgctxt "PreferencesDialog|"
+msgid "Channels that change track fade out over this time; the ones that keep their track glide to the new volume. Saved with the project."
+msgstr "Os canais que mudam de faixa desvanecem durante este tempo; os que mantêm a sua passam suavemente para o novo volume. Guardado com o projeto."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:278
+msgctxt "PreferencesDialog|"
+msgid "Remove channels?"
+msgstr "Remover canais?"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:279
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "Channels above %1 will be removed from every preset, with their tracks and settings."
+msgstr "Os canais acima de %1 serão removidos de todos os presets, com as suas faixas e definições."
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:280
+msgctxt "PreferencesDialog|"
+msgid "Remove"
+msgstr "Remover"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:290
+msgctxt "PreferencesDialog|"
+msgid "System default"
+msgstr "Predefinição do sistema"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:436
+#, qt-format
+msgctxt "PreferencesDialog|"
+msgid "%1 (%2 ch)"
+msgstr "%1 (%2 can.)"
+
+#: ../src/engine/PresetManager.cpp:90
+#, qt-format
+msgctxt "PresetManager|"
+msgid "Preset %1"
+msgstr "Preset %1"
+
+#: ../src/qml2/top/PresetSelector.qml:21
+msgctxt "PresetSelector|"
+msgid "Presets"
+msgstr "Presets"
+
+#: ../src/qml2/top/PresetSelector.qml:40
+msgctxt "PresetSelector|"
+msgid "More presets"
+msgstr "Mais presets"
+
+#: ../src/qml2/top/PresetSelector.qml:83 ../src/qml2/top/PresetSelector.qml:100
+#, qt-format
+msgctxt "PresetSelector|"
 msgid "P%1"
-msgstr ""
+msgstr "P%1"
 
-#: ../src/qml/components/presets/PresetDialog.qml:5
-msgctxt "PresetDialog|"
-msgid "Change preset"
-msgstr "Mudar preset"
+#: ../src/qml2/top/PresetSelector.qml:83
+msgctxt "PresetSelector|"
+msgid "unsaved changes"
+msgstr "alterações por guardar"
 
-#: ../src/qml/components/presets/PresetDialog.qml:6
+#: ../src/qml2/top/PresetSelector.qml:134
+msgctxt "PresetSelector|"
+msgid "Rename…"
+msgstr "Renomear…"
+
+#: ../src/qml2/top/PresetSelector.qml:141
+msgctxt "PresetSelector|"
+msgid "Set color…"
+msgstr "Definir cor…"
+
+#: ../src/qml2/top/PresetSelector.qml:145
+msgctxt "PresetSelector|"
+msgid "Reset color"
+msgstr "Repor cor"
+
+#: ../src/qml2/top/PresetSelector.qml:152
 #, qt-format
-msgctxt "PresetDialog|"
-msgid "Switch to preset %1? Current playback will stop."
-msgstr "Mudar para o preset %1? A reprodução atual será interrompida."
+msgctxt "PresetSelector|"
+msgid "Rename preset %1"
+msgstr "Renomear o preset %1"
 
-#: ../src/qml/components/channels/ProgressDialog.qml:45
-#, qt-format
-msgctxt "ProgressDialog|"
-msgid "Track — %1"
-msgstr "Faixa — %1"
+#: ../src/qml2/top/PresetSelector.qml:153
+msgctxt "PresetSelector|"
+msgid "Rename"
+msgstr "Renomear"
 
-#: ../src/qml/components/channels/ProgressDialog.qml:58
-#, qt-format
-msgctxt "ProgressDialog|"
-msgid "Duration: %1"
-msgstr "Duração: %1"
+#: ../src/qml2/top/PresetSelector.qml:157
+msgctxt "PresetSelector|"
+msgid "Preset name"
+msgstr "Nome do preset"
 
-#: ../src/qml/components/channels/ProgressDialog.qml:64
-#, qt-format
-msgctxt "ProgressDialog|"
-msgid "Position: %1"
-msgstr "Posição: %1"
-
-#: ../src/qml/components/channels/ProgressDialog.qml:74
-#, qt-format
-msgctxt "ProgressDialog|"
-msgid "Region: %1"
-msgstr "Região: %1"
-
-#: ../src/qml/components/channels/ProgressDialog.qml:197
-msgctxt "ProgressDialog|"
-msgid "Clear start"
-msgstr "Limpar início"
-
-#: ../src/qml/components/channels/ProgressDialog.qml:203
-msgctxt "ProgressDialog|"
-msgid "Clear end"
-msgstr "Limpar fim"
+#: ../src/qml2/top/PresetSelector.qml:169
+msgctxt "PresetSelector|"
+msgid "Preset color"
+msgstr "Cor do preset"
 
 #: ../src/engine/ProjectManager.cpp:73
 msgctxt "ProjectManager|"
@@ -781,10 +3568,163 @@ msgctxt "ProjectManager|"
 msgid "Could not open the project: %1"
 msgstr "Não foi possível abrir o projeto: %1"
 
+#: ../src/engine/ProjectManager.cpp:195
+msgctxt "ProjectManager|"
+msgid "Could not recover the autosave."
+msgstr "Não foi possível recuperar a gravação automática."
+
 #: ../src/engine/ProjectManager.cpp:139
 msgctxt "ProjectManager|"
 msgid "Only local files are supported."
 msgstr "Apenas ficheiros locais são suportados."
+
+#: ../src/engine/ProjectManager.cpp:178
+#, qt-format
+msgctxt "ProjectManager|"
+msgid "Could not use the file: %1"
+msgstr "Não foi possível usar o ficheiro: %1"
+
+#: ../src/engine/ProjectManager.cpp:430
+msgctxt "ProjectManager|"
+msgid "Could not save the project before packaging it."
+msgstr "Não foi possível guardar o projeto antes de o empacotar."
+
+#: ../src/engine/ProjectPackage.cpp:238
+msgctxt "ProjectPackage|"
+msgid "Could not read the project file."
+msgstr "Não foi possível ler o ficheiro do projeto."
+
+#: ../src/engine/ProjectPackage.cpp:242
+msgctxt "ProjectPackage|"
+msgid "The project file is not valid."
+msgstr "O ficheiro do projeto não é válido."
+
+#: ../src/engine/ProjectPackage.cpp:305
+msgctxt "ProjectPackage|"
+msgid "Could not create the package file."
+msgstr "Não foi possível criar o ficheiro do pacote."
+
+#: ../src/engine/ProjectPackage.cpp:317 ../src/engine/ProjectPackage.cpp:332 ../src/engine/ProjectPackage.cpp:465
+msgctxt "ProjectPackage|"
+msgid "Cancelled."
+msgstr "Cancelado."
+
+#: ../src/engine/ProjectPackage.cpp:324
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not read %1."
+msgstr "Não foi possível ler %1."
+
+#: ../src/engine/ProjectPackage.cpp:337 ../src/engine/ProjectPackage.cpp:340
+msgctxt "ProjectPackage|"
+msgid "Could not write the package (is there enough free space?)."
+msgstr "Não foi possível escrever o pacote (há espaço livre suficiente?)."
+
+#: ../src/engine/ProjectPackage.cpp:357 ../src/engine/ProjectPackage.cpp:385
+msgctxt "ProjectPackage|"
+msgid "The package is incomplete."
+msgstr "O pacote está incompleto."
+
+#: ../src/engine/ProjectPackage.cpp:363 ../src/engine/ProjectPackage.cpp:422
+msgctxt "ProjectPackage|"
+msgid "The file is not a Luma package."
+msgstr "O ficheiro não é um pacote Luma."
+
+#: ../src/engine/ProjectPackage.cpp:375
+msgctxt "ProjectPackage|"
+msgid "The package is damaged."
+msgstr "O pacote está danificado."
+
+#: ../src/engine/ProjectPackage.cpp:425
+msgctxt "ProjectPackage|"
+msgid "The destination folder does not exist."
+msgstr "A pasta de destino não existe."
+
+#: ../src/engine/ProjectPackage.cpp:429 ../src/engine/ProjectPackage.cpp:453
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not create %1."
+msgstr "Não foi possível criar %1."
+
+#: ../src/engine/ProjectPackage.cpp:432
+msgctxt "ProjectPackage|"
+msgid "Could not read the package."
+msgstr "Não foi possível ler o pacote."
+
+#: ../src/engine/ProjectPackage.cpp:445
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "The package contains an unsafe path: %1"
+msgstr "O pacote contém um caminho inseguro: %1"
+
+#: ../src/engine/ProjectPackage.cpp:458
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not write %1."
+msgstr "Não foi possível escrever %1."
+
+#: ../src/engine/ProjectPackage.cpp:466
+#, qt-format
+msgctxt "ProjectPackage|"
+msgid "Could not write %1 (is there enough free space?)."
+msgstr "Não foi possível escrever %1 (há espaço livre suficiente?)."
+
+#: ../src/engine/ProjectPackage.cpp:475
+msgctxt "ProjectPackage|"
+msgid "The package does not contain a project."
+msgstr "O pacote não contém nenhum projeto."
+
+#: ../src/qml2/panels/RegionEditor.qml:35 ../src/qml2/panels/RegionEditor.qml:39
+msgctxt "RegionEditor|"
+msgid "Play only the region"
+msgstr "Reproduzir só a região"
+
+#: ../src/qml2/panels/RegionEditor.qml:36
+msgctxt "RegionEditor|"
+msgid "Playback starts at the start mark and ends at the end mark."
+msgstr "A reprodução começa na marca de início e termina na de fim."
+
+#: ../src/qml2/panels/RegionEditor.qml:76
+msgctxt "RegionEditor|"
+msgid "Start"
+msgstr "Início"
+
+#: ../src/qml2/panels/RegionEditor.qml:86
+msgctxt "RegionEditor|"
+msgid "Region start in seconds"
+msgstr "Início da região em segundos"
+
+#: ../src/qml2/panels/RegionEditor.qml:92 ../src/qml2/panels/RegionEditor.qml:113
+msgctxt "RegionEditor|"
+msgid "Clear"
+msgstr "Limpar"
+
+#: ../src/qml2/panels/RegionEditor.qml:97
+msgctxt "RegionEditor|"
+msgid "End"
+msgstr "Fim"
+
+#: ../src/qml2/panels/RegionEditor.qml:107
+msgctxt "RegionEditor|"
+msgid "Region end in seconds"
+msgstr "Fim da região em segundos"
+
+#: ../src/qml2/panels/RegionEditor.qml:121
+#, qt-format
+msgctxt "RegionEditor|"
+msgid "Duration %1 · region %2"
+msgstr "Duração %1 · região %2"
+
+#: ../src/qml2/panels/RegionEditor.qml:128
+msgctxt "RegionEditor|"
+msgid "Reset region"
+msgstr "Repor região"
+
+#: ../src/engine/control/SerialSurface.cpp:256
+#, qt-format
+msgctxt "SerialSurface|"
+msgid "Simulator (%1)"
+msgstr "Simulador (%1)"
 
 #: ../src/engine/SessionManager.cpp:173
 #, qt-format
@@ -816,25 +3756,410 @@ msgctxt "SessionManager|"
 msgid "Corrupt session (%1); ignoring it."
 msgstr "Sessão corrompida (%1); a ignorar."
 
-#: ../src/qml/components/SplashScreen.qml:34
+#: ../src/engine/SessionManager.cpp:355
+#, qt-format
+msgctxt "SessionManager|"
+msgid "This project comes from Luma 1.0 and used delay or distortion, which Luma 2.0 no longer has. These channels will sound different: %1"
+msgstr "Este projeto vem do Luma 1.0 e usava atraso ou distorção, que o Luma 2.0 já não tem. Estes canais vão soar diferente: %1"
+
+#: ../src/engine/SessionManager.cpp:275
+#, qt-format
+msgctxt "SessionManager|"
+msgid "This project was saved by a newer version of Luma (format %1); this version supports up to format %2."
+msgstr "Este projeto foi guardado com uma versão mais recente do Luma (formato %1); esta versão suporta até ao formato %2."
+
 msgctxt "SplashScreen|"
 msgid "Starting up… loading your project."
 msgstr "A iniciar… a carregar o teu projeto."
 
-#: ../src/qml/components/toolbar/Toolbar.qml:43
-msgctxt "Toolbar|"
-msgid "PROJECTS"
-msgstr "PROJETOS"
+#: ../src/engine/control/SurfaceFeedback.cpp:103
+#, qt-format
+msgctxt "SurfaceFeedback|"
+msgid "Test %1"
+msgstr "Teste %1"
 
-#: ../src/qml/components/toolbar/Toolbar.qml:45
-msgctxt "Toolbar|"
-msgid "Close project and go to the welcome screen"
-msgstr "Fechar o projeto e ir para o ecrã de boas-vindas"
+#: ../src/engine/control/SurfaceFeedback.cpp:110
+msgctxt "SurfaceFeedback|"
+msgid "Display test"
+msgstr "Teste dos ecrãs"
 
-#: ../src/qml/components/toolbar/Toolbar.qml:59
-msgctxt "Toolbar|"
-msgid "MASTER"
-msgstr ""
+#: ../src/engine/control/SurfaceFeedback.cpp:111
+msgctxt "SurfaceFeedback|"
+msgid "Every LED blinks in its colour"
+msgstr "Cada LED pisca na sua cor"
+
+#: ../src/engine/control/SurfaceFeedback.cpp:181
+msgctxt "SurfaceFeedback|"
+msgid "End of the cue list"
+msgstr "Fim da lista de cues"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:20
+msgctxt "SurfaceTab|"
+msgid "Connection"
+msgstr "Ligação"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:24 ../src/qml2/dialogs/SurfaceTab.qml:28
+msgctxt "SurfaceTab|"
+msgid "Use the control surface"
+msgstr "Usar a mesa de controlo"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:25
+msgctxt "SurfaceTab|"
+msgid "The Raspberry Pi Pico surface over USB, or the simulator (luma-console-sim) to try it without hardware. If it is unplugged during the show, the audio keeps playing as it is."
+msgstr "A mesa com Raspberry Pi Pico por USB, ou o simulador (luma-console-sim) para a testar sem hardware. Se for desligada durante o espetáculo, o áudio continua tal como está."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:35 ../src/qml2/dialogs/SurfaceTab.qml:42
+msgctxt "SurfaceTab|"
+msgid "Port"
+msgstr "Porta"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:36
+msgctxt "SurfaceTab|"
+msgid "Automatic finds the Pico by its USB identifier, or the simulator if it is running."
+msgstr "Automático encontra a Pico pelo identificador USB, ou o simulador se estiver aberto."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:44
+msgctxt "SurfaceTab|"
+msgid "Automatic"
+msgstr "Automático"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:44
+#, qt-format
+msgctxt "SurfaceTab|"
+msgid "%1 (Pico)"
+msgstr "%1 (Pico)"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:51
+msgctxt "SurfaceTab|"
+msgid "Search for ports"
+msgstr "Procurar portas"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:77
+msgctxt "SurfaceTab|"
+msgid "Test displays and LEDs"
+msgstr "Testar ecrãs e LEDs"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:84
+#, qt-format
+msgctxt "SurfaceTab|"
+msgid "Last control: %1"
+msgstr "Último controlo: %1"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:94
+msgctxt "SurfaceTab|"
+msgid "Behaviour"
+msgstr "Comportamento"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:98
+msgctxt "SurfaceTab|"
+msgid "Hold to change preset"
+msgstr "Manter para mudar de preset"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:99
+msgctxt "SurfaceTab|"
+msgid "How long PST− and PST+ must be held. A short press does nothing, so a preset never changes by accident."
+msgstr "Quanto tempo manter PST− e PST+. Um toque curto não faz nada, assim um preset nunca muda por engano."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:112
+msgctxt "SurfaceTab|"
+msgid "Hold to leave show mode"
+msgstr "Manter para sair do modo espetáculo"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:113
+msgctxt "SurfaceTab|"
+msgid "A short press on FUNCTION turns show mode on; holding it this long turns it off."
+msgstr "Um toque curto em FUNÇÃO ativa o modo espetáculo; mantê-lo este tempo desativa-o."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:126
+msgctxt "SurfaceTab|"
+msgid "Brightness"
+msgstr "Brilho"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:127
+msgctxt "SurfaceTab|"
+msgid "Displays and LEDs."
+msgstr "Ecrãs e LEDs."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:142
+msgctxt "SurfaceTab|"
+msgid "Faders and dials"
+msgstr "Faders e botões"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:146
+msgctxt "SurfaceTab|"
+msgid "Calibrate"
+msgstr "Calibrar"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Step 1 of 2: pull every fader all the way down and turn every dial fully left, then press Next."
+msgstr "Passo 1 de 2: baixe todos os faders até ao fim e rode todos os botões para a esquerda; depois prima Seguinte."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Step 2 of 2: push every fader all the way up and turn every dial fully right, then press Finish."
+msgstr "Passo 2 de 2: suba todos os faders até ao fim e rode todos os botões para a direita; depois prima Concluir."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Calibrated. A fader mounted upside down is corrected here too."
+msgstr "Calibrada. Um fader montado ao contrário também é corrigido aqui."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Not calibrated: the full range of the converter is used."
+msgstr "Sem calibração: usa-se toda a gama do conversor."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:154
+msgctxt "SurfaceTab|"
+msgid "Calibrate…"
+msgstr "Calibrar…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:160
+msgctxt "SurfaceTab|"
+msgid "Reset"
+msgstr "Repor"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:167
+msgctxt "SurfaceTab|"
+msgid "Next"
+msgstr "Próximo"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:167
+msgctxt "SurfaceTab|"
+msgid "Finish"
+msgstr "Concluir"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:173
+msgctxt "SurfaceTab|"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:180
+msgctxt "SurfaceTab|"
+msgid "Dead zone"
+msgstr "Zona morta"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:181
+msgctxt "SurfaceTab|"
+msgid "Converter steps (0–4095) a fader or dial must move before Luma reacts. Raise it if a still fader flickers."
+msgstr "Passos do conversor (0–4095) que um fader ou botão tem de percorrer antes de o Luma reagir. Aumente-a se um fader parado oscilar."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:195
+msgctxt "SurfaceTab|"
+msgid "Control map"
+msgstr "Mapa de controlos"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:199
+msgctxt "SurfaceTab|"
+msgid "Which physical control does each function. If a button ended up somewhere else when building the surface, click its function and press or move the right control."
+msgstr "Que controlo físico faz cada função. Se ao montar a mesa um botão ficou noutro sítio, clique na função e prima ou mova o controlo certo."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:208
+msgctxt "SurfaceTab|"
+msgid "Export…"
+msgstr "Exportar…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:216
+msgctxt "SurfaceTab|"
+msgid "Import…"
+msgstr "Importar…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:224
+msgctxt "SurfaceTab|"
+msgid "Default map"
+msgstr "Mapa predefinido"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:254
+msgctxt "SurfaceTab|"
+msgid "Move…"
+msgstr "Mova…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:254
+msgctxt "SurfaceTab|"
+msgid "Press…"
+msgstr "Prima…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:254
+msgctxt "SurfaceTab|"
+msgid "—"
+msgstr "—"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:255
+#, qt-format
+msgctxt "SurfaceTab|"
+msgid "%1 · click to learn"
+msgstr "%1 · clique para aprender"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:271
+msgctxt "SurfaceTab|"
+msgid "Export the control map"
+msgstr "Exportar o mapa de controlos"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:271
+msgctxt "SurfaceTab|"
+msgid "Import a control map"
+msgstr "Importar um mapa de controlos"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:274
+msgctxt "SurfaceTab|"
+msgid "Control map (*.json)"
+msgstr "Mapa de controlos (*.json)"
+
+#: ../src/qml2/top/TopBar.qml:69
+msgctxt "TopBar|"
+msgid "Projects"
+msgstr "Projetos"
+
+#: ../src/qml2/top/TopBar.qml:71
+msgctxt "TopBar|"
+msgid "Close the project and go to the start screen"
+msgstr "Fechar o projeto e ir para o ecrã inicial"
+
+#: ../src/qml2/top/TopBar.qml:109
+#, qt-format
+msgctxt "TopBar|"
+msgid "Unsaved changes · backup %1"
+msgstr "Alterações por guardar · cópia %1"
+
+#: ../src/qml2/top/TopBar.qml:109
+msgctxt "TopBar|"
+msgid "Unsaved changes"
+msgstr "Alterações por guardar"
+
+#: ../src/qml2/top/TopBar.qml:112
+#, qt-format
+msgctxt "TopBar|"
+msgid "Saved · %1"
+msgstr "Guardado · %1"
+
+#: ../src/qml2/top/TopBar.qml:139
+#, qt-format
+msgctxt "TopBar|"
+msgid "show %1"
+msgstr "espetáculo %1"
+
+#: ../src/qml2/top/TopBar.qml:139
+msgctxt "TopBar|"
+msgid "show —"
+msgstr "espetáculo —"
+
+#: ../src/qml2/top/TopBar.qml:150
+msgctxt "TopBar|"
+msgid "Show timer: starts with the first GO; click to start or reset"
+msgstr "Cronómetro do espetáculo: arranca com o primeiro GO; clique para iniciar ou repor"
+
+#: ../src/qml2/top/TopBar.qml:168
+#, qt-format
+msgctxt "TopBar|"
+msgid "Audio status: %1"
+msgstr "Estado do áudio: %1"
+
+#: ../src/qml2/top/TopBar.qml:168
+msgctxt "TopBar|"
+msgid "stopped"
+msgstr "parado"
+
+#: ../src/qml2/top/TopBar.qml:182
+msgctxt "TopBar|"
+msgid "Audio on"
+msgstr "Áudio ativo"
+
+#: ../src/qml2/top/TopBar.qml:182
+msgctxt "TopBar|"
+msgid "No audio"
+msgstr "Sem áudio"
+
+#: ../src/qml2/top/TopBar.qml:191
+#, qt-format
+msgctxt "TopBar|"
+msgid "%1 kHz · %2 ms · %n glitch(es)"
+msgid_plural "%1 kHz · %2 ms · %n glitch(es)"
+msgstr[0] "%1 kHz · %2 ms · %n falha"
+msgstr[1] "%1 kHz · %2 ms · %n falhas"
+
+#: ../src/qml2/top/TopBar.qml:218
+#, qt-format
+msgctxt "TopBar|"
+msgid "Save project (%1)"
+msgstr "Guardar projeto (%1)"
+
+#: ../src/qml2/top/TopBar.qml:227
+msgctxt "TopBar|"
+msgid "Package the project with its tracks…"
+msgstr "Empacotar o projeto com as faixas…"
+
+#: ../src/qml2/top/TopBar.qml:229
+msgctxt "TopBar|"
+msgid "Package the project and all its tracks into a single file, to take it to another computer"
+msgstr "Empacota o projeto e todas as faixas num único ficheiro, para o levar para outro computador"
+
+#: ../src/qml2/top/TopBar.qml:204
+#, qt-format
+msgctxt "TopBar|"
+msgid "Undo %1"
+msgstr "Anular %1"
+
+#: ../src/qml2/top/TopBar.qml:204
+msgctxt "TopBar|"
+msgid "Undo"
+msgstr "Desfazer"
+
+#: ../src/qml2/top/TopBar.qml:213
+#, qt-format
+msgctxt "TopBar|"
+msgid "Redo %1"
+msgstr "Refazer %1"
+
+#: ../src/qml2/top/TopBar.qml:213
+msgctxt "TopBar|"
+msgid "Redo"
+msgstr "Refazer"
+
+#: ../src/qml2/top/TopBar.qml:221 ../src/qml2/top/TopBar.qml:223
+msgctxt "TopBar|"
+msgid "Preferences"
+msgstr "Preferências"
+
+#: ../src/qml2/top/TopBar.qml:258
+msgctxt "TopBar|"
+msgid "Show mode"
+msgstr "Modo espetáculo"
+
+#: ../src/qml2/top/TopBar.qml:259
+#, qt-format
+msgctxt "TopBar|"
+msgid "Leave show mode (%1)"
+msgstr "Sair do modo espetáculo (%1)"
+
+#: ../src/qml2/top/TopBar.qml:259
+#, qt-format
+msgctxt "TopBar|"
+msgid "Show mode: lock editing (%1)"
+msgstr "Modo espetáculo: bloquear a edição (%1)"
+
+#: ../src/qml2/top/TopBar.qml:244
+#, qt-format
+msgctxt "TopBar|"
+msgid "Change to %1?"
+msgstr "Mudar para %1?"
+
+#: ../src/qml2/top/TopBar.qml:244
+#, qt-format
+msgctxt "TopBar|"
+msgid "P%1"
+msgstr "P%1"
+
+#: ../src/qml2/top/TopBar.qml:245
+#, qt-format
+msgctxt "TopBar|"
+msgid "Channels are playing. Those that change track fade out over %1 s; the rest glide to their new level."
+msgstr "Há canais a tocar. Os que mudam de faixa fazem fade out em %1 s; os restantes deslizam para o novo nível."
+
+#: ../src/qml2/top/TopBar.qml:246
+msgctxt "TopBar|"
+msgid "Change preset"
+msgstr "Mudar preset"
 
 #: ../src/engine/TrackLibrary.cpp:73
 #, qt-format
@@ -860,117 +4185,220 @@ msgctxt "TrackLibrary|"
 msgid "Only local files are supported: %1"
 msgstr "Apenas ficheiros locais são suportados: %1"
 
-#: ../src/qml/components/TrackList.qml:51
-msgctxt "TrackList|"
-msgid "Add audio files"
-msgstr "Adicionar ficheiros de áudio"
-
-#: ../src/qml/components/TrackList.qml:53
-msgctxt "TrackList|"
-msgid "Audio (*.wav *.mp3 *.ogg *.flac)"
-msgstr ""
-
-#: ../src/qml/components/TrackList.qml:53
-msgctxt "TrackList|"
-msgid "All files (*)"
-msgstr "Todos os ficheiros (*)"
-
-#: ../src/qml/components/TrackList.qml:63
-msgctxt "TrackList|"
-msgid "Remove track"
-msgstr "Remover faixa"
-
-#: ../src/qml/components/TrackList.qml:64
+#: ../src/engine/TrackLibrary.cpp:186
 #, qt-format
-msgctxt "TrackList|"
-msgid ""
-"Remove “%1” from the library? It will be unbound from every channel in every "
-"preset."
-msgstr ""
-"Remover “%1” da biblioteca? Será desvinculado de todos os canais em todos os "
-"presets."
+msgctxt "TrackLibrary|"
+msgid "Could not delete the track file: %1"
+msgstr "Não foi possível apagar o arquivo da faixa: %1"
 
-#: ../src/qml/components/TrackList.qml:85
-msgctxt "TrackList|"
-msgid "Track list"
-msgstr "Lista de faixas"
+#: ../src/qml2/library/TrackRow.qml:101
+msgctxt "TrackRow|"
+msgid "missing"
+msgstr "em falta"
 
-#: ../src/qml/components/TrackList.qml:97
-msgctxt "TrackList|"
-msgid "Add files"
-msgstr "Adicionar ficheiros"
+#: ../src/qml2/library/TrackRow.qml:104
+#, qt-format
+msgctxt "TrackRow|"
+msgid "%1 LUFS"
+msgstr "%1 LUFS"
 
-#: ../src/qml/components/TrackList.qml:127
-msgctxt "TrackList|"
-msgid ""
-"The library is empty.\n"
-"Press “Add files” and then BIND\n"
-"to send a track to a channel."
-msgstr ""
-"A biblioteca está vazia.\n"
-"Clica em “Adicionar ficheiros” e depois em Vincular\n"
-"para enviar uma faixa para um canal."
+#: ../src/qml2/library/TrackRow.qml:133
+msgctxt "TrackRow|"
+msgid "Stop preview"
+msgstr "Parar pré-escuta"
 
-#: ../src/qml/components/TrackList.qml:235
-msgctxt "TrackList|"
-msgid "Bind"
-msgstr "Vincular"
+#: ../src/qml2/library/TrackRow.qml:133
+msgctxt "TrackRow|"
+msgid "Preview on the PFL output"
+msgstr "Pré-escutar na saída PFL"
 
-#: ../src/qml/components/TrackList.qml:239
-msgctxt "TrackList|"
+#: ../src/qml2/library/TrackRow.qml:150
+msgctxt "TrackRow|"
+msgid "Track options"
+msgstr "Opções da faixa"
+
+#: ../src/qml2/library/TrackRow.qml:158
+msgctxt "TrackRow|"
+msgid "Bind to channel…"
+msgstr "Associar a um canal…"
+
+#: ../src/qml2/library/TrackRow.qml:162
+msgctxt "TrackRow|"
+msgid "Tags…"
+msgstr "Etiquetas…"
+
+#: ../src/qml2/library/TrackRow.qml:166
+msgctxt "TrackRow|"
+msgid "Stop normalizing loudness"
+msgstr "Deixar de normalizar loudness"
+
+#: ../src/qml2/library/TrackRow.qml:166
+msgctxt "TrackRow|"
+msgid "Normalize loudness"
+msgstr "Normalizar loudness"
+
+#: ../src/qml2/library/TrackRow.qml:171
+msgctxt "TrackRow|"
 msgid "Remove"
 msgstr "Remover"
 
-#: ../src/qml/components/WelcomeScreen.qml:44
+#: ../src/qml2/screens/WelcomeScreen.qml:16
 msgctxt "WelcomeScreen|"
-msgid "Create a new project or open an existing one."
-msgstr "Crie um novo projeto ou abra um existente."
+msgid "Theatre"
+msgstr "Teatro"
 
-#: ../src/qml/components/WelcomeScreen.qml:57
-#, fuzzy
+#: ../src/qml2/screens/WelcomeScreen.qml:17
+msgctxt "WelcomeScreen|"
+msgid "12 channels"
+msgstr "12 canais"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:21
+msgctxt "WelcomeScreen|"
+msgid "Radio / podcast"
+msgstr "Rádio / podcast"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:22
+msgctxt "WelcomeScreen|"
+msgid "8 channels"
+msgstr "8 canais"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:26
+msgctxt "WelcomeScreen|"
+msgid "Large show"
+msgstr "Grande espetáculo"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:27
+msgctxt "WelcomeScreen|"
+msgid "24 channels"
+msgstr "24 canais"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:61
+#, qt-format
+msgctxt "WelcomeScreen|"
+msgid "Multitrack mixer for live shows · %1"
+msgstr "Misturador multipista para espetáculos ao vivo · %1"
+
 msgctxt "WelcomeScreen|"
 msgid "New project"
 msgstr "Novo projeto"
 
-#: ../src/qml/components/WelcomeScreen.qml:66
-#, fuzzy
+#: ../src/qml2/screens/WelcomeScreen.qml:81
 msgctxt "WelcomeScreen|"
-msgid "Open project"
-msgstr "Abrir projeto"
+msgid "Open project…"
+msgstr "Abrir projeto…"
 
-#: ../src/qml/components/WelcomeScreen.qml:76
+#: ../src/qml2/screens/WelcomeScreen.qml:90
+msgctxt "WelcomeScreen|"
+msgid "Open a project package…"
+msgstr "Abrir um pacote de projeto…"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:86
+msgctxt "WelcomeScreen|"
+msgid "Start from a template"
+msgstr "Começar com um modelo"
+
+#: ../src/qml2/screens/WelcomeScreen.qml:121
+msgctxt "WelcomeScreen|"
+msgid "Preferences"
+msgstr "Preferências"
+
+msgctxt "WelcomeScreen|"
+msgid "About"
+msgstr "Sobre"
+
 msgctxt "WelcomeScreen|"
 msgid "Recent projects"
 msgstr "Projetos recentes"
 
-#: ../src/qml/components/WelcomeScreen.qml:109
 msgctxt "WelcomeScreen|"
 msgid "No recent projects yet."
 msgstr "Ainda não há projetos recentes."
 
-#: ../src/qml/components/WelcomeScreen.qml:178
 msgctxt "WelcomeScreen|"
-msgid "About"
-msgstr ""
+msgid "Remove from recent"
+msgstr "Remover dos recentes"
 
-#: ../src/qml/components/WelcomeScreen.qml:228
 #, qt-format
 msgctxt "WelcomeScreen|"
-msgid "Version %1"
-msgstr ""
+msgid "Remove “%1” from the recent projects list? The project files will not be deleted."
+msgstr "Remover «%1» da lista de projetos recentes? Os arquivos do projeto não serão apagados."
 
-#: ../src/qml/components/WelcomeScreen.qml:238
+#: ../src/qml2/screens/WelcomeScreen.qml:227
+msgctxt "WelcomeScreen|"
+msgid "Remove"
+msgstr "Remover"
+
 msgctxt "WelcomeScreen|"
 msgid "Real-time multitrack audio mixer for Linux."
-msgstr ""
+msgstr "Misturador de áudio multipista em tempo real para Linux."
 
-#: ../src/qml/components/WelcomeScreen.qml:248
 #, qt-format
 msgctxt "WelcomeScreen|"
 msgid "License: %1"
-msgstr ""
+msgstr "Licença: %1"
 
-#: ../src/qml/components/WelcomeScreen.qml:279
+#: ../src/qml2/screens/WelcomeScreen.qml:234
+msgctxt "WelcomeScreen|"
+msgid "Fonts: Inter and JetBrains Mono (SIL Open Font License)."
+msgstr "Tipos de letra: Inter e JetBrains Mono (SIL Open Font License)."
+
 msgctxt "WelcomeScreen|"
 msgid "Close"
-msgstr ""
+msgstr "Fechar"
+
+#: ../src/qml2/top/WindowButtons.qml:11
+msgctxt "WindowButtons|"
+msgid "Minimize"
+msgstr "Minimizar"
+
+#: ../src/qml2/top/WindowButtons.qml:17
+msgctxt "WindowButtons|"
+msgid "Maximize"
+msgstr "Maximizar"
+
+#: ../src/qml2/top/WindowButtons.qml:26
+msgctxt "WindowButtons|"
+msgid "Close"
+msgstr "Fechar"
+
+#: ../src/qml2/screens/Workspace.qml:64
+msgctxt "Workspace|"
+msgid "Library"
+msgstr "Biblioteca"
+
+#: ../src/qml2/screens/Workspace.qml:64
+msgctxt "Workspace|"
+msgid "Cues"
+msgstr "Cues"
+
+#: ../src/qml2/screens/Workspace.qml:64
+msgctxt "Workspace|"
+msgid "Flows"
+msgstr "Flows"
+
+#: ../src/qml2/screens/Workspace.qml:82
+msgctxt "Workspace|"
+msgid "Cue sheet exported"
+msgstr "Folha de cues exportada"
+
+#: ../src/qml2/screens/Workspace.qml:82
+msgctxt "Workspace|"
+msgid "The cue sheet could not be written."
+msgstr "Não foi possível escrever a folha de cues."
+
+#: ../src/qml2/screens/Workspace.qml:125
+msgctxt "Workspace|"
+msgid "Show channel panel"
+msgstr "Mostrar painel do canal"
+
+#: ../src/engine/control/SerialSurface.cpp:114
+#, qt-format
+msgctxt "serialsurface::Worker|"
+msgid "No permission to open %1: add your user to the dialout (Debian, Ubuntu, Fedora) or uucp (Arch) group and log in again."
+msgstr "Sem permissão para abrir %1: adicione o seu utilizador ao grupo dialout (Debian, Ubuntu, Fedora) ou uucp (Arch) e volte a iniciar sessão."
+
+#: ../src/engine/control/SerialSurface.cpp:118
+#, qt-format
+msgctxt "serialsurface::Worker|"
+msgid "Could not open %1: %2"
+msgstr "Não foi possível abrir %1: %2"

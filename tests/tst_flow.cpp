@@ -45,6 +45,37 @@ private:
         return path;
     }
 
+    // start → n1 (canal 0, inmediato) → n2 (canal 1, `type` con `seconds`).
+    QString makeTimedFlow(const QString& type, double seconds)
+    {
+        const QString id = m_flows->createFlow();
+        QVariantMap data = m_flows->flowData(id);
+        const auto node = [](const QString& nid, int ch) {
+            return QVariantMap { { QStringLiteral("id"), nid },
+                                 { QStringLiteral("channelId"), ch },
+                                 { QStringLiteral("config"), QVariantMap {} } };
+        };
+        const auto edge = [](const QString& from, const QString& to, const QString& t, double sec) {
+            return QVariantMap {
+                { QStringLiteral("id"), from + to },
+                { QStringLiteral("from"), from },
+                { QStringLiteral("to"), to },
+                { QStringLiteral("trigger"), QVariantMap { { QStringLiteral("type"), t },
+                                                           { QStringLiteral("seconds"), sec } } },
+                { QStringLiteral("originAction"), QStringLiteral("none") },
+                { QStringLiteral("targetAction"), QStringLiteral("play") },
+            };
+        };
+        data[QStringLiteral("nodes")] =
+            QVariantList { node(QStringLiteral("n1"), 0), node(QStringLiteral("n2"), 1) };
+        data[QStringLiteral("edges")] = QVariantList {
+            edge(QStringLiteral("start"), QStringLiteral("n1"), QStringLiteral("immediate"), 0),
+            edge(QStringLiteral("n1"), QStringLiteral("n2"), type, seconds),
+        };
+        m_flows->updateFlow(id, data);
+        return id;
+    }
+
     QString makePlayFlow(int channelId, const QVariantMap& config = {})
     {
         const QString id = m_flows->createFlow();
@@ -105,10 +136,15 @@ private slots:
     void should_trackRunningState();
     void should_stopFlow_when_runningFlowRemoved();
     void should_playChannel_when_flowRuns();
+    void timedEdges_shouldBeArmedInEngine_withFractionalSeconds();
+    void timedEdge_shouldFallBackToTimer_whenTargetBusy();
     void should_endOriginAndStartTarget_when_edgeFires();
     void should_restoreChannelState_when_flowStops();
     void should_persistFlowsInSession();
     void should_roundTripNodeConfig();
+    void nodeRegion_shouldUseChannelRegion_byDefault();
+    void nodeRegion_shouldApplyOwnRegion_whenNotUsingChannel();
+    void legacyNodeConfig_shouldKeepOwnRegion_whenItHadMarks();
     void should_completeFlow_when_finishHandoffChainEnds();
 };
 
@@ -448,7 +484,7 @@ void TstFlow::should_roundTripNodeConfig()
     cfg.setFadeSeconds(7);
     cfg.setFadeMode(3);
     cfg.setLoop(true);
-    cfg.setStartSeconds(12.0);
+    cfg.setUseChannelRegion(false);
     cfg.effects()->setReverbEnabled(true);
     cfg.effects()->setReverbMix(0.42f);
     cfg.timeline()->setStart(0.25);
@@ -465,11 +501,116 @@ void TstFlow::should_roundTripNodeConfig()
     QCOMPARE(restored.fadeSeconds(), 7);
     QCOMPARE(restored.fadeMode(), 3);
     QVERIFY(restored.loop());
-    QVERIFY(qAbs(restored.startSeconds() - 12.0) < 1e-6);
+    QVERIFY(!restored.useChannelRegion());
     QVERIFY(restored.effects()->reverbEnabled());
     QVERIFY(qAbs(restored.effects()->reverbMix() - 0.42f) < 1e-4f);
     QVERIFY(restored.timeline()->hasStart());
     QVERIFY(qAbs(restored.timeline()->start() - 0.25) < 1e-6);
+}
+
+void TstFlow::timedEdges_shouldBeArmedInEngine_withFractionalSeconds()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("a.wav"))));
+    QVERIFY(m_engine->bindTrack(1, makeAudioFile(QStringLiteral("b.wav"))));
+    QTRY_VERIFY(m_engine->channelAt(1)->isReady());
+    AudioChannel* a = m_engine->channelAt(0);
+    AudioChannel* b = m_engine->channelAt(1);
+
+    for (const QString& type : { QStringLiteral("elapsed"), QStringLiteral("beforeEnd") }) {
+        const QString id = makeTimedFlow(type, 1.25);
+        m_flows->runFlow(id);
+        QTRY_VERIFY(a->isPlaying());
+
+        // El segundo nodo no lo arranca un temporizador sino el motor, con
+        // los segundos con decimales y respecto a la voz del primero.
+        QTRY_VERIFY(m_backend->armed.contains(b->voiceId()));
+        const MockAudioBackend::Arm arm = m_backend->armed.value(b->voiceId());
+        QCOMPARE(arm.watch, a->voiceId());
+        QCOMPARE(arm.seconds, 1.25);
+        QCOMPARE(arm.mode, type == QLatin1String("elapsed") ? int(IAudioBackend::ArmAfterStart)
+                                                            : int(IAudioBackend::ArmBeforeEnd));
+        QVERIFY(!b->isPlaying());
+
+        m_backend->fireArmed(b->voiceId());
+        QTRY_VERIFY(b->isPlaying());
+        QVERIFY(m_flows->running());
+
+        m_flows->stopFlow();
+        QVERIFY(!m_flows->running());
+        QVERIFY(!b->isPlaying());
+    }
+}
+
+void TstFlow::timedEdge_shouldFallBackToTimer_whenTargetBusy()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("a2.wav"))));
+    QVERIFY(m_engine->bindTrack(1, makeAudioFile(QStringLiteral("b2.wav"))));
+    QTRY_VERIFY(m_engine->channelAt(1)->isReady());
+    m_engine->channelAt(1)->play(); // el destino ya suena: no se puede armar
+
+    const QString id = makeTimedFlow(QStringLiteral("elapsed"), 0.15);
+    m_flows->runFlow(id);
+    QTRY_VERIFY(m_engine->channelAt(0)->isPlaying());
+    QVERIFY(m_backend->armed.isEmpty());
+    // El temporizador lo relanza a los 0,15 s.
+    m_backend->lastPlayed = -1;
+    QTRY_COMPARE(m_backend->lastPlayed, m_engine->channelAt(1)->voiceId());
+}
+
+void TstFlow::nodeRegion_shouldUseChannelRegion_byDefault()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("r1.wav"))));
+    TrackTimeline* tl = m_engine->channelAt(0)->timeline();
+    tl->setStart(0.2);
+    tl->setEnd(0.6);
+
+    // Nodo con región propia pero usando la del canal: manda la del canal.
+    QVariantMap region { { QStringLiteral("enabled"), true },
+                         { QStringLiteral("hasStart"), true },
+                         { QStringLiteral("start"), 0.5 } };
+    const QString id = makePlayFlow(
+        0, { { QStringLiteral("useChannelRegion"), true }, { QStringLiteral("region"), region } });
+    m_flows->runFlow(id);
+    QTRY_VERIFY(m_engine->channelAt(0)->isPlaying());
+    QVERIFY(qAbs(tl->start() - 0.2) < 1e-6);
+    QVERIFY(qAbs(tl->end() - 0.6) < 1e-6);
+    m_flows->stopFlow();
+}
+
+void TstFlow::nodeRegion_shouldApplyOwnRegion_whenNotUsingChannel()
+{
+    QVERIFY(m_engine->bindTrack(0, makeAudioFile(QStringLiteral("r2.wav"))));
+    TrackTimeline* tl = m_engine->channelAt(0)->timeline();
+    tl->setStart(0.2);
+
+    QVariantMap region { { QStringLiteral("enabled"), true },
+                         { QStringLiteral("hasStart"), true },
+                         { QStringLiteral("start"), 0.5 } };
+    const QString id = makePlayFlow(
+        0, { { QStringLiteral("useChannelRegion"), false }, { QStringLiteral("region"), region } });
+    m_flows->runFlow(id);
+    QTRY_VERIFY(m_engine->channelAt(0)->isPlaying());
+    QVERIFY(qAbs(tl->start() - 0.5) < 1e-6);
+
+    // Al parar, el canal recupera su región del preset.
+    m_flows->stopFlow();
+    QVERIFY(qAbs(tl->start() - 0.2) < 1e-6);
+}
+
+void TstFlow::legacyNodeConfig_shouldKeepOwnRegion_whenItHadMarks()
+{
+    const QVariantMap withMarks { { QStringLiteral("region"),
+                                    QVariantMap { { QStringLiteral("hasStart"), true },
+                                                  { QStringLiteral("start"), 0.3 } } } };
+    QVERIFY(!FlowNodeConfig::useChannelRegionOf(withMarks));
+    QVERIFY(FlowNodeConfig::useChannelRegionOf({}));
+
+    FlowNodeConfig cfg(m_backend);
+    cfg.loadFromMap(withMarks);
+    QVERIFY(!cfg.useChannelRegion());
+    // La posición inicial de versiones anteriores se conserva al guardar.
+    cfg.loadFromMap({ { QStringLiteral("startSeconds"), 4.0 } });
+    QVERIFY(qAbs(cfg.toMap().value(QStringLiteral("startSeconds")).toDouble() - 4.0) < 1e-9);
 }
 
 QTEST_MAIN(TstFlow)

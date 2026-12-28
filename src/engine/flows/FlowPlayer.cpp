@@ -7,37 +7,19 @@
 #include "AudioEngine.h"
 #include "ChannelEffects.h"
 #include "PresetManager.h"
+#include "FlowNodeConfig.h"
 #include "TrackTimeline.h"
 #include "interfaces/IAudioBackend.h"
 
-#include <QEasingCurve>
 #include <QJsonArray>
 #include <QLoggingCategory>
-#include <QPointF>
 #include <QTimer>
-#include <QVariantAnimation>
 
 #include <algorithm>
+#include <cmath>
+#include <memory>
 
 Q_LOGGING_CATEGORY(lcFlowPlayer, "luma.flows.player")
-
-namespace {
-QEasingCurve curveFor(int mode)
-{
-    switch (mode) {
-    case 1: return QEasingCurve(QEasingCurve::InOutQuad);
-    case 2: return QEasingCurve(QEasingCurve::InQuad);
-    case 3: return QEasingCurve(QEasingCurve::OutQuad);
-    case 4: return QEasingCurve(QEasingCurve::InOutCubic);
-    case 5: {
-        QEasingCurve curve(QEasingCurve::BezierSpline);
-        curve.addCubicBezierSegment(QPointF(0.68, -0.55), QPointF(0.27, 1.55), QPointF(1.0, 1.0));
-        return curve;
-    }
-    default: return QEasingCurve(QEasingCurve::Linear);
-    }
-}
-}
 
 FlowPlayer::FlowPlayer(AudioEngine* engine, PresetManager* presets, IAudioBackend* backend,
                        QObject* parent)
@@ -47,7 +29,8 @@ FlowPlayer::FlowPlayer(AudioEngine* engine, PresetManager* presets, IAudioBacken
     , m_backend(backend)
 {
     Q_ASSERT_X(m_engine && m_presets && m_backend, "FlowPlayer", "dependencies must be injected");
-    connect(m_backend, &IAudioBackend::voiceFinished, this, &FlowPlayer::onVoiceFinished, Qt::QueuedConnection);
+    connect(m_backend, &IAudioBackend::voiceFinished, this, &FlowPlayer::onVoiceFinished,
+            Qt::QueuedConnection);
 }
 
 bool FlowPlayer::running() const { return m_running; }
@@ -85,7 +68,7 @@ void FlowPlayer::start(const QJsonObject& flow)
         const QJsonObject trigger = e.value(QStringLiteral("trigger")).toObject();
         edge.triggerType =
             trigger.value(QStringLiteral("type")).toString(QStringLiteral("immediate"));
-        edge.triggerSeconds = trigger.value(QStringLiteral("seconds")).toInt(0);
+        edge.triggerSeconds = std::max(0.0, trigger.value(QStringLiteral("seconds")).toDouble(0.0));
         edge.originAction =
             e.value(QStringLiteral("originAction")).toString(QStringLiteral("none"));
         edge.targetAction =
@@ -141,10 +124,82 @@ void FlowPlayer::fireEdgesFrom(const QString& nodeId, bool finishPhase)
             if (edge.triggerType == QLatin1String("finish")) scheduleAction(edge, 0);
         } else if (edge.triggerType == QLatin1String("immediate")) {
             scheduleAction(edge, 0);
-        } else if (edge.triggerType == QLatin1String("elapsed")) {
-            scheduleAction(edge, std::max(0, edge.triggerSeconds) * 1000);
+        } else if (edge.triggerType == QLatin1String("elapsed") ||
+                   edge.triggerType == QLatin1String("beforeEnd")) {
+            scheduleTimed(edge);
         }
     }
+}
+
+void FlowPlayer::scheduleTimed(const Edge& edge)
+{
+    if (armInEngine(edge)) return;
+
+    // Sin voz lista en el origen o con el destino ocupado: temporizador (con
+    // la precisión del bucle de eventos, unos milisegundos).
+    double delaySeconds = edge.triggerSeconds;
+    if (edge.triggerType == QLatin1String("beforeEnd")) {
+        const NodeRt origin = m_nodes.value(edge.from);
+        const AudioChannel* ch = m_engine->channelAt(origin.channelId);
+        if (!ch || ch->loop()) return; // en bucle no hay final
+        const double duration = ch->timeline()->durationSeconds();
+        const double remaining = duration * (1.0 - static_cast<double>(ch->progress()));
+        delaySeconds = std::max(0.0, remaining - edge.triggerSeconds);
+    }
+    scheduleAction(edge, static_cast<int>(std::lround(delaySeconds * 1000.0)));
+}
+
+bool FlowPlayer::armInEngine(const Edge& edge)
+{
+    if (!m_nodes.contains(edge.from) || !m_nodes.contains(edge.to)) return false;
+    const NodeRt origin = m_nodes.value(edge.from);
+    const NodeRt target = m_nodes.value(edge.to);
+    AudioChannel* from = m_engine->channelAt(origin.channelId);
+    AudioChannel* to = m_engine->channelAt(target.channelId);
+    if (!from || !to || from == to || !from->isReady() || !to->isReady()) return false;
+    if (!from->isPlaying() || to->isPlaying() || to->isArmed()) return false;
+    if (edge.triggerType == QLatin1String("beforeEnd") && from->loop()) return false;
+
+    // La configuración del destino se aplica ya; el motor solo tiene que
+    // arrancarlo en la muestra exacta.
+    applyConfig(target.channelId, target.config);
+    const int mode = edge.triggerType == QLatin1String("beforeEnd") ? IAudioBackend::ArmBeforeEnd
+                                                                    : IAudioBackend::ArmAfterStart;
+    if (!to->armStart(from->voiceId(), mode, edge.triggerSeconds)) return false;
+
+    ++m_pending;
+    m_armedChannels.append(target.channelId);
+    const int gen = m_gen;
+    auto conn = std::make_shared<QMetaObject::Connection>();
+    *conn = connect(to, &AudioChannel::armedStartFired, this, [this, edge, gen, conn]() {
+        disconnect(*conn);
+        if (gen != m_gen) return;
+        --m_pending;
+        const NodeRt node = m_nodes.value(edge.to);
+        m_armedChannels.removeOne(node.channelId);
+        if (++m_edgesFired > k_MaxEdgeFires) {
+            stop();
+            return;
+        }
+        m_channelCurrentNode.insert(node.channelId, edge.to);
+        if (edge.targetAction == QLatin1String("fadeIn")) {
+            const float initial = static_cast<float>(
+                node.config.value(QStringLiteral("initialVolume")).toDouble(0.8));
+            const float target =
+                static_cast<float>(node.config.value(QStringLiteral("fadeMax")).toDouble(1.0));
+            const int seconds = node.config.value(QStringLiteral("fadeSeconds")).toInt(2);
+            const int curve = node.config.value(QStringLiteral("fadeMode")).toInt(0);
+            startFade(node.channelId, initial, target, seconds, curve, nullptr);
+        }
+        nodeStarted(edge.to);
+        if (edge.from != QLatin1String("start")) applyOriginAction(edge.from, edge.originAction);
+        checkCompletion();
+    });
+    m_arms.append(*conn);
+    qCDebug(lcFlowPlayer) << "armed" << edge.to << "on channel" << target.channelId << "("
+                          << edge.triggerType << edge.triggerSeconds << "s after" << edge.from
+                          << ")";
+    return true;
 }
 
 void FlowPlayer::scheduleAction(const Edge& edge, int delayMs)
@@ -250,40 +305,42 @@ void FlowPlayer::applyConfig(int channelId, const QJsonObject& config)
     ch->setFadeMax(static_cast<float>(config.value(QStringLiteral("fadeMax")).toDouble(1.0)));
     ch->setFadeMin(static_cast<float>(config.value(QStringLiteral("fadeMin")).toDouble(0.0)));
     ch->effects()->applyJson(config.value(QStringLiteral("effects")).toObject());
-    ch->timeline()->applyJson(config.value(QStringLiteral("region")).toObject());
+    // Región: la del canal en el preset (la capturada al empezar el flow, por si
+    // otro nodo la cambió) o la propia del nodo.
+    if (FlowNodeConfig::useChannelRegionOf(config.toVariantMap()))
+        ch->timeline()->applyJson(
+            m_snapshot.value(channelId).value(QStringLiteral("region")).toObject());
+    else
+        ch->timeline()->applyJson(config.value(QStringLiteral("region")).toObject());
     ch->setVolume(static_cast<float>(config.value(QStringLiteral("initialVolume")).toDouble(0.8)));
-    ch->setPlayhead(config.value(QStringLiteral("startSeconds")).toDouble(0.0));
+    // Posición inicial de flows de versiones anteriores.
+    if (const double legacyStart = config.value(QStringLiteral("startSeconds")).toDouble(0.0);
+        legacyStart > 0.0)
+        ch->setPlayhead(legacyStart);
 }
 
 void FlowPlayer::startFade(int channelId, float from, float to, int seconds, int mode,
                            std::function<void()> onDone)
 {
-    if (QVariantAnimation* old = m_fades.value(channelId, nullptr)) {
-        old->stop();
-        old->deleteLater();
-        m_fades.remove(channelId);
+    if (const auto old = m_fades.take(channelId)) disconnect(old);
+
+    AudioChannel* ch = m_engine->channelAt(channelId);
+    if (!ch || !ch->hasTrack()) {
+        if (onDone) onDone();
+        return;
     }
 
-    auto* anim = new QVariantAnimation(this);
-    anim->setStartValue(from);
-    anim->setEndValue(to);
-    anim->setDuration(std::max(1, seconds * 1000));
-    anim->setEasingCurve(curveFor(mode));
+    ch->setVolume(from);
     const int gen = m_gen;
-    connect(anim, &QVariantAnimation::valueChanged, this,
-            [this, channelId, gen](const QVariant& v) {
-                if (gen != m_gen) return;
-                if (AudioChannel* ch = m_engine->channelAt(channelId)) ch->setVolume(v.toFloat());
-            });
-    connect(anim, &QVariantAnimation::finished, this, [this, channelId, gen, anim, onDone]() {
-        m_fades.remove(channelId);
-        anim->deleteLater();
-        if (gen != m_gen) return;
-        if (onDone) onDone();
-        checkCompletion();
-    });
-    m_fades.insert(channelId, anim);
-    anim->start();
+    m_fades.insert(channelId, connect(ch, &AudioChannel::fadeFinished, this,
+                                      [this, channelId, gen, onDone](bool /*completed*/) {
+                                          if (const auto conn = m_fades.take(channelId))
+                                              disconnect(conn);
+                                          if (gen != m_gen) return;
+                                          if (onDone) onDone();
+                                          checkCompletion();
+                                      }));
+    ch->fadeTo(to, seconds, mode, false, to >= from ? AudioChannel::FadeIn : AudioChannel::FadeOut);
 }
 
 void FlowPlayer::onVoiceFinished(int voiceId)
@@ -306,8 +363,7 @@ void FlowPlayer::checkCompletion()
 {
     if (!m_running) return;
     if (m_pending > 0) return;
-    for (QVariantAnimation* anim : std::as_const(m_fades))
-        if (anim && anim->state() == QAbstractAnimation::Running) return;
+    if (!m_fades.isEmpty()) return;
     for (const int channelId : std::as_const(m_affected)) {
         const AudioChannel* ch = m_engine->channelAt(channelId);
         if (ch && ch->isPlaying()) return;
@@ -326,13 +382,13 @@ void FlowPlayer::teardown(bool restoreTransport)
     m_timers.clear();
     m_pending = 0;
 
-    for (QVariantAnimation* anim : std::as_const(m_fades)) {
-        if (anim) {
-            anim->stop();
-            anim->deleteLater();
-        }
-    }
+    for (const QMetaObject::Connection& conn : std::as_const(m_fades)) disconnect(conn);
     m_fades.clear();
+    for (const QMetaObject::Connection& conn : std::as_const(m_arms)) disconnect(conn);
+    m_arms.clear();
+    for (const int channelId : std::as_const(m_armedChannels))
+        if (AudioChannel* ch = m_engine->channelAt(channelId)) ch->cancelArm();
+    m_armedChannels.clear();
 
     for (const int channelId : std::as_const(m_affected)) {
         AudioChannel* ch = m_engine->channelAt(channelId);

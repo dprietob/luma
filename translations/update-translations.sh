@@ -26,11 +26,13 @@ for lang in "${LANGS[@]}"; do
     po="translations/luma_${lang}.po"
     if [ -f "$po" ]; then
         tmp_ts="$(mktemp --suffix=.ts)"
-        lconvert "$po" -o "$tmp_ts"
-        lconvert "$TS_ALL" "$tmp_ts" -o "$po"
+        lconvert -target-language "$lang" "$po" -o "$tmp_ts"
+        # -target-language: sin idioma, lconvert supone una sola forma de
+        # plural y descarta msgstr[1] (y el .qm mostraría siempre el singular).
+        lconvert -target-language "$lang" "$TS_ALL" "$tmp_ts" -o "$po"
         rm -f "$tmp_ts"
     else
-        lconvert "$TS_ALL" -o "$po"
+        lconvert -target-language "$lang" "$TS_ALL" -o "$po"
     fi
     echo "updated $po"
 done

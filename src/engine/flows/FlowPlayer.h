@@ -15,7 +15,6 @@ class AudioEngine;
 class PresetManager;
 class IAudioBackend;
 class QTimer;
-class QVariantAnimation;
 
 class FlowPlayer final : public QObject
 {
@@ -43,8 +42,8 @@ private:
     {
         QString from;
         QString to;
-        QString triggerType;
-        int triggerSeconds { 0 };
+        QString triggerType;           // immediate | elapsed | beforeEnd | finish
+        double triggerSeconds { 0.0 }; // con decimales
         QString originAction;
         QString targetAction;
     };
@@ -62,6 +61,10 @@ private:
     void nodeFinished(const QString& nodeId, bool propagateFinishEdges);
     void fireEdgesFrom(const QString& nodeId, bool finishPhase);
     void scheduleAction(const Edge& edge, int delayMs);
+    // Arranque planificado en el motor (muestra exacta). false si no se puede
+    // (canales sin voz lista, destino ya sonando…) y hay que usar un temporizador.
+    bool armInEngine(const Edge& edge);
+    void scheduleTimed(const Edge& edge);
     void applyConfig(int channelId, const QJsonObject& config);
     void startFade(int channelId, float from, float to, int seconds, int mode,
                    std::function<void()> onDone);
@@ -87,5 +90,9 @@ private:
     QHash<int, QJsonObject> m_snapshot;
 
     QList<QTimer*> m_timers;
-    QHash<int, QVariantAnimation*> m_fades;
+    // Fundidos en curso por canal: los ejecuta el motor; aquí solo se espera
+    // la señal AudioChannel::fadeFinished.
+    QHash<int, QMetaObject::Connection> m_fades;
+    QList<QMetaObject::Connection> m_arms;
+    QList<int> m_armedChannels;
 };

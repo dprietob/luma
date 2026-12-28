@@ -3,25 +3,21 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace fx {
+
+// Etapas de la cadena de efectos que se pueden reordenar (tono y velocidad van
+// siempre antes, en el estirador de tiempo).
+enum Stage : int { StageEq = 0, StageReverb = 1 };
+inline constexpr int k_StageCount = 2;
+// Orden por defecto EQ → reverb, 4 bits por etapa.
+inline constexpr std::uint32_t k_DefaultChainOrder = StageEq | (StageReverb << 4);
 
 inline constexpr bool k_ReverbEnabled = false;
 inline constexpr float k_ReverbRoomSize = 0.5f;
 inline constexpr float k_ReverbDamping = 0.5f;
 inline constexpr float k_ReverbMix = 0.3f;
-
-inline constexpr bool k_DelayEnabled = false;
-inline constexpr float k_DelayTimeMs = 300.0f;
-inline constexpr float k_DelayTimeMaxMs = 1000.0f;
-inline constexpr float k_DelayFeedback = 0.35f;
-inline constexpr float k_DelayFeedbackMax = 0.95f;
-inline constexpr float k_DelayMix = 0.3f;
-
-inline constexpr bool k_DistortionEnabled = false;
-inline constexpr float k_DistortionDrive = 5.0f;
-inline constexpr float k_DistortionDriveMin = 1.0f;
-inline constexpr float k_DistortionDriveMax = 50.0f;
-inline constexpr float k_DistortionMix = 0.5f;
 
 inline constexpr bool k_PitchEnabled = false;
 inline constexpr float k_PitchSemitones = 0.0f;

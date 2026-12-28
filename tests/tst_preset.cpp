@@ -43,6 +43,11 @@ private slots:
     void should_persistChannelOrder_acrossJson();
     void should_reapplyConfigWithoutRebind_when_sameTrackAcrossPresets();
     void should_stopPlayback_when_switchingPreset();
+    void should_keepPlayingSameVoice_when_presetKeepsTrack();
+    void should_fadeOutAndReleaseOldVoice_when_presetChangesTrack();
+    void should_trackLoading_until_allChannelsReady();
+    void should_persistCrossfade_acrossJson();
+    void should_keepTrackAndMarkError_when_fileMissing();
     void should_resetMeters_when_switchingPreset();
     void should_resetToDefaults_when_selectingUnusedPreset();
     void should_reportBindingsAcrossPresets();
@@ -219,6 +224,7 @@ void TstPreset::should_reapplyConfigWithoutRebind_when_sameTrackAcrossPresets()
     QVERIFY(engine.channelAt(0)->effects()->reverbEnabled());
 }
 
+// El preset 1 está vacío: el canal 0 cambia de pista (a ninguna) y deja de sonar.
 void TstPreset::should_stopPlayback_when_switchingPreset()
 {
     MockAudioBackend backend;
@@ -235,6 +241,138 @@ void TstPreset::should_stopPlayback_when_switchingPreset()
     presets.selectPreset(1);
 
     QVERIFY(!engine.channelAt(0)->isPlaying());
+}
+
+void TstPreset::should_keepPlayingSameVoice_when_presetKeepsTrack()
+{
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+
+    const QString wav = makeAudioFile(QStringLiteral("shared.wav"));
+    QVERIFY(engine.bindTrack(0, wav));
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
+    presets.selectPreset(1);
+    QVERIFY(engine.bindTrack(0, wav));
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
+    engine.setVolume(0, 0.3f);
+    presets.selectPreset(0);
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
+
+    engine.playChannel(0);
+    const int voice = engine.channelAt(0)->voiceId();
+    const int loadsBefore = backend.asyncLoads;
+
+    presets.selectPreset(1);
+
+    // Misma pista en los dos presets: ni recarga ni corte, solo configuración.
+    QCOMPARE(engine.channelAt(0)->voiceId(), voice);
+    QVERIFY(engine.channelAt(0)->isPlaying());
+    QCOMPARE(backend.asyncLoads, loadsBefore);
+    QCOMPARE(backend.lastFadeOutRelease, IAudioBackend::k_InvalidVoice);
+    QCOMPARE(engine.channelAt(0)->volume(), 0.3f);
+}
+
+void TstPreset::should_fadeOutAndReleaseOldVoice_when_presetChangesTrack()
+{
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+    presets.setCrossfadeSeconds(2.0);
+
+    QVERIFY(engine.bindTrack(0, makeAudioFile(QStringLiteral("a.wav"))));
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
+    presets.selectPreset(1);
+    const QString b = makeAudioFile(QStringLiteral("b.wav"));
+    QVERIFY(engine.bindTrack(0, b));
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
+    presets.selectPreset(0);
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
+
+    engine.playChannel(0);
+    const int oldVoice = engine.channelAt(0)->voiceId();
+    presets.selectPreset(1);
+
+    // La voz que sonaba se funde con el tiempo de crossfade y se suelta sola;
+    // el canal ya apunta a la pista nueva y la está cargando.
+    QCOMPARE(backend.lastFadeOutRelease, oldVoice);
+    QCOMPARE(backend.lastFadeOutReleaseSeconds, 2.0);
+    QVERIFY(engine.channelAt(0)->voiceId() != oldVoice);
+    QCOMPARE(engine.channelAt(0)->filePath(), b);
+}
+
+void TstPreset::should_trackLoading_until_allChannelsReady()
+{
+    MockAudioBackend backend;
+    backend.asyncLoadDelayMs = 50;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+
+    presets.selectPreset(1);
+    QVERIFY(engine.bindTrack(0, makeAudioFile(QStringLiteral("x.wav"))));
+    QVERIFY(engine.bindTrack(1, makeAudioFile(QStringLiteral("y.wav"))));
+    QTRY_VERIFY(engine.channelAt(1)->isReady());
+    presets.selectPreset(0);
+
+    QSignalSpy spy(&presets, &PresetManager::loadingChanged);
+    presets.selectPreset(1);
+    QVERIFY(presets.loading());
+    QVERIFY(!engine.channelAt(0)->isReady());
+    QTRY_VERIFY(!presets.loading());
+    QVERIFY(engine.channelAt(0)->isReady());
+    QVERIFY(engine.channelAt(1)->isReady());
+    QCOMPARE(spy.count(), 2);
+}
+
+void TstPreset::should_persistCrossfade_acrossJson()
+{
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+
+    presets.setCrossfadeSeconds(3.5);
+    const QJsonObject json = presets.toJson();
+
+    PresetManager restored(&engine, &master);
+    QCOMPARE(restored.crossfadeSeconds(), 0.0);
+    restored.applyJson(json);
+    QCOMPARE(restored.crossfadeSeconds(), 3.5);
+
+    presets.setCrossfadeSeconds(99.0);
+    QCOMPARE(presets.crossfadeSeconds(), PresetManager::k_MaxCrossfadeSeconds);
+}
+
+void TstPreset::should_keepTrackAndMarkError_when_fileMissing()
+{
+    MockAudioBackend backend;
+    MasterBus master(&backend);
+    TrackLibrary lib;
+    AudioEngine engine(&backend, &master, &lib);
+    PresetManager presets(&engine, &master);
+
+    presets.selectPreset(1);
+    const QString gone = m_dir.filePath(QStringLiteral("gone.wav"));
+    QVERIFY(engine.bindTrack(0, makeAudioFile(QStringLiteral("gone.wav"))));
+    QTRY_VERIFY(engine.channelAt(0)->isReady());
+    presets.selectPreset(0);
+    QVERIFY(QFile::remove(gone));
+
+    presets.selectPreset(1);
+
+    // La ruta se conserva (para poder reubicarla) pero el canal queda en error.
+    AudioChannel* ch = engine.channelAt(0);
+    QCOMPARE(ch->filePath(), gone);
+    QCOMPARE(ch->loadState(), int(AudioChannel::LoadError));
+    QVERIFY(!ch->hasTrack());
+    QVERIFY(!presets.loading());
 }
 
 void TstPreset::should_resetMeters_when_switchingPreset()

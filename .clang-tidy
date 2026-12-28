@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2025 Luma Contributors
+#
+# Análisis estático del motor. Se centra en concurrencia y rendimiento, que es
+# donde un fallo se oye en directo. De momento todo es aviso; cuando la base
+# quede limpia se pasarán a error las familias concurrency-* y performance-*.
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  concurrency-*,
+  performance-*,
+  -performance-enum-size,
+  clang-analyzer-*,
+  -clang-analyzer-optin.cplusplus.VirtualCall,
+  misc-redundant-expression,
+  misc-unused-using-decls,
+  modernize-use-override
+WarningsAsErrors: ''
+HeaderFilterRegex: 'src/engine/.*'
+FormatStyle: file
