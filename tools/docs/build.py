@@ -31,6 +31,8 @@ CONTENT = Path(__file__).resolve().parent / "content"
 BASE_URL = "https://dprietob.github.io/luma/"
 REPO = "https://github.com/dprietob/luma"
 FLATHUB = "https://flathub.org/apps/io.github.dprietob.luma"
+AUTHOR = {"@type": "Person", "@id": BASE_URL + "#author", "name": "Daniel Prieto", "alternateName": "dprietob",
+          "url": "https://github.com/dprietob", "sameAs": ["https://github.com/dprietob"]}
 
 LANGS = [("en", "index.html"), ("es", "index.es.html"), ("de", "index.de.html"), ("fr", "index.fr.html"),
          ("it", "index.it.html"), ("nl", "index.nl.html"), ("pt", "index.pt.html")]
@@ -173,13 +175,13 @@ def head(lang, page, c, s, langs):
         "featureList": [title for _, title, _ in s["features"]],
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
         "license": "https://www.gnu.org/licenses/gpl-3.0.html",
-        "sameAs": [REPO, FLATHUB]}
+        "sameAs": [REPO, FLATHUB], "author": {"@id": AUTHOR["@id"]}}
     site = {"@type": "WebSite", "@id": BASE_URL + "#website", "name": "Luma", "url": BASE_URL,
-            "inLanguage": [code for code, _, _ in langs]}
+            "inLanguage": [code for code, _, _ in langs], "publisher": {"@id": AUTHOR["@id"]}}
     webpage = {"@type": "WebPage", "@id": url, "url": url, "name": s["title"], "description": s["description"],
-               "inLanguage": lang, "isPartOf": {"@id": BASE_URL + "#website"}, "about": {"@id": BASE_URL + "#app"},
+               "inLanguage": lang, "author": {"@id": AUTHOR["@id"]}, "isPartOf": {"@id": BASE_URL + "#website"}, "about": {"@id": BASE_URL + "#app"},
                "primaryImageOfPage": BASE_URL + "assets/img/social.png", "dateModified": TODAY}
-    ld = json.dumps({"@context": "https://schema.org", "@graph": [site, webpage, app]}, ensure_ascii=False)
+    ld = json.dumps({"@context": "https://schema.org", "@graph": [site, webpage, app, AUTHOR]}, ensure_ascii=False)
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -187,7 +189,7 @@ def head(lang, page, c, s, langs):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(s["title"])}</title>
 <meta name="description" content="{desc}">
-<meta name="author" content="Luma">
+<meta name="author" content="{AUTHOR["name"]}">
 <meta name="robots" content="index, follow">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0B0D10">
