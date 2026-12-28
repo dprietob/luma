@@ -88,6 +88,9 @@ add_mixer_test(tst_package)
 # Salidas (fase 8): buses en pares de canales, sistema de audio y proyecto.
 add_mixer_test(tst_outputs)
 
+# Mesa de control (fase 9): protocolo, gestor de superficies y publicador.
+add_mixer_test(tst_surface)
+
 # Interfaz 2.0 (fase 4): componentes base y tira de canal (qmltests-ui).
 qt_add_executable(tst_ui tst_ui.cpp MockAudioBackend.h)
 set_target_properties(tst_ui PROPERTIES AUTOMOC ON)

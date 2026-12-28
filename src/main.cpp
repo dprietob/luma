@@ -3,6 +3,7 @@
 
 #include "QmlTypes.h"
 #include "engine/backend/PortAudioBackend.h"
+#include "engine/control/SerialSurface.h"
 
 #include <QFileInfo>
 #include <QFont>
@@ -91,6 +92,11 @@ int main(int argc, char* argv[])
         std::make_unique<ExternalControl>(controlCommands.get(), audioEngine.get(),
                                           presetManager.get(), cueList.get(), &externalSettings);
     sessionManager->setAudioEngine(audioEngine.get());
+    // Mesa de control física (Raspberry Pi Pico por USB, o el simulador).
+    auto surfaceTransport = std::make_unique<SerialSurface>();
+    auto controlSurface = std::make_unique<ControlSurfaceManager>(
+        surfaceTransport.get(), controlCommands.get(), audioEngine.get(), presetManager.get(),
+        cueList.get(), &externalSettings);
 
     auto translator = std::make_unique<QTranslator>();
     const QString languagePref = appSettings->language();
@@ -147,7 +153,9 @@ int main(int argc, char* argv[])
     ControlCommandsForeign::s_instance = controlCommands.get();
     UndoManagerForeign::s_instance = undoManager.get();
     ExternalControlForeign::s_instance = externalControl.get();
+    ControlSurfaceForeign::s_instance = controlSurface.get();
     externalControl->start();
+    controlSurface->start();
     controlCommands->setGoGuardMs(appSettings->goGuardMs());
     QObject::connect(appSettings.get(), &AppSettings::goGuardMsChanged, controlCommands.get(),
                      [cmd = controlCommands.get(), settings = appSettings.get()]() {

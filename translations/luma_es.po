@@ -830,6 +830,177 @@ msgctxt "ControlCommands|"
 msgid "Reorder channels"
 msgstr "Reordenar canales"
 
+#: ../src/engine/control/ControlSurfaceManager.cpp:242
+msgctxt "ControlSurfaceManager|"
+msgid "Off"
+msgstr "Apagada"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:243
+msgctxt "ControlSurfaceManager|"
+msgid "Looking for the control surface…"
+msgstr "Buscando la mesa de control…"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:244
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Port %1 open, waiting for the surface to say hello"
+msgstr "Puerto %1 abierto, esperando el saludo de la mesa"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:246
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Connected on %1 · protocol %2 · %n strip(s)"
+msgid_plural "Connected on %1 · protocol %2 · %n strip(s)"
+msgstr[0] "Conectada en %1 · protocolo %2 · %n tira"
+msgstr[1] "Conectada en %1 · protocolo %2 · %n tiras"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:249
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "The surface on %1 is not responding"
+msgstr "La mesa en %1 no responde"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:251
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "The surface on %1 uses another protocol version: update its firmware"
+msgstr "La mesa en %1 usa otra versión del protocolo: actualiza su firmware"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:370
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Fader %1"
+msgstr "Fader %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:372
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Pan dial %1"
+msgstr "Dial de panorama %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:373
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "M %1"
+msgstr "M %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:374
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "S %1"
+msgstr "S %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:375
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "PFL %1"
+msgstr "PFL %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:376
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "PLAY %1"
+msgstr "PLAY %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:377
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "STOP %1"
+msgstr "STOP %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:378
+msgctxt "ControlSurfaceManager|"
+msgid "Master fader"
+msgstr "Fader master"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:379
+msgctxt "ControlSurfaceManager|"
+msgid "SET −"
+msgstr "SET −"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:380
+msgctxt "ControlSurfaceManager|"
+msgid "SET +"
+msgstr "SET +"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:381
+msgctxt "ControlSurfaceManager|"
+msgid "FUNCTION"
+msgstr "FUNCIÓN"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:382
+msgctxt "ControlSurfaceManager|"
+msgid "PST −"
+msgstr "PST −"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:383
+msgctxt "ControlSurfaceManager|"
+msgid "PST +"
+msgstr "PST +"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:384
+msgctxt "ControlSurfaceManager|"
+msgid "BACK"
+msgstr "BACK"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:385
+msgctxt "ControlSurfaceManager|"
+msgid "GO"
+msgstr "GO"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:386
+msgctxt "ControlSurfaceManager|"
+msgid "GO pedal"
+msgstr "Pedal de GO"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:387
+msgctxt "ControlSurfaceManager|"
+msgid "PANIC"
+msgstr "PÁNICO"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:405
+msgctxt "ControlSurfaceManager|"
+msgid "General"
+msgstr "General"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:408
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Strip %1"
+msgstr "Tira %1"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:579 ../src/engine/control/ControlSurfaceManager.cpp:677
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "%1 → %2"
+msgstr "%1 → %2"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:686 ../src/engine/control/ControlSurfaceManager.cpp:688
+msgctxt "ControlSurfaceManager|"
+msgid "pressed"
+msgstr "pulsado"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:686 ../src/engine/control/ControlSurfaceManager.cpp:688
+msgctxt "ControlSurfaceManager|"
+msgid "released"
+msgstr "soltado"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:776
+msgctxt "ControlSurfaceManager|"
+msgid "Hold FUNCTION to leave show mode"
+msgstr "Mantén FUNCIÓN para salir del modo función"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:780
+msgctxt "ControlSurfaceManager|"
+msgid "No more presets"
+msgstr "No hay más presets"
+
+#: ../src/engine/control/ControlSurfaceManager.cpp:781
+#, qt-format
+msgctxt "ControlSurfaceManager|"
+msgid "Hold: P%1 %2"
+msgstr "Mantén: P%1 %2"
+
 #: ../src/qml2/cues/CueEditDialog.qml:28
 #, qt-format
 msgctxt "CueEditDialog|"
@@ -3003,6 +3174,11 @@ msgctxt "PreferencesDialog|"
 msgid "External control"
 msgstr "Control externo"
 
+#: ../src/qml2/dialogs/PreferencesDialog.qml:39
+msgctxt "PreferencesDialog|"
+msgid "Control surface"
+msgstr "Mesa de control"
+
 #: ../src/qml2/dialogs/PreferencesDialog.qml:62
 msgctxt "PreferencesDialog|"
 msgid "Audio system"
@@ -3533,6 +3709,12 @@ msgctxt "RegionEditor|"
 msgid "Reset region"
 msgstr "Restablecer región"
 
+#: ../src/engine/control/SerialSurface.cpp:256
+#, qt-format
+msgctxt "SerialSurface|"
+msgid "Simulator (%1)"
+msgstr "Simulador (%1)"
+
 #: ../src/engine/SessionManager.cpp:173
 #, qt-format
 msgctxt "SessionManager|"
@@ -3572,6 +3754,240 @@ msgstr "Este proyecto se guardó con una versión más reciente de Luma (formato
 msgctxt "SplashScreen|"
 msgid "Starting up… loading your project."
 msgstr "Iniciando… cargando tu proyecto."
+
+#: ../src/engine/control/SurfaceFeedback.cpp:103
+#, qt-format
+msgctxt "SurfaceFeedback|"
+msgid "Test %1"
+msgstr "Prueba %1"
+
+#: ../src/engine/control/SurfaceFeedback.cpp:110
+msgctxt "SurfaceFeedback|"
+msgid "Display test"
+msgstr "Prueba de pantallas"
+
+#: ../src/engine/control/SurfaceFeedback.cpp:111
+msgctxt "SurfaceFeedback|"
+msgid "Every LED blinks in its colour"
+msgstr "Cada LED parpadea en su color"
+
+#: ../src/engine/control/SurfaceFeedback.cpp:181
+msgctxt "SurfaceFeedback|"
+msgid "End of the cue list"
+msgstr "Fin de la lista de cues"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:20
+msgctxt "SurfaceTab|"
+msgid "Connection"
+msgstr "Conexión"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:24 ../src/qml2/dialogs/SurfaceTab.qml:28
+msgctxt "SurfaceTab|"
+msgid "Use the control surface"
+msgstr "Usar la mesa de control"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:25
+msgctxt "SurfaceTab|"
+msgid "The Raspberry Pi Pico surface over USB, or the simulator (luma-console-sim) to try it without hardware. If it is unplugged during the show, the audio keeps playing as it is."
+msgstr "La mesa con Raspberry Pi Pico por USB, o el simulador (luma-console-sim) para probarla sin hardware. Si se desconecta durante la función, el audio sigue sonando tal cual."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:35 ../src/qml2/dialogs/SurfaceTab.qml:42
+msgctxt "SurfaceTab|"
+msgid "Port"
+msgstr "Puerto"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:36
+msgctxt "SurfaceTab|"
+msgid "Automatic finds the Pico by its USB identifier, or the simulator if it is running."
+msgstr "Automático encuentra la Pico por su identificador USB, o el simulador si está abierto."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:44
+msgctxt "SurfaceTab|"
+msgid "Automatic"
+msgstr "Automático"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:44
+#, qt-format
+msgctxt "SurfaceTab|"
+msgid "%1 (Pico)"
+msgstr "%1 (Pico)"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:51
+msgctxt "SurfaceTab|"
+msgid "Search for ports"
+msgstr "Buscar puertos"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:77
+msgctxt "SurfaceTab|"
+msgid "Test displays and LEDs"
+msgstr "Probar pantallas y LEDs"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:84
+#, qt-format
+msgctxt "SurfaceTab|"
+msgid "Last control: %1"
+msgstr "Último control: %1"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:94
+msgctxt "SurfaceTab|"
+msgid "Behaviour"
+msgstr "Comportamiento"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:98
+msgctxt "SurfaceTab|"
+msgid "Hold to change preset"
+msgstr "Mantener para cambiar de preset"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:99
+msgctxt "SurfaceTab|"
+msgid "How long PST− and PST+ must be held. A short press does nothing, so a preset never changes by accident."
+msgstr "Cuánto hay que mantener PST− y PST+. Una pulsación corta no hace nada, así un preset nunca cambia por error."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:112
+msgctxt "SurfaceTab|"
+msgid "Hold to leave show mode"
+msgstr "Mantener para salir del modo función"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:113
+msgctxt "SurfaceTab|"
+msgid "A short press on FUNCTION turns show mode on; holding it this long turns it off."
+msgstr "Una pulsación corta de FUNCIÓN activa el modo función; mantenerla este tiempo lo desactiva."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:126
+msgctxt "SurfaceTab|"
+msgid "Brightness"
+msgstr "Brillo"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:127
+msgctxt "SurfaceTab|"
+msgid "Displays and LEDs."
+msgstr "Pantallas y LEDs."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:142
+msgctxt "SurfaceTab|"
+msgid "Faders and dials"
+msgstr "Faders y diales"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:146
+msgctxt "SurfaceTab|"
+msgid "Calibrate"
+msgstr "Calibrar"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Step 1 of 2: pull every fader all the way down and turn every dial fully left, then press Next."
+msgstr "Paso 1 de 2: baja todos los faders del todo y gira todos los diales a la izquierda; luego pulsa Siguiente."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Step 2 of 2: push every fader all the way up and turn every dial fully right, then press Finish."
+msgstr "Paso 2 de 2: sube todos los faders del todo y gira todos los diales a la derecha; luego pulsa Terminar."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Calibrated. A fader mounted upside down is corrected here too."
+msgstr "Calibrada. Un fader montado al revés también se corrige aquí."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:147
+msgctxt "SurfaceTab|"
+msgid "Not calibrated: the full range of the converter is used."
+msgstr "Sin calibrar: se usa todo el rango del convertidor."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:154
+msgctxt "SurfaceTab|"
+msgid "Calibrate…"
+msgstr "Calibrar…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:160
+msgctxt "SurfaceTab|"
+msgid "Reset"
+msgstr "Restablecer"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:167
+msgctxt "SurfaceTab|"
+msgid "Next"
+msgstr "Siguiente"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:167
+msgctxt "SurfaceTab|"
+msgid "Finish"
+msgstr "Terminar"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:173
+msgctxt "SurfaceTab|"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:180
+msgctxt "SurfaceTab|"
+msgid "Dead zone"
+msgstr "Zona muerta"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:181
+msgctxt "SurfaceTab|"
+msgid "Converter steps (0–4095) a fader or dial must move before Luma reacts. Raise it if a still fader flickers."
+msgstr "Pasos del convertidor (0–4095) que debe moverse un fader o dial antes de que Luma reaccione. Súbela si un fader quieto oscila."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:195
+msgctxt "SurfaceTab|"
+msgid "Control map"
+msgstr "Mapa de controles"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:199
+msgctxt "SurfaceTab|"
+msgid "Which physical control does each function. If a button ended up somewhere else when building the surface, click its function and press or move the right control."
+msgstr "Qué control físico hace cada función. Si al montar la mesa un botón quedó en otro sitio, haz clic en su función y pulsa o mueve el control correcto."
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:208
+msgctxt "SurfaceTab|"
+msgid "Export…"
+msgstr "Exportar…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:216
+msgctxt "SurfaceTab|"
+msgid "Import…"
+msgstr "Importar…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:224
+msgctxt "SurfaceTab|"
+msgid "Default map"
+msgstr "Mapa por defecto"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:254
+msgctxt "SurfaceTab|"
+msgid "Move…"
+msgstr "Mueve…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:254
+msgctxt "SurfaceTab|"
+msgid "Press…"
+msgstr "Pulsa…"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:254
+msgctxt "SurfaceTab|"
+msgid "—"
+msgstr "—"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:255
+#, qt-format
+msgctxt "SurfaceTab|"
+msgid "%1 · click to learn"
+msgstr "%1 · clic para aprender"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:271
+msgctxt "SurfaceTab|"
+msgid "Export the control map"
+msgstr "Exportar el mapa de controles"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:271
+msgctxt "SurfaceTab|"
+msgid "Import a control map"
+msgstr "Importar un mapa de controles"
+
+#: ../src/qml2/dialogs/SurfaceTab.qml:274
+msgctxt "SurfaceTab|"
+msgid "Control map (*.json)"
+msgstr "Mapa de controles (*.json)"
 
 #: ../src/qml2/top/TopBar.qml:69
 msgctxt "TopBar|"
@@ -3957,3 +4373,15 @@ msgstr "No se pudo escribir la hoja de cues."
 msgctxt "Workspace|"
 msgid "Show channel panel"
 msgstr "Mostrar panel del canal"
+
+#: ../src/engine/control/SerialSurface.cpp:114
+#, qt-format
+msgctxt "serialsurface::Worker|"
+msgid "No permission to open %1: add your user to the dialout (Debian, Ubuntu, Fedora) or uucp (Arch) group and log in again."
+msgstr "Sin permiso para abrir %1: añade tu usuario al grupo dialout (Debian, Ubuntu, Fedora) o uucp (Arch) y vuelve a iniciar sesión."
+
+#: ../src/engine/control/SerialSurface.cpp:118
+#, qt-format
+msgctxt "serialsurface::Worker|"
+msgid "Could not open %1: %2"
+msgstr "No se ha podido abrir %1: %2"

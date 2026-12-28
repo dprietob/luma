@@ -19,6 +19,7 @@ RUN dnf install -y \
         rpm-build \
         qt6-qtbase-devel \
         qt6-qtdeclarative-devel \
+        qt6-qtserialport-devel \
         qt6-qtshadertools \
         qt6-linguist \
         qt6-qtsvg \

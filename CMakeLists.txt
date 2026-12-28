@@ -17,7 +17,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 # --- Dependencias ---
-find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Network)
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 Network SerialPort)
 qt_standard_project_setup(REQUIRES 6.8)
 
 # Los .qml del módulo viven en varios subdirectorios (qml/, components/,
@@ -63,6 +63,11 @@ add_library(mixer_engine STATIC
     src/engine/control/ExternalControl.cpp
     src/engine/control/MidiInput.cpp
     src/engine/control/OscCodec.cpp
+    src/engine/control/ControlSurfaceManager.cpp
+    src/engine/control/SerialSurface.cpp
+    src/engine/control/SurfaceFeedback.cpp
+    src/engine/control/SurfaceProtocol.cpp
+    src/engine/control/SurfaceTransport.h
     src/engine/backend/AudioFileDecoder.cpp
     src/engine/backend/DecodeService.cpp
     src/engine/backend/PortAudioBackend.cpp
@@ -75,7 +80,7 @@ add_library(mixer_engine STATIC
 set_target_properties(mixer_engine PROPERTIES AUTOMOC ON)
 target_include_directories(mixer_engine PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/engine)
 target_link_libraries(mixer_engine
-    PUBLIC  Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network
+    PUBLIC  Qt6::Core Qt6::Gui Qt6::Qml Qt6::Network Qt6::SerialPort
     PRIVATE PkgConfig::PORTAUDIO PkgConfig::SNDFILE PkgConfig::MPG123 PkgConfig::SOUNDTOUCH
             PkgConfig::SOXR
 )
@@ -213,6 +218,11 @@ install(FILES packaging/io.github.dprietob.luma.xml
     DESTINATION ${CMAKE_INSTALL_DATADIR}/mime/packages)
 
 # --- Tests ---
+option(LUMA_BUILD_SIMULATOR "Build the control surface simulator (tools/luma-console-sim)" ON)
+if(LUMA_BUILD_SIMULATOR)
+    add_subdirectory(tools/luma-console-sim)
+endif()
+
 option(LUMA_BUILD_TESTS "Build the unit tests" ON)
 if(LUMA_BUILD_TESTS)
     enable_testing()

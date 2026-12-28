@@ -114,6 +114,37 @@ click the message and press the control to learn it. Channel actions can target
 the selected channel. CC faders pick up the current volume before acting, so
 the level never jumps.
 
+## Control surface
+
+Luma drives a physical control surface built around a Raspberry Pi Pico: eight
+channel strips (OLED display, pan dial, RGB LED, M/S/PFL, fader, PLAY/STOP) and
+a general section (main display, SET−/SET+ to move between groups of eight
+channels, FUNCTION, PST−/PST+, master fader, PANIC with a flip cover, BACK, GO
+and a pedal input). It talks to Luma over USB with a small text protocol.
+Turn it on in Preferences › Control surface; the port is found automatically.
+
+- Faders and dials are not motorised, so they **pick up**: after changing the
+  group or the preset, or after reconnecting, a control does nothing until it
+  passes the current value, and the strip's display shows an arrow telling
+  which way to move it. Connecting never changes a level.
+- PST−/PST+ only change the preset when held (1 s by default) and FUNCTION
+  turns show mode on with a short press and off with a long one (2 s); both
+  times are configurable.
+- If the USB cable comes out mid-show, the audio keeps playing as it is.
+- Preferences › Control surface also tests the displays and LEDs, calibrates
+  the travel of faders and dials, and lets you reassign any control with
+  *learn* (export and import the map as JSON).
+
+On Linux the serial port belongs to the `dialout` group (Debian, Ubuntu,
+Fedora) or `uucp` (Arch); add your user to it once and log in again:
+`sudo usermod -aG dialout $USER`.
+
+**Simulator.** `luma-console-sim` (built with Luma, in `tools/`) draws the whole
+surface on screen and speaks exactly the same protocol through a virtual serial
+port, so everything can be tried without hardware. Start it and turn on the
+control surface in Luma: it connects by itself. Unticking *USB connected*
+simulates pulling the cable.
+
 ## Installing
 
 ### Debian and Ubuntu
@@ -181,7 +212,7 @@ flatpak run io.github.dprietob.luma
 
 ## Building from source
 
-Luma needs a C++17 compiler, CMake >= 3.21, Ninja, **Qt >= 6.8** (Qt Quick and
+Luma needs a C++17 compiler, CMake >= 3.21, Ninja, **Qt >= 6.8** (Qt Quick, Qt Serial Port and
 Qt SVG) and the development files of PortAudio, libsndfile, libmpg123,
 SoundTouch, libsoxr and ALSA (alsa-lib, for MIDI input; without it Luma builds
 without MIDI).
@@ -191,7 +222,7 @@ Install the dependencies for your distribution:
 ```shell
 # Debian 13+ / Ubuntu 25.04+
 sudo apt install build-essential cmake ninja-build pkg-config \
-    qt6-base-dev qt6-declarative-dev qt6-l10n-tools qt6-tools-dev-tools \
+    qt6-base-dev qt6-declarative-dev qt6-serialport-dev qt6-l10n-tools qt6-tools-dev-tools \
     qt6-svg-plugins qml6-module-qtquick-controls qml6-module-qtquick-dialogs \
     qml6-module-qtquick-layouts qml6-module-qtquick-shapes qml6-module-qtqml-models \
     qml6-module-qtquick-window qml6-module-qttest \
@@ -202,14 +233,14 @@ sudo apt install build-essential cmake ninja-build pkg-config \
 ```shell
 # Fedora 42+
 sudo dnf install gcc-c++ cmake ninja-build pkgconf-pkg-config \
-    qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtshadertools qt6-qtsvg \
+    qt6-qtbase-devel qt6-qtdeclarative-devel qt6-qtserialport-devel qt6-qtshadertools qt6-qtsvg \
     qt6-linguist portaudio-devel libsndfile-devel mpg123-devel soundtouch-devel soxr-devel \
     alsa-lib-devel
 ```
 
 ```shell
 # Arch Linux
-sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative \
+sudo pacman -S --needed base-devel cmake ninja qt6-base qt6-declarative qt6-serialport \
     qt6-svg qt6-shadertools qt6-tools portaudio libsndfile mpg123 soundtouch libsoxr \
     alsa-lib
 ```

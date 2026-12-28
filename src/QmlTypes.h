@@ -25,6 +25,7 @@
 #include "TrackTimeline.h"
 #include "UndoManager.h"
 #include "control/ControlCommands.h"
+#include "control/ControlSurfaceManager.h"
 #include "control/ExternalControl.h"
 #include "cues/CueList.h"
 #include "flows/FlowManager.h"
@@ -218,6 +219,20 @@ struct ExternalControlForeign
 public:
     inline static ExternalControl* s_instance = nullptr;
     static ExternalControl* create(QQmlEngine*, QJSEngine* e)
+    {
+        return qmltypes::hand(s_instance, e);
+    }
+};
+
+struct ControlSurfaceForeign
+{
+    Q_GADGET
+    QML_FOREIGN(ControlSurfaceManager)
+    QML_SINGLETON
+    QML_NAMED_ELEMENT(ControlSurface)
+public:
+    inline static ControlSurfaceManager* s_instance = nullptr;
+    static ControlSurfaceManager* create(QQmlEngine*, QJSEngine* e)
     {
         return qmltypes::hand(s_instance, e);
     }

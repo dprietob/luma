@@ -3,7 +3,8 @@ import QtQuick
 import QtQuick.Controls.Basic
 import QtQuick.Layouts
 
-// Preferencias en pestañas: Audio, Interfaz, Atajos, Proyecto y Control externo.
+// Preferencias en pestañas: Audio, Interfaz, Atajos, Proyecto, Control externo y
+// Mesa de control.
 LDialog {
     id: prefs
     property int tab: 0
@@ -29,11 +30,13 @@ LDialog {
         prefs.capturingId = "";
         AppSettings.capturing = false;
         ExternalControl.cancelLearn();
+        ControlSurface.cancelLearn();
+        ControlSurface.cancelCalibration();
     }
 
     LTabBar {
         Layout.fillWidth: true
-        model: [qsTr("Audio"), qsTr("Interface"), qsTr("Shortcuts"), qsTr("Project"), qsTr("External control")]
+        model: [qsTr("Audio"), qsTr("Interface"), qsTr("Shortcuts"), qsTr("Project"), qsTr("External control"), qsTr("Control surface")]
         currentIndex: prefs.tab
         onActivated: i => prefs.tab = i
     }
@@ -414,6 +417,9 @@ LDialog {
 
             // --- Control externo ---
             ExternalControlTab {}
+
+            // --- Mesa de control ---
+            SurfaceTab {}
         }
     }
 
