@@ -14,6 +14,7 @@ Marcas dentro de los textos:
 Los estilos y el script comunes están en docs/assets/css/luma.css y
 docs/assets/js/luma.js; las imágenes, en docs/assets/img.
 """
+import datetime
 import html
 import importlib.util
 import json
@@ -50,6 +51,7 @@ def cmake_version():
 
 
 VERSION = cmake_version()
+TODAY = datetime.date.today().isoformat()
 VERSION_SHORT = ".".join(VERSION.split(".")[:2])
 
 # Iconos de trazo (24x24), dibujados para este sitio.
@@ -155,17 +157,29 @@ def load(lang):
 
 def head(lang, page, c, s, langs):
     url = BASE_URL + page
-    desc = esc(c.HERO)
+    desc = esc(s["description"])
     alternates = "\n".join(f'<link rel="alternate" hreflang="{code}" href="{BASE_URL}{p}">' for code, p, _ in langs)
     locales = "\n".join(f'<meta property="og:locale:alternate" content="{ss["locale"]}">'
                         for code, _, ss in langs if code != lang)
-    ld = json.dumps({
-        "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Luma",
-        "operatingSystem": "Linux", "applicationCategory": "MultimediaApplication", "description": c.HERO,
-        "softwareVersion": VERSION, "url": url, "downloadUrl": REPO + "/releases/latest",
-        "image": BASE_URL + "assets/img/main.png", "inLanguage": lang,
+    app = {
+        "@type": "SoftwareApplication", "@id": BASE_URL + "#app", "name": "Luma",
+        "description": s["description"], "url": url, "inLanguage": lang,
+        "applicationCategory": "MultimediaApplication", "applicationSubCategory": "Audio mixer",
+        "operatingSystem": "Linux", "softwareVersion": VERSION, "isAccessibleForFree": True,
+        "softwareRequirements": "Linux (x86_64) with ALSA, PulseAudio, PipeWire or JACK",
+        "downloadUrl": REPO + "/releases/latest", "installUrl": url + "#install", "softwareHelp": url + "#manual",
+        "releaseNotes": REPO + "/blob/master/CHANGELOG.md",
+        "image": BASE_URL + "assets/img/icon.png", "screenshot": BASE_URL + "assets/img/main.png",
+        "featureList": [title for _, title, _ in s["features"]],
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
-        "license": "https://www.gnu.org/licenses/gpl-3.0.html"}, ensure_ascii=False)
+        "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+        "sameAs": [REPO, FLATHUB]}
+    site = {"@type": "WebSite", "@id": BASE_URL + "#website", "name": "Luma", "url": BASE_URL,
+            "inLanguage": [code for code, _, _ in langs]}
+    webpage = {"@type": "WebPage", "@id": url, "url": url, "name": s["title"], "description": s["description"],
+               "inLanguage": lang, "isPartOf": {"@id": BASE_URL + "#website"}, "about": {"@id": BASE_URL + "#app"},
+               "primaryImageOfPage": BASE_URL + "assets/img/social.png", "dateModified": TODAY}
+    ld = json.dumps({"@context": "https://schema.org", "@graph": [site, webpage, app]}, ensure_ascii=False)
     return f"""<!doctype html>
 <html lang="{lang}">
 <head>
@@ -189,14 +203,18 @@ def head(lang, page, c, s, langs):
 <meta property="og:title" content="{esc(s["title"])}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{BASE_URL}assets/img/main.png">
+<meta property="og:image" content="{BASE_URL}assets/img/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{esc(s["hero_alt"])}">
 <meta property="og:locale" content="{s["locale"]}">
 {locales}
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(s["title"])}">
 <meta name="twitter:description" content="{desc}">
-<meta name="twitter:image" content="{BASE_URL}assets/img/main.png">
+<meta name="twitter:image" content="{BASE_URL}assets/img/social.png">
+<meta name="twitter:image:alt" content="{esc(s["hero_alt"])}">
 <script type="application/ld+json">{ld}</script>
 <script>document.documentElement.classList.add('js')</script>
 </head>"""
@@ -213,7 +231,7 @@ def header(lang, page, s, langs):
     return f"""<a class="skip" href="#main">{esc(s["skip"])}</a>
 <header class="topbar" id="top">
   <div class="topbar-inner">
-    <a class="brand" href="{page}" aria-label="Luma">
+    <a class="brand" href="{page}">
       <img src="assets/img/icon.png" alt="" width="30" height="30">
       <span class="brand-name">Luma</span>
       <span class="brand-ver">{VERSION_SHORT}</span>
@@ -227,7 +245,7 @@ def header(lang, page, s, langs):
     </nav>
     <div class="topbar-tools">
       <details class="langmenu">
-        <summary aria-label="{esc(s["lang_label"])}: {esc(current)}">{icon("globe", "ico ico-sm")}<span>{lang.upper()}</span>{icon("chevron", "ico ico-xs")}</summary>
+        <summary title="{esc(s["lang_label"])}: {esc(current)}">{icon("globe", "ico ico-sm")}<span class="sr-only">{esc(s["lang_label"])}: </span><span>{lang.upper()}</span>{icon("chevron", "ico ico-xs")}</summary>
         <ul class="langmenu-list">
 {options}
         </ul>
@@ -403,7 +421,7 @@ def footer(lang, s, langs):
       <p class="muted">{esc(s["footer_license"])}</p>
     </div>
     <div>
-      <h4>{esc(s["footer_project"])}</h4>
+      <h2 class="footer-title">{esc(s["footer_project"])}</h2>
       <ul>
         <li><a href="{REPO}" target="_blank" rel="noopener">{esc(s["footer_source"])}</a></li>
         <li><a href="{REPO}/releases" target="_blank" rel="noopener">{esc(s["footer_releases"])}</a></li>
@@ -412,7 +430,7 @@ def footer(lang, s, langs):
       </ul>
     </div>
     <div>
-      <h4>{esc(s["menu"])}</h4>
+      <h2 class="footer-title">{esc(s["menu"])}</h2>
       <ul>
         <li><a href="#features">{esc(s["nav_features"])}</a></li>
         <li><a href="#install">{esc(s["nav_install"])}</a></li>
@@ -420,7 +438,7 @@ def footer(lang, s, langs):
       </ul>
     </div>
     <div>
-      <h4>{esc(s["lang_label"])}</h4>
+      <h2 class="footer-title">{esc(s["lang_label"])}</h2>
       <p class="footer-langs">{others}</p>
     </div>
   </div>
@@ -428,6 +446,57 @@ def footer(lang, s, langs):
 <a class="totop" href="#top" aria-label="{esc(s["top"])}" title="{esc(s["top"])}">{icon("up")}</a>
 <div class="lightbox" hidden><button class="lightbox-close" type="button" aria-label="{esc(s["close"])}">{icon("close")}</button><img alt=""></div>
 <script src="assets/js/luma.js?v={VERSION}" defer></script>"""
+
+
+def sitemap(langs):
+    alternates = "".join(f'\n    <xhtml:link rel="alternate" hreflang="{code}" href="{BASE_URL}{p}"/>' for code, p, _ in langs)
+    alternates += f'\n    <xhtml:link rel="alternate" hreflang="x-default" href="{BASE_URL}index.html"/>'
+    urls = "".join(f"""
+  <url>
+    <loc>{BASE_URL}{p}</loc>
+    <lastmod>{TODAY}</lastmod>{alternates}
+  </url>""" for _, p, _ in langs)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">{urls}
+</urlset>
+"""
+
+
+def not_found(langs):
+    # GitHub Pages sirve esta página en cualquier dirección: las rutas van desde la raíz del sitio.
+    root = "/" + BASE_URL.split("/", 3)[3]
+    links = "\n".join(f'      <a href="{root}{p}" hreflang="{code}" lang="{code}">{esc(ss["language"])}</a>'
+                      for code, p, ss in langs)
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · Luma</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B0D10">
+<link rel="icon" type="image/png" href="{root}assets/img/icon.png">
+<link rel="stylesheet" href="{root}assets/css/luma.css?v={VERSION}">
+<style>.nf {{ min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 40px 20px; }}
+.nf img {{ width: 72px; height: 72px; border-radius: 16px; margin: 0 auto 28px; }}
+.nf h1 {{ font-size: 40px; margin-bottom: 12px; }} .nf p {{ color: var(--text-2); }}
+.nf nav {{ display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 26px; }}</style>
+</head>
+<body>
+  <main class="nf">
+    <div>
+      <img src="{root}assets/img/icon.png" alt="Luma">
+      <p class="kicker">404</p>
+      <h1>Page not found</h1>
+      <p>The page you are looking for has moved or does not exist.</p>
+      <nav aria-label="Language">
+{links}
+      </nav>
+    </div>
+  </main>
+</body>
+</html>
+"""
 
 
 def build():
@@ -458,6 +527,9 @@ def build():
         ])
         (DOCS / page).write_text(doc, encoding="utf-8")
         print("escrito", DOCS / page)
+    (DOCS / "sitemap.xml").write_text(sitemap(langs), encoding="utf-8")
+    (DOCS / "404.html").write_text(not_found(langs), encoding="utf-8")
+    print("escrito", DOCS / "sitemap.xml", "y", DOCS / "404.html")
 
 
 if __name__ == "__main__":

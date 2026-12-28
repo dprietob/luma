@@ -66,6 +66,7 @@ kbd { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: #fff
   padding: 8px 14px; border-radius: var(--r); font-weight: 700; }
 .skip:focus { top: 12px; }
 .muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 /* ---------- barra superior ---------- */
 .topbar { position: sticky; top: 0; z-index: 50; height: var(--topbar);
@@ -265,7 +266,7 @@ td:first-child { color: #fff; white-space: nowrap; }
 .footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.2fr; gap: 40px; }
 .footer-brand p { color: var(--text-2); margin: 16px 0 0; max-width: 34ch; }
 .footer-brand p.muted { color: var(--muted); font-size: 13.5px; margin-top: 8px; }
-.footer h4 { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+.footer .footer-title { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
 .footer ul { list-style: none; margin: 0; padding: 0; }
 .footer li { margin: 7px 0; }
 .footer a { color: var(--text-2); }

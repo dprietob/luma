@@ -198,7 +198,8 @@ SECTIONS = [
 SITE = {
     "locale": "nl_NL",
     "language": "Nederlands",
-    "title": "Luma — Multitrack-audiomixer voor live voorstellingen op Linux",
+    "title": "Luma — Multitrack-audiomixer voor live shows op Linux",
+    "description": "Luma is een vrije multitrack-audiomixer voor live voorstellingen op Linux: cuelijst met GO, presets, acht uitgangen, OSC, MIDI en USB-paneel.",
     "manual_label": "Gebruikershandleiding",
     "skip": "Naar de inhoud",
     "menu": "Menu",

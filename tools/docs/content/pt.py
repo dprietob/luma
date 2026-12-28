@@ -198,7 +198,8 @@ SECTIONS = [
 SITE = {
     "locale": "pt_PT",
     "language": "Português",
-    "title": "Luma — Misturador de áudio multipista para espetáculos ao vivo em Linux",
+    "title": "Luma — Misturador de áudio multipista ao vivo para Linux",
+    "description": "O Luma é um misturador de áudio multipista livre para espetáculos em Linux: cues com GO, presets, oito saídas, OSC, MIDI e mesa de controlo USB.",
     "manual_label": "Manual do utilizador",
     "skip": "Saltar para o conteúdo",
     "menu": "Menu",

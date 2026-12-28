@@ -199,6 +199,7 @@ SITE = {
     "locale": "en_US",
     "language": "English",
     "title": "Luma — Multitrack audio mixer for live shows on Linux",
+    "description": "Luma is a free multitrack audio mixer for live shows on Linux: cue list with GO, presets, eight outputs, OSC, MIDI and a USB control surface.",
     "manual_label": "User manual",
     "skip": "Skip to content",
     "menu": "Menu",

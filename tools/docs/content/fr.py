@@ -198,7 +198,8 @@ SECTIONS = [
 SITE = {
     "locale": "fr_FR",
     "language": "Français",
-    "title": "Luma — Mélangeur audio multipiste pour le spectacle vivant sous Linux",
+    "title": "Luma — Mélangeur audio multipiste de spectacle pour Linux",
+    "description": "Luma est un mélangeur audio multipiste libre pour le spectacle sous Linux : cues avec GO, presets, huit sorties, OSC, MIDI et surface USB.",
     "manual_label": "Manuel d'utilisation",
     "skip": "Aller au contenu",
     "menu": "Menu",

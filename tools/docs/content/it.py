@@ -198,7 +198,8 @@ SECTIONS = [
 SITE = {
     "locale": "it_IT",
     "language": "Italiano",
-    "title": "Luma — Mixer audio multitraccia per lo spettacolo dal vivo su Linux",
+    "title": "Luma — Mixer audio multitraccia per il live su Linux",
+    "description": "Luma è un mixer audio multitraccia libero per lo spettacolo su Linux: lista dei cue con GO, preset, otto uscite, OSC, MIDI e superficie USB.",
     "manual_label": "Manuale utente",
     "skip": "Vai al contenuto",
     "menu": "Menu",

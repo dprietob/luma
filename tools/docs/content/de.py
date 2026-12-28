@@ -199,6 +199,7 @@ SITE = {
     "locale": "de_DE",
     "language": "Deutsch",
     "title": "Luma — Mehrspur-Audiomischer für Live-Shows unter Linux",
+    "description": "Luma ist ein freier Mehrspur-Audiomischer für Live-Shows unter Linux: Cue-Liste mit GO, Presets, acht Ausgänge, OSC, MIDI und USB-Bedienpult.",
     "manual_label": "Benutzerhandbuch",
     "skip": "Zum Inhalt springen",
     "menu": "Menü",

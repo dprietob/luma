@@ -199,6 +199,7 @@ SITE = {
     "locale": "es_ES",
     "language": "Español",
     "title": "Luma — Mezclador de audio multipista para directo en Linux",
+    "description": "Luma es un mezclador de audio multipista libre para directo en Linux: lista de cues con GO, presets, ocho salidas, OSC, MIDI y mesa de control USB.",
     "manual_label": "Manual de usuario",
     "skip": "Saltar al contenido",
     "menu": "Menú",
