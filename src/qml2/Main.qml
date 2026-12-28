@@ -136,6 +136,20 @@ ApplicationWindow {
             toast.show(message, true);
         }
     }
+    // Avisos al abrir un proyecto (p. ej. efectos de la 1.0 que ya no existen).
+    LDialog {
+        id: noticeDialog
+        title: qsTr("About this project")
+        acceptText: qsTr("OK")
+        showReject: false
+    }
+    Connections {
+        target: SessionManager
+        function onNoticeOccurred(message) {
+            noticeDialog.message = message;
+            noticeDialog.open();
+        }
+    }
     Connections {
         target: ControlCommands
         // Una edición que llega en modo función (teclado, OSC, mesa…).

@@ -103,7 +103,6 @@ constexpr char k_WindowWidth[] = "window/width";
 constexpr char k_WindowHeight[] = "window/height";
 constexpr char k_WindowMaximized[] = "window/maximized";
 constexpr char k_AudioCacheMB[] = "audio/cacheMB";
-constexpr char k_PanLaw[] = "audio/panLaw";
 constexpr char k_GoGuardMs[] = "show/goGuardMs";
 constexpr char k_AudioSystem[] = "audio/system";
 constexpr char k_BufferFrames[] = "audio/bufferFrames";
@@ -141,19 +140,6 @@ bool AppSettings::windowMaximized() const
 int AppSettings::audioCacheMB() const
 {
     return m_settings.value(QLatin1String(k_AudioCacheMB), k_DefaultCacheMB).toInt();
-}
-
-int AppSettings::panLaw() const
-{
-    return m_settings.value(QLatin1String(k_PanLaw), 0).toInt() == 1 ? 1 : 0;
-}
-
-void AppSettings::setPanLaw(int value)
-{
-    const int law = value == 1 ? 1 : 0;
-    if (law == panLaw()) return;
-    m_settings.setValue(QLatin1String(k_PanLaw), law);
-    emit panLawChanged();
 }
 
 int AppSettings::goGuardMs() const

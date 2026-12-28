@@ -42,7 +42,8 @@ export QMAKE
 log "Configurando y compilando (Release)…"
 cmake -S "${ROOT_DIR}" -B "${BUILD_DIR}" -G Ninja \
     -DCMAKE_BUILD_TYPE=Release \
-    -DLUMA_BUILD_TESTS=OFF
+    -DLUMA_BUILD_TESTS=OFF \
+    -DLUMA_BUILD_SIMULATOR=OFF
 cmake --build "${BUILD_DIR}"
 
 # --- 2. Instalación en el AppDir ---

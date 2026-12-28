@@ -21,7 +21,8 @@ Luma lets you:
 - Control volume, pan, looping and timed fade in / fade out per channel
 - Shape each channel with effects — reverb, pitch and speed
   — plus a graphic equalizer
-- Route every channel to a main or an auxiliary output, configured separately
+- Route every channel to one of eight stereo outputs (MAIN, AUX and six more)
+  on multichannel cards, with native JACK and PipeWire support
 - Save up to 10 presets (scenes) and switch between them instantly
 - Automate playback with node-graph flows: chain channels with triggers and
   crossfades for hands-free sequences
@@ -32,8 +33,11 @@ Luma lets you:
   controller (OSC and MIDI, see [External control](#external-control))
 - Lock the project during the performance with show mode: transport, faders
   and GO keep working, editing does not, and a double GO is ignored
+- Drive it from a USB control surface (Raspberry Pi Pico) with a display and an
+  LED per channel, or try it with the included simulator
 - Keep your work in portable projects, with imported tracks copied alongside so
-  nothing breaks if you move or rename the originals
+  nothing breaks if you move or rename the originals, and pack a whole show into
+  one file to take it to another computer
 
 It is available in English, Spanish, French, German, Italian, Portuguese and
 Dutch, with a dense dark interface designed for low-light stage and studio use.
@@ -153,7 +157,7 @@ Download `luma_<version>_amd64.deb` from the [latest release][releases] and
 install it with `apt`, which pulls in the Qt and audio libraries it needs:
 
 ```shell
-sudo apt install ./luma_1.0.0-1_amd64.deb
+sudo apt install ./luma_2.0.0-1_amd64.deb
 ```
 
 Luma needs Qt 6.8 or newer, so the package targets **Debian 13 (trixie) or
@@ -166,7 +170,7 @@ Download the `.rpm` that matches your Fedora release from the
 [latest release][releases] and install it with `dnf`:
 
 ```shell
-sudo dnf install ./luma-1.0.0-1.fc44.x86_64.rpm
+sudo dnf install ./luma-2.0.0-1.fc44.x86_64.rpm
 ```
 
 QML type registration links against Qt's private API, so each package is tied to
@@ -188,8 +192,8 @@ any distribution with glibc 2.35 or newer — Ubuntu 22.04+, Debian 12+,
 Fedora 36+, Arch and derivatives:
 
 ```shell
-chmod +x Luma-1.0.0-x86_64.AppImage
-./Luma-1.0.0-x86_64.AppImage
+chmod +x Luma-2.0.0-x86_64.AppImage
+./Luma-2.0.0-x86_64.AppImage
 ```
 
 Only the libraries that must come from the host are left out — the graphics

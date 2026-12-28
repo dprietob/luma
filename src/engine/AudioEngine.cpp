@@ -405,6 +405,16 @@ void AudioEngine::updateSolo()
 
 double AudioEngine::loudnessTarget() const { return m_loudnessTarget; }
 
+void AudioEngine::setPanLaw(int law)
+{
+    law = law == IAudioBackend::PanBalance ? IAudioBackend::PanBalance
+                                           : IAudioBackend::PanConstantPower;
+    m_backend->setPanLaw(law);
+    if (law == m_panLaw) return;
+    m_panLaw = law;
+    emit panLawChanged();
+}
+
 void AudioEngine::setLoudnessTarget(double lufs)
 {
     const double clamped = std::clamp(lufs, -36.0, -6.0);

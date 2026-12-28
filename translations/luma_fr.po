@@ -2636,6 +2636,16 @@ msgctxt "Main|"
 msgid "Close project"
 msgstr "Fermer le projet"
 
+#: ../src/qml2/Main.qml:142
+msgctxt "Main|"
+msgid "About this project"
+msgstr "À propos de ce projet"
+
+#: ../src/qml2/Main.qml:143
+msgctxt "Main|"
+msgid "OK"
+msgstr "OK"
+
 #: ../src/qml2/Main.qml:136
 #, qt-format
 msgctxt "Main|"
@@ -3291,23 +3301,6 @@ msgid "The device doesn't have these channels now: this output plays through MAI
 msgstr "Le périphérique n’a pas ces canaux pour l’instant : cette sortie joue sur MAIN."
 
 msgctxt "PreferencesDialog|"
-msgid "Pan law"
-msgstr "Loi de panoramique"
-
-msgctxt "PreferencesDialog|"
-msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
-msgstr "La puissance constante conserve le niveau lors du panoramique. Balance correspond au panoramique de Luma 1.0."
-
-msgctxt "PreferencesDialog|"
-msgid "Constant power"
-msgstr "Puissance constante"
-
-#: ../src/qml2/dialogs/PreferencesDialog.qml:73
-msgctxt "PreferencesDialog|"
-msgid "Balance"
-msgstr "Balance"
-
-msgctxt "PreferencesDialog|"
 msgid "Audio cache size"
 msgstr "Taille du cache audio"
 
@@ -3414,6 +3407,24 @@ msgstr "Le mode spectacle est actif : les réglages du projet sont verrouillés.
 msgctxt "PreferencesDialog|"
 msgid "Open a project to change these settings."
 msgstr "Ouvrez un projet pour modifier ces réglages."
+
+msgctxt "PreferencesDialog|"
+msgid "Pan law"
+msgstr "Loi de panoramique"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:374
+msgctxt "PreferencesDialog|"
+msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned: projects from 1.0 open with it so they sound the same."
+msgstr "La puissance constante garde le niveau en panoramique. La balance est le panoramique de Luma 1.0 : les projets de la 1.0 s’ouvrent avec elle pour sonner pareil."
+
+msgctxt "PreferencesDialog|"
+msgid "Constant power"
+msgstr "Puissance constante"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:73
+msgctxt "PreferencesDialog|"
+msgid "Balance"
+msgstr "Balance"
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:239
 msgctxt "PreferencesDialog|"
@@ -3744,6 +3755,12 @@ msgstr "Impossible de lire la session : %1"
 msgctxt "SessionManager|"
 msgid "Corrupt session (%1); ignoring it."
 msgstr "Session corrompue (%1) ; ignorée."
+
+#: ../src/engine/SessionManager.cpp:355
+#, qt-format
+msgctxt "SessionManager|"
+msgid "This project comes from Luma 1.0 and used delay or distortion, which Luma 2.0 no longer has. These channels will sound different: %1"
+msgstr "Ce projet vient de Luma 1.0 et utilisait le délai ou la distorsion, que Luma 2.0 n’a plus. Ces voies sonneront différemment : %1"
 
 #: ../src/engine/SessionManager.cpp:275
 #, qt-format

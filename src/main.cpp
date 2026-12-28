@@ -32,7 +32,7 @@ int main(int argc, char* argv[])
     QGuiApplication app(argc, argv);
     QGuiApplication::setApplicationName(QStringLiteral("Luma"));
     QGuiApplication::setOrganizationName(QStringLiteral("Luma"));
-    QGuiApplication::setApplicationVersion(QStringLiteral("1.0.0"));
+    QGuiApplication::setApplicationVersion(QStringLiteral(LUMA_VERSION));
     QGuiApplication::setDesktopFileName(QStringLiteral("io.github.dprietob.luma"));
     QQuickStyle::setStyle(QStringLiteral("Basic"));
 
@@ -108,10 +108,6 @@ int main(int argc, char* argv[])
                          QStringLiteral(":/i18n"))) {
         QCoreApplication::installTranslator(translator.get());
     }
-
-    backend->setPanLaw(appSettings->panLaw());
-    QObject::connect(appSettings.get(), &AppSettings::panLawChanged, &app,
-                     [&]() { backend->setPanLaw(appSettings->panLaw()); });
 
     backend->setDecodeCacheBytes(static_cast<qint64>(appSettings->audioCacheMB()) * 1024 * 1024);
     QObject::connect(appSettings.get(), &AppSettings::audioCacheMBChanged, &app, [&]() {

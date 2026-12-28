@@ -100,6 +100,8 @@ public:
     Q_INVOKABLE bool setPresetColor(int index, const QColor& color);
     Q_INVOKABLE bool resetPresetColor(int index);
     Q_INVOKABLE bool setPresetCrossfade(double seconds);
+    // Ley de panorama del proyecto (0 potencia constante, 1 balance de la 1.0).
+    Q_INVOKABLE bool setPanLaw(int law);
 
     // --- Cues ---
     Q_INVOKABLE bool go();

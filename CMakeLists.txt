@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.21)
 
 project(Luma
-    VERSION 1.0.0
+    VERSION 2.0.0
     DESCRIPTION "Mezclador de audio multipista para Linux"
     LANGUAGES CXX)
 
@@ -147,6 +147,7 @@ qt_add_resources(luma_qml "luma_images"
 
 # --- Aplicación ---
 qt_add_executable(luma src/main.cpp)
+target_compile_definitions(luma PRIVATE LUMA_VERSION="${PROJECT_VERSION}")
 target_link_libraries(luma PRIVATE
     luma_qmlplugin mixer_engine Qt6::Gui Qt6::Quick Qt6::QuickControls2)
 target_include_directories(luma PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)

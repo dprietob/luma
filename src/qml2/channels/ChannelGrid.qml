@@ -27,8 +27,10 @@ Item {
 
     Connections {
         target: ControlCommands
+        // Diferido: al abrir un proyecto con otro orden de canales, el orden se
+        // aplica después de seleccionar el primero.
         function onSelectedChannelChanged() {
-            area.ensureVisible(ControlCommands.selectedChannel);
+            Qt.callLater(() => area.ensureVisible(ControlCommands.selectedChannel));
         }
         // Al entrar en modo función se sale del modo edición.
         function onShowModeChanged() {

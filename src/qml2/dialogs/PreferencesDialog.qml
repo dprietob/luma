@@ -201,17 +201,6 @@ LDialog {
                 }
                 FieldRow {
                     Layout.fillWidth: true
-                    label: qsTr("Pan law")
-                    hint: qsTr("Constant power keeps the level when panning. Balance is how Luma 1.0 panned.")
-                    LSegmented {
-                        compact: true
-                        model: [qsTr("Constant power"), qsTr("Balance")]
-                        currentIndex: AppSettings.panLaw
-                        onActivated: i => AppSettings.panLaw = i
-                    }
-                }
-                FieldRow {
-                    Layout.fillWidth: true
                     label: qsTr("Audio cache size")
                     hint: qsTr("Decoded tracks kept in memory.")
                     LNumberField {
@@ -377,6 +366,18 @@ LDialog {
                     Layout.fillWidth: true
                     text: ControlCommands.showMode ? qsTr("Show mode is on: project settings are locked.") : qsTr("Open a project to change these settings.")
                     color: Theme.textSecondary
+                }
+                FieldRow {
+                    Layout.fillWidth: true
+                    enabled: ProjectManager.hasProject && !ControlCommands.showMode
+                    label: qsTr("Pan law")
+                    hint: qsTr("Constant power keeps the level when panning. Balance is how Luma 1.0 panned: projects from 1.0 open with it so they sound the same.")
+                    LSegmented {
+                        compact: true
+                        model: [qsTr("Constant power"), qsTr("Balance")]
+                        currentIndex: AudioEngine.panLaw
+                        onActivated: i => ControlCommands.setPanLaw(i)
+                    }
                 }
                 FieldRow {
                     Layout.fillWidth: true

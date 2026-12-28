@@ -2636,6 +2636,16 @@ msgctxt "Main|"
 msgid "Close project"
 msgstr "Project sluiten"
 
+#: ../src/qml2/Main.qml:142
+msgctxt "Main|"
+msgid "About this project"
+msgstr "Over dit project"
+
+#: ../src/qml2/Main.qml:143
+msgctxt "Main|"
+msgid "OK"
+msgstr "OK"
+
 #: ../src/qml2/Main.qml:136
 #, qt-format
 msgctxt "Main|"
@@ -3291,23 +3301,6 @@ msgid "The device doesn't have these channels now: this output plays through MAI
 msgstr "Het apparaat heeft deze kanalen nu niet: deze uitgang speelt via MAIN."
 
 msgctxt "PreferencesDialog|"
-msgid "Pan law"
-msgstr "Panwet"
-
-msgctxt "PreferencesDialog|"
-msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned."
-msgstr "Constant vermogen behoudt het niveau bij pannen. Balans is hoe Luma 1.0 pande."
-
-msgctxt "PreferencesDialog|"
-msgid "Constant power"
-msgstr "Constant vermogen"
-
-#: ../src/qml2/dialogs/PreferencesDialog.qml:73
-msgctxt "PreferencesDialog|"
-msgid "Balance"
-msgstr "Balans"
-
-msgctxt "PreferencesDialog|"
 msgid "Audio cache size"
 msgstr "Grootte audiocache"
 
@@ -3414,6 +3407,24 @@ msgstr "Showmodus staat aan: projectinstellingen zijn vergrendeld."
 msgctxt "PreferencesDialog|"
 msgid "Open a project to change these settings."
 msgstr "Open een project om deze instellingen te wijzigen."
+
+msgctxt "PreferencesDialog|"
+msgid "Pan law"
+msgstr "Panwet"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:374
+msgctxt "PreferencesDialog|"
+msgid "Constant power keeps the level when panning. Balance is how Luma 1.0 panned: projects from 1.0 open with it so they sound the same."
+msgstr "Constant vermogen houdt het niveau gelijk bij pannen. Balans is hoe Luma 1.0 pande: projecten uit 1.0 openen ermee zodat ze hetzelfde klinken."
+
+msgctxt "PreferencesDialog|"
+msgid "Constant power"
+msgstr "Constant vermogen"
+
+#: ../src/qml2/dialogs/PreferencesDialog.qml:73
+msgctxt "PreferencesDialog|"
+msgid "Balance"
+msgstr "Balans"
 
 #: ../src/qml2/dialogs/PreferencesDialog.qml:239
 msgctxt "PreferencesDialog|"
@@ -3744,6 +3755,12 @@ msgstr "Kon de sessie niet lezen: %1"
 msgctxt "SessionManager|"
 msgid "Corrupt session (%1); ignoring it."
 msgstr "Beschadigde sessie (%1); wordt genegeerd."
+
+#: ../src/engine/SessionManager.cpp:355
+#, qt-format
+msgctxt "SessionManager|"
+msgid "This project comes from Luma 1.0 and used delay or distortion, which Luma 2.0 no longer has. These channels will sound different: %1"
+msgstr "Dit project komt uit Luma 1.0 en gebruikte delay of vervorming, die Luma 2.0 niet meer heeft. Deze kanalen klinken anders: %1"
 
 #: ../src/engine/SessionManager.cpp:275
 #, qt-format

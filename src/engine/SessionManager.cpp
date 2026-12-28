@@ -187,7 +187,10 @@ QJsonObject SessionManager::toJson() const
     for (auto it = trackTags.constBegin(); it != trackTags.constEnd(); ++it)
         tags[it.key()] = QJsonArray::fromStringList(it.value());
     root[QStringLiteral("trackTags")] = tags;
-    if (m_engine) root[QStringLiteral("loudnessTarget")] = m_engine->loudnessTarget();
+    if (m_engine) {
+        root[QStringLiteral("loudnessTarget")] = m_engine->loudnessTarget();
+        root[QStringLiteral("panLaw")] = m_engine->panLaw();
+    }
 
     const QJsonObject presets = m_presetManager->toJson();
     for (auto it = presets.constBegin(); it != presets.constEnd(); ++it)
@@ -230,9 +233,11 @@ void SessionManager::applyJson(const QJsonObject& root)
         for (const QJsonValue& v : it.value().toArray()) list << v.toString();
         m_trackLibrary->setTags(it.key(), list);
     }
-    if (m_engine)
+    if (m_engine) {
         m_engine->setLoudnessTarget(root.value(QStringLiteral("loudnessTarget"))
                                         .toDouble(AudioEngine::k_DefaultLoudnessTarget));
+        m_engine->setPanLaw(root.value(QStringLiteral("panLaw")).toInt(0));
+    }
     setLoadProgress(0.5);
 
     if (m_audioDevices) {
@@ -336,6 +341,8 @@ bool SessionManager::load()
 
     QJsonObject root = doc.object();
     QString migrateError;
+    const bool legacy = root.value(QStringLiteral("schemaVersion")).toInt(1) < 2;
+    const QStringList removed = legacy ? removedEffectChannels(root) : QStringList();
     if (!migrateToCurrent(root, &migrateError)) {
         qCWarning(lcSession).noquote() << migrateError;
         emit errorOccurred(migrateError);
@@ -343,6 +350,14 @@ bool SessionManager::load()
     }
     absolutizeRoot(root);
     applyJson(root);
+    if (!removed.isEmpty()) {
+        const QString notice =
+            tr("This project comes from Luma 1.0 and used delay or distortion, which Luma 2.0 "
+               "no longer has. These channels will sound different: %1")
+                .arg(removed.join(QStringLiteral(", ")));
+        qCWarning(lcSession).noquote() << notice;
+        emit noticeOccurred(notice);
+    }
     qCInfo(lcSession).noquote() << "Session loaded from" << m_filePath;
     return true;
 }
@@ -369,6 +384,9 @@ bool SessionManager::migrateToCurrent(QJsonObject& root, QString* errorOut)
             // normalizar, presets con su nombre por defecto). Los volúmenes de
             // 1.0 (0…1) siguen siendo válidos.
             if (!root.contains(QStringLiteral("cues"))) root[QStringLiteral("cues")] = QJsonArray();
+            // Los proyectos de la 1.0 siguen panoramizando como entonces
+            // (balance lineal), para que una mezcla hecha suene igual.
+            if (!root.contains(QStringLiteral("panLaw"))) root[QStringLiteral("panLaw")] = 1;
             break;
         default: break;
         }
@@ -377,6 +395,28 @@ bool SessionManager::migrateToCurrent(QJsonObject& root, QString* errorOut)
 
     root[QStringLiteral("schemaVersion")] = k_SchemaVersion;
     return true;
+}
+
+QStringList SessionManager::removedEffectChannels(const QJsonObject& root)
+{
+    QStringList out;
+    const QJsonArray presets = root.value(QStringLiteral("presets")).toArray();
+    for (qsizetype p = 0; p < presets.size(); ++p) {
+        const QJsonArray channels =
+            presets.at(p).toObject().value(QStringLiteral("channels")).toArray();
+        for (const QJsonValue& v : channels) {
+            const QJsonObject c = v.toObject();
+            const QJsonObject fx = c.value(QStringLiteral("effects")).toObject();
+            if (!fx.value(QStringLiteral("delayEnabled")).toBool() &&
+                !fx.value(QStringLiteral("distortionEnabled")).toBool())
+                continue;
+            const QString name = c.value(QStringLiteral("name")).toString();
+            const QString label = QStringLiteral("P%1 %2").arg(p + 1).arg(
+                name.isEmpty() ? QString::number(c.value(QStringLiteral("id")).toInt() + 1) : name);
+            if (!out.contains(label)) out << label;
+        }
+    }
+    return out;
 }
 
 QString SessionManager::defaultSessionFilePath()

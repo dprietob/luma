@@ -21,7 +21,6 @@ class AppSettings final : public QObject
     Q_PROPERTY(int audioCacheMB READ audioCacheMB WRITE setAudioCacheMB NOTIFY audioCacheMBChanged
                    FINAL)
     // Ley de panorama: 0 = potencia constante (2.0), 1 = balance (Luma 1.0).
-    Q_PROPERTY(int panLaw READ panLaw WRITE setPanLaw NOTIFY panLawChanged FINAL)
     // Intervalo mínimo entre dos GO (ms; 0 = sin protección).
     Q_PROPERTY(int goGuardMs READ goGuardMs WRITE setGoGuardMs NOTIFY goGuardMsChanged FINAL)
     // Sistema de audio (API de PortAudio; vacío = automático) y tamaño de bloque
@@ -44,8 +43,6 @@ public:
     [[nodiscard]] int windowHeight() const;
     [[nodiscard]] bool windowMaximized() const;
     [[nodiscard]] int audioCacheMB() const;
-    [[nodiscard]] int panLaw() const;
-    void setPanLaw(int value);
     [[nodiscard]] int goGuardMs() const;
     void setGoGuardMs(int ms);
     [[nodiscard]] QString audioSystem() const;
@@ -89,7 +86,6 @@ signals:
     void windowHeightChanged();
     void windowMaximizedChanged();
     void audioCacheMBChanged();
-    void panLawChanged();
     void goGuardMsChanged();
     void audioSystemChanged();
     void bufferFramesChanged();

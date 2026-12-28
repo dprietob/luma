@@ -56,11 +56,16 @@ public:
     // Devuelve false (y rellena errorOut) si el archivo es de un esquema más
     // nuevo que el que entiende esta build.
     [[nodiscard]] static bool migrateToCurrent(QJsonObject& root, QString* errorOut = nullptr);
+    // Canales de un proyecto 1.0 con retardo o distorsión activos: la 2.0 ya no
+    // tiene esos efectos (se avisa al abrirlo).
+    [[nodiscard]] static QStringList removedEffectChannels(const QJsonObject& root);
 
 signals:
     void errorOccurred(const QString& message);
     void loadProgressChanged();
     void saved();
+    // Aviso al abrir (no es un error): p. ej. efectos de la 1.0 que ya no existen.
+    void noticeOccurred(const QString& message);
 
 private:
     [[nodiscard]] QJsonObject toJson() const;

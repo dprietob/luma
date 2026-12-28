@@ -362,6 +362,14 @@ bool ControlCommands::setPresetCrossfade(double seconds)
     return done("setPresetCrossfade");
 }
 
+bool ControlCommands::setPanLaw(int law)
+{
+    if (locked("setPanLaw")) return false;
+    if (law != 0 && law != 1) return false;
+    m_engine->setPanLaw(law);
+    return done("setPanLaw");
+}
+
 // --- Cues ---
 
 bool ControlCommands::go()

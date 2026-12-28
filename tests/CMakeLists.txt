@@ -63,6 +63,15 @@ target_include_directories(bench_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(bench_engine PRIVATE mixer_engine PkgConfig::SNDFILE)
 add_test(NAME bench_engine_smoke COMMAND bench_engine --voices 4 --seconds 1)
 
+# Prueba de resistencia (fase 10): Luma entero sin interfaz durante horas, con
+# la mesa manejada por un transporte en memoria. En ctest solo unos segundos.
+qt_add_executable(soak_engine soak_engine.cpp TestAudio.h)
+target_include_directories(soak_engine PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(soak_engine PRIVATE mixer_engine PkgConfig::SNDFILE)
+add_test(NAME soak_engine_smoke
+         COMMAND soak_engine --minutes 0.25 --audio-minutes 2 --presets 2 --channels 4
+                 --preset-every 5 --report-every 5)
+
 # Motor de tiempo real (Fase 1): fundidos del motor, suavizado, limitador,
 # ley de panorama y liberación diferida de voces con el hilo de audio activo.
 add_mixer_test(tst_engine_rt)
@@ -90,6 +99,10 @@ add_mixer_test(tst_outputs)
 
 # Mesa de control (fase 9): protocolo, gestor de superficies y publicador.
 add_mixer_test(tst_surface)
+
+# Migración (fase 10): proyectos guardados por Luma 1.0.0 (tests/fixtures/v1).
+add_mixer_test(tst_migration)
+target_compile_definitions(tst_migration PRIVATE FIXTURES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/fixtures")
 
 # Interfaz 2.0 (fase 4): componentes base y tira de canal (qmltests-ui).
 qt_add_executable(tst_ui tst_ui.cpp MockAudioBackend.h)

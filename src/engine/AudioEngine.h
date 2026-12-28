@@ -44,6 +44,9 @@ class AudioEngine final : public QObject
     // Sonoridad objetivo de la normalización por pista (LUFS).
     Q_PROPERTY(double loudnessTarget READ loudnessTarget WRITE setLoudnessTarget NOTIFY
                    loudnessTargetChanged FINAL)
+    // Ley de panorama del proyecto: 0 potencia constante (2.0), 1 balance
+    // (Luma 1.0; la conservan los proyectos de la 1.0 para sonar igual).
+    Q_PROPERTY(int panLaw READ panLaw WRITE setPanLaw NOTIFY panLawChanged FINAL)
 
 public:
     static constexpr int k_DefaultChannelCount = 12;
@@ -107,6 +110,8 @@ public:
     // Canales en el orden en que se muestran (para navegar con el teclado).
     [[nodiscard]] QList<int> visibleOrder() const;
     [[nodiscard]] double loudnessTarget() const;
+    [[nodiscard]] int panLaw() const { return m_panLaw; }
+    void setPanLaw(int law);
     void setLoudnessTarget(double lufs);
     // Ajuste que aplica la normalización a una pista (0 si no procede).
     [[nodiscard]] float trimFor(const QString& filePath) const;
@@ -122,6 +127,7 @@ signals:
     void audioStatusChanged();
     void previewChanged();
     void loudnessTargetChanged();
+    void panLawChanged();
     void errorOccurred(const QString& message);
 
 private slots:
@@ -163,4 +169,5 @@ private:
     int m_previewVoice { -1 };
     QString m_previewPath;
     double m_loudnessTarget { k_DefaultLoudnessTarget };
+    int m_panLaw { 0 };
 };

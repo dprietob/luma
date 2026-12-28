@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 pkgname=luma
-pkgver=1.0.0
+pkgver=2.0.0
 pkgrel=1
 pkgdesc="Real-time multitrack audio mixer"
 arch=('x86_64')
@@ -20,7 +20,8 @@ build() {
     cmake -S "${pkgname}-${pkgver}" -B build -G Ninja \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX=/usr \
-        -DLUMA_BUILD_TESTS=ON
+        -DLUMA_BUILD_TESTS=ON \
+        -DLUMA_BUILD_SIMULATOR=OFF
     cmake --build build
 }
 
