@@ -322,6 +322,19 @@ of the distribution packages. Pushing a
 version tag runs the same scripts in CI and publishes the results to the GitHub
 release.
 
+## Website and manual
+
+The website and user manual at <https://dprietob.github.io/luma/> live in
+`docs/`. The pages are generated, one per language, from the texts in
+`tools/docs/content/`:
+
+```shell
+python3 tools/docs/build.py
+```
+
+Styles, script, fonts (Inter and JetBrains Mono, SIL Open Font License) and
+screenshots are in `docs/assets/`.
+
 ## License
 
 Luma is released under the GPL-3.0-or-later license.

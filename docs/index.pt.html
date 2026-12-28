@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Manual do utilizador do Luma</title>
+<title>Luma — Misturador de áudio multipista para espetáculos ao vivo em Linux</title>
 <meta name="description" content="Um misturador de áudio multipista para espetáculos ao vivo em Linux. Reproduza muitas faixas ao mesmo tempo, conduza o espetáculo com uma lista de cues e GO, e controle tudo pelo teclado, por uma mesa de luz ou por uma mesa de controlo.">
 <meta name="author" content="Luma">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#080808">
-<link rel="icon" type="image/png" href="./images/icon.png">
-<link rel="apple-touch-icon" href="./images/icon.png">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0D10">
+<link rel="icon" type="image/png" href="assets/img/icon.png">
+<link rel="apple-touch-icon" href="assets/img/icon.png">
 <link rel="canonical" href="https://dprietob.github.io/luma/index.pt.html">
 <link rel="alternate" hreflang="en" href="https://dprietob.github.io/luma/index.html">
 <link rel="alternate" hreflang="es" href="https://dprietob.github.io/luma/index.es.html">
@@ -19,13 +20,15 @@
 <link rel="alternate" hreflang="nl" href="https://dprietob.github.io/luma/index.nl.html">
 <link rel="alternate" hreflang="pt" href="https://dprietob.github.io/luma/index.pt.html">
 <link rel="alternate" hreflang="x-default" href="https://dprietob.github.io/luma/index.html">
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/luma.css?v=2.0.0">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Luma">
-<meta property="og:title" content="Manual do utilizador do Luma">
+<meta property="og:title" content="Luma — Misturador de áudio multipista para espetáculos ao vivo em Linux">
 <meta property="og:description" content="Um misturador de áudio multipista para espetáculos ao vivo em Linux. Reproduza muitas faixas ao mesmo tempo, conduza o espetáculo com uma lista de cues e GO, e controle tudo pelo teclado, por uma mesa de luz ou por uma mesa de controlo.">
 <meta property="og:url" content="https://dprietob.github.io/luma/index.pt.html">
-<meta property="og:image" content="https://dprietob.github.io/luma/images/main.png">
-<meta property="og:image:alt" content="Luma">
+<meta property="og:image" content="https://dprietob.github.io/luma/assets/img/main.png">
+<meta property="og:image:alt" content="A janela principal do Luma durante um espetáculo">
 <meta property="og:locale" content="pt_PT">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:locale:alternate" content="es_ES">
@@ -34,232 +37,378 @@
 <meta property="og:locale:alternate" content="it_IT">
 <meta property="og:locale:alternate" content="nl_NL">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Manual do utilizador do Luma">
+<meta name="twitter:title" content="Luma — Misturador de áudio multipista para espetáculos ao vivo em Linux">
 <meta name="twitter:description" content="Um misturador de áudio multipista para espetáculos ao vivo em Linux. Reproduza muitas faixas ao mesmo tempo, conduza o espetáculo com uma lista de cues e GO, e controle tudo pelo teclado, por uma mesa de luz ou por uma mesa de controlo.">
-<meta name="twitter:image" content="https://dprietob.github.io/luma/images/main.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Luma","operatingSystem":"Linux","applicationCategory":"MultimediaApplication","description":"Um misturador de áudio multipista para espetáculos ao vivo em Linux. Reproduza muitas faixas ao mesmo tempo, conduza o espetáculo com uma lista de cues e GO, e controle tudo pelo teclado, por uma mesa de luz ou por uma mesa de controlo.","softwareVersion":"2.0.0","url":"https://flathub.org/apps/io.github.dprietob.luma","image":"https://dprietob.github.io/luma/images/main.png","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://www.gnu.org/licenses/gpl-3.0.html"}</script>
-<style>
-  :root {
-    --bg: #080808; --panel: #151515; --panel-2: #1c1c1c; --border: #2a2a2a;
-    --border-bright: #555; --text: #eee; --text-2: #aaa; --muted: #777;
-    --accent: #e8601c; --accent-soft: rgba(232, 96, 28, 0.14);
-    --radius: 10px; --sidebar: 280px; --maxw: 900px;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    line-height: 1.65; font-size: 17px; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .layout { display: flex; align-items: flex-start; }
-  .sidebar { width: var(--sidebar); flex: 0 0 var(--sidebar); position: sticky; top: 0;
-    height: 100vh; overflow-y: auto; background: var(--panel); border-right: 1px solid var(--border); padding: 24px 18px; }
-  .sidebar .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .sidebar .brand img { width: 44px; height: 44px; border-radius: 8px; }
-  .sidebar .brand strong { font-size: 20px; letter-spacing: .5px; }
-  .sidebar .brand span { display: block; font-size: 12px; color: var(--muted); }
-  .langsel { width: 100%; margin-bottom: 18px; background: var(--panel-2); color: var(--text);
-    border: 1px solid var(--border-bright); border-radius: 6px; padding: 7px 8px; font-size: 14px; cursor: pointer; }
-  .sidebar nav a { display: block; color: var(--text-2); padding: 6px 10px; border-radius: 6px; font-size: 14.5px; }
-  .sidebar nav a:hover { background: var(--panel-2); color: var(--text); text-decoration: none; }
-  .sidebar nav .num { color: var(--muted); margin-right: 8px; }
-  main { flex: 1 1 auto; min-width: 0; padding: 0 32px 100px; }
-  .wrap { max-width: var(--maxw); margin: 0 auto; }
-  .hero { text-align: center; padding: 64px 0 40px; border-bottom: 1px solid var(--border); margin-bottom: 40px; }
-  .hero img { width: 120px; height: 120px; border-radius: 22px; }
-  .hero h1 { font-size: 40px; margin: 18px 0 6px; letter-spacing: 1px; }
-  .hero p { color: var(--text-2); font-size: 19px; margin: 0 auto; max-width: 620px; }
-  .herolinks { display: flex; justify-content: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
-  .herolinks a { display: inline-flex; align-items: center; padding: 9px 22px; border: 1px solid var(--border-bright);
-    border-radius: 8px; color: var(--text); font-size: 15px; font-weight: 600; }
-  .herolinks a:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); text-decoration: none; }
-  section { padding-top: 28px; margin-top: 8px; }
-  h2 { font-size: 26px; margin: 34px 0 6px; padding-bottom: 8px; border-bottom: 2px solid var(--accent); display: inline-block; }
-  h2 .n { color: var(--accent); margin-right: 10px; }
-  h3 { font-size: 19px; margin: 26px 0 4px; color: var(--text); }
-  p, li { color: var(--text); }
-  ul { padding-left: 22px; }
-  li { margin: 4px 0; }
-  strong { color: #fff; }
-  figure { margin: 22px 0; }
-  figure img { max-width: 100%; height: auto; display: block; margin: 0 auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
-  figcaption { color: var(--muted); font-size: 13.5px; text-align: center; margin-top: 8px; }
-  kbd { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; background: var(--panel-2);
-    border: 1px solid var(--border-bright); border-bottom-width: 2px; border-radius: 6px; padding: 2px 7px; color: #fff; white-space: nowrap; }
-  code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--panel-2); padding: 1px 6px; border-radius: 5px; font-size: 14px; }
-  .callout { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 18px 0; color: var(--text-2); }
-  .callout strong { color: var(--accent); }
-  table { width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 15px; }
-  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
-  th { color: var(--text-2); font-weight: 600; }
-  td:first-child { color: #fff; }
-  .footer { color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--border); margin-top: 60px; padding-top: 20px; text-align: center; }
-  .menu-toggle { display: none; }
-  @media (max-width: 860px) {
-    .layout { flex-direction: column; }
-    .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
-    .sidebar nav { display: none; }
-    .sidebar nav.open { display: block; }
-    .menu-toggle { display: inline-block; background: var(--panel-2); color: var(--text); border: 1px solid var(--border-bright); border-radius: 6px; padding: 6px 12px; font-size: 14px; cursor: pointer; }
-    main { padding: 0 18px 80px; }
-    .hero h1 { font-size: 32px; }
-  }
-  img { max-width: 100%; }
-  td, th { overflow-wrap: anywhere; }
-  @media (max-width: 520px) {
-    body { font-size: 16px; }
-    main { padding: 0 14px 70px; }
-    .hero { padding: 40px 0 28px; }
-    .hero img { width: 96px; height: 96px; }
-    .hero h1 { font-size: 28px; }
-    .hero p { font-size: 17px; }
-    h2 { font-size: 21px; }
-    h3 { font-size: 17px; }
-    th, td { padding: 7px 8px; font-size: 14px; }
-  }
-</style>
+<meta name="twitter:image" content="https://dprietob.github.io/luma/assets/img/main.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Luma", "operatingSystem": "Linux", "applicationCategory": "MultimediaApplication", "description": "Um misturador de áudio multipista para espetáculos ao vivo em Linux. Reproduza muitas faixas ao mesmo tempo, conduza o espetáculo com uma lista de cues e GO, e controle tudo pelo teclado, por uma mesa de luz ou por uma mesa de controlo.", "softwareVersion": "2.0.0", "url": "https://dprietob.github.io/luma/index.pt.html", "downloadUrl": "https://github.com/dprietob/luma/releases/latest", "image": "https://dprietob.github.io/luma/assets/img/main.png", "inLanguage": "pt", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html"}</script>
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
-<div class="layout">
-  <aside class="sidebar">
-    <div class="brand">
-      <img src="./images/icon.png" alt="Luma">
-      <div><strong>Luma</strong><span>Manual do utilizador</span></div>
-    </div>
-    <select class="langsel" aria-label="Language" onchange="if(this.value)window.location.href=this.value">
-      <option value="index.html">English</option><option value="index.es.html">Español</option><option value="index.de.html">Deutsch</option><option value="index.fr.html">Français</option><option value="index.it.html">Italiano</option><option value="index.nl.html">Nederlands</option><option value="index.pt.html" selected>Português</option>
-    </select>
-    <button class="menu-toggle" onclick="document.getElementById('nav').classList.toggle('open')">☰ Secções</button>
-    <nav id="nav">
-      <a href="#intro"><span class="num">·</span>O que é o Luma</a>
-      <a href="#empezar"><span class="num">1</span>Primeiros passos</a>
-      <a href="#proyectos"><span class="num">2</span>Projetos</a>
-      <a href="#ventana"><span class="num">3</span>A janela principal</a>
-      <a href="#barra"><span class="num">4</span>A barra superior</a>
-      <a href="#pistas"><span class="num">5</span>Biblioteca</a>
-      <a href="#canales"><span class="num">6</span>Canais</a>
-      <a href="#fx"><span class="num">7</span>Efeitos e equalizador</a>
-      <a href="#region"><span class="num">8</span>Cortar uma faixa</a>
-      <a href="#presets"><span class="num">9</span>Presets</a>
-      <a href="#cues"><span class="num">10</span>Cues</a>
-      <a href="#flujos"><span class="num">11</span>Fluxos</a>
-      <a href="#funcion"><span class="num">12</span>Modo espetáculo</a>
-      <a href="#salidas"><span class="num">13</span>Saídas de áudio</a>
-      <a href="#control"><span class="num">14</span>Controlo externo</a>
-      <a href="#mesa"><span class="num">15</span>Mesa de controlo</a>
-      <a href="#preferencias"><span class="num">16</span>Preferências</a>
-      <a href="#atajos"><span class="num">17</span>Atalhos de teclado</a>
+<a class="skip" href="#main">Saltar para o conteúdo</a>
+<header class="topbar" id="top">
+  <div class="topbar-inner">
+    <a class="brand" href="index.pt.html" aria-label="Luma">
+      <img src="assets/img/icon.png" alt="" width="30" height="30">
+      <span class="brand-name">Luma</span>
+      <span class="brand-ver">2.0</span>
+    </a>
+    <nav class="mainnav" id="mainnav" aria-label="Menu">
+      <a href="#features">Funções</a>
+      <a href="#workflow">Como funciona</a>
+      <a href="#install">Instalar</a>
+      <a href="#manual">Manual</a>
+      <a class="nav-ext" href="https://github.com/dprietob/luma" target="_blank" rel="noopener"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>GitHub</a>
     </nav>
-  </aside>
-
-  <main>
-  <div class="wrap">
-
-    <header class="hero">
-      <img src="./images/icon.png" alt="Luma">
-      <h1>Luma</h1>
-      <p>Um misturador de áudio multipista para espetáculos ao vivo em Linux. Reproduza muitas faixas ao mesmo tempo, conduza o espetáculo com uma lista de cues e GO, e controle tudo pelo teclado, por uma mesa de luz ou por uma mesa de controlo.</p>
-      <div class="herolinks">
-        <a href="https://github.com/dprietob/luma" target="_blank" rel="noopener">GitHub</a>
-        <a href="https://flathub.org/apps/io.github.dprietob.luma" target="_blank" rel="noopener">Flathub</a>
-      </div>
-    </header>
-
-    <section id="intro">
-      <h2>O que é o Luma</h2>
-      <p>O Luma é como uma <strong>mesa de mistura</strong> no seu computador. Cada faixa de áudio (uma canção, um efeito sonoro, uma locução…) fica no seu próprio <strong>canal</strong>, e é você que decide como e quando soa: subir ou baixar o volume, movê-la para a esquerda ou para a direita, juntar efeitos, fazê-la entrar ou sair em fade e enviá-la para umas colunas ou para outras.</p><p>Foi pensado para teatro, espetáculos ao vivo, rádio e eventos: prepara o espetáculo em <strong>presets</strong> e numa <strong>lista de cues</strong>, e durante a récita só carrega em <strong>GO</strong>. Não precisa de conhecimentos técnicos: este guia acompanha-o passo a passo.</p><figure class="shot"><img src="./images/main.png" alt="Janela principal do Luma" loading="lazy"><figcaption>A janela principal: biblioteca e cues à esquerda, canais ao centro e as definições do canal selecionado à direita.</figcaption></figure>
-    </section>
-
-    <section id="empezar">
-      <h2><span class="n">1</span>Primeiros passos</h2>
-      <p>Ao abrir o Luma verá o <strong>ecrã inicial</strong>:</p><ul><li><strong>Novo projeto</strong>: cria um projeto vazio. Dê-lhe um nome e escolha onde o guardar.</li><li><strong>Abrir projeto…</strong>: abre um projeto que já tem (um ficheiro <code>.luma</code>) ou um pacote de projeto (<code>.lumapkg</code>, ver <a href="#proyectos">Projetos</a>).</li><li><strong>Abrir um pacote de projeto…</strong>: desempacota um espetáculo que foi empacotado noutro computador.</li><li><strong>Começar com um modelo</strong>: um projeto vazio já preparado com 12, 8 ou 24 canais.</li><li><strong>Projetos recentes</strong>: acesso rápido aos últimos que abriu. O ✕ só o retira da lista.</li></ul><p>Da próxima vez, o Luma volta a abrir o último projeto em que trabalhava (pode mudar isto nas Preferências).</p><figure class="shot"><img src="./images/welcome.png" alt="Ecrã inicial" loading="lazy"><figcaption>O ecrã inicial.</figcaption></figure>
-    </section>
-
-    <section id="proyectos">
-      <h2><span class="n">2</span>Projetos</h2>
-      <p>Um <strong>projeto</strong> guarda todo o seu trabalho: faixas, canais, presets, cues e fluxos. Cada projeto é uma <strong>pasta</strong> com um ficheiro <code>.luma</code> e uma pasta <code>tracklist</code>.</p><div class="callout"><strong>O mais importante:</strong> ao adicionar uma faixa, o Luma guarda uma <strong>cópia</strong> dentro do projeto. Mesmo que apague ou mova o ficheiro original, o projeto continua a soar igual.</div><ul><li><strong>Guardar</strong>: o botão de guardar da barra superior (ou <kbd>Ctrl</kbd> + <kbd>S</kbd>). Acende-se quando há alterações por guardar. Além disso, a cada 30 segundos o Luma faz uma cópia de segurança; se o computador se desligar de repente, da próxima vez oferece-se para a recuperar.</li><li><strong>Faixas em falta</strong>: se uma faixa já não está onde estava, o Luma avisa ao abrir o projeto e deixa escolher o ficheiro de novo ou procurar numa pasta inteira.</li><li><strong>Levar um espetáculo para outro computador</strong>: o botão de pacote da barra superior guarda o projeto e empacota-o, com <strong>todas</strong> as suas faixas (também as que estavam fora da pasta do projeto), num só ficheiro <code>.lumapkg</code>. No outro computador, abra-o a partir do ecrã inicial: o Luma pergunta onde o desempacotar e abre-o.</li><li><strong>Projetos do Luma 1.0</strong> abrem tal como estão e mantêm a sua lei de panorâmica para soarem igual. Se algum usava atraso ou distorção (efeitos que a 2.0 já não tem), o Luma indica em que canais.</li></ul>
-    </section>
-
-    <section id="ventana">
-      <h2><span class="n">3</span>A janela principal</h2>
-      <ul><li><strong>Em cima</strong>: a barra superior com o projeto, os presets, o relógio do espetáculo e os botões principais.</li><li><strong>À esquerda</strong>: três separadores, <strong>Biblioteca</strong> (as suas faixas), <strong>Cues</strong> (a lista de cues com o botão GO) e <strong>Fluxos</strong>.</li><li><strong>Ao centro</strong>: os <strong>canais</strong>, onde mistura. O <strong>modo de edição</strong> permite arrastá-los para mudar a ordem.</li><li><strong>À direita</strong>: as definições do canal selecionado (clique num canal para o selecionar).</li><li><strong>Em baixo</strong>: o fader <strong>MASTER</strong> com o seu medidor, a sonoridade de curto prazo (LUFS), o limitador e para onde vão as saídas.</li></ul>
-    </section>
-
-    <section id="barra">
-      <h2><span class="n">4</span>A barra superior</h2>
-      <ul><li><strong>Luma</strong> (logótipo): fecha o projeto e volta ao ecrã inicial.</li><li><strong>Presets</strong>: P1…P10 (ver <a href="#presets">Presets</a>).</li><li><strong>Relógio do espetáculo</strong>: começa com o primeiro GO. Clique para o pôr a andar ou a zero.</li><li><strong>Estado do áudio</strong>: dispositivo, frequência de amostragem, latência e falhas. Clique para abrir as preferências de áudio.</li><li><strong>Guardar</strong>, <strong>pacote</strong>, <strong>anular</strong> e <strong>refazer</strong>, <strong>preferências</strong>.</li><li><strong>Cadeado</strong> (modo espetáculo, ver <a href="#funcion">Modo espetáculo</a>).</li><li><strong>PÂNICO</strong>: para <strong>todo</strong> o áudio de imediato.</li></ul><figure class="shot"><img src="./images/toolbar.png" alt="Barra superior" loading="lazy"><figcaption>A barra superior.</figcaption></figure>
-    </section>
-
-    <section id="pistas">
-      <h2><span class="n">5</span>Biblioteca</h2>
-      <p>O separador <strong>Biblioteca</strong> tem o áudio do projeto: WAV, MP3, OGG e FLAC.</p><ul><li><strong>+</strong>: importa ficheiros (são copiados para o projeto). Também os pode arrastar do gestor de ficheiros.</li><li>De cada faixa: nome, formato, sonoridade (LUFS), em que presets e canais é usada, e duração.</li><li><strong>Pesquise</strong> por nome ou por <strong>etiquetas</strong> (<code>#ato1</code>, <code>#ambiente</code>…) e ordene por nome, duração ou formato.</li><li><strong>Auscultadores</strong>: ouve a faixa pela saída AUX (PFL) sem mexer na mistura.</li><li><strong>Arraste</strong> uma faixa para um canal para a atribuir. O menu (≡) tem etiquetas, <strong>normalizar</strong> (leva todas as faixas normalizadas à mesma sonoridade) e remover.</li></ul><figure class="shot"><img src="./images/tracklist.png" alt="Biblioteca" loading="lazy"><figcaption>A biblioteca, com etiquetas e os presets em que cada faixa é usada.</figcaption></figure>
-    </section>
-
-    <section id="canales">
-      <h2><span class="n">6</span>Canais</h2>
-      <p>Cada <strong>canal</strong> reproduz uma faixa. De cima para baixo:</p><ul><li><strong>Barra de cor</strong> e <strong>nome</strong> (duplo clique para mudar o nome).</li><li><strong>Saída</strong> (MAIN por omissão; clique para o enviar para outra saída) e <strong>estado</strong> (vazio, a carregar, pronto, a tocar, em pausa).</li><li><strong>Repetir</strong>, <strong>EQ</strong> e <strong>FX</strong>: acendem-se quando estão ativos. Clique para mudar a repetição ou abrir os efeitos.</li><li><strong>Forma de onda</strong>, tempo restante e posição.</li><li><strong>M</strong> (silenciar), <strong>S</strong> (solo: só soam os canais em solo) e <strong>PFL</strong> (pré-escuta pela saída AUX).</li><li><strong>Fader</strong> em dB com o seu medidor. O número à direita é o nível exato.</li><li>Botões de <strong>fade de entrada</strong> e <strong>de saída</strong>, com duração e curva.</li><li><strong>Reproduzir/pausa</strong> e <strong>parar</strong>.</li></ul><p>O separador <strong>Canal</strong> do painel direito tem a faixa, a saída, a repetição, a panorâmica e os fades: duração, curva (linear, suave, suave à entrada, suave à saída, suave nas duas pontas ou uma curva de Bézier) e o nível a que chega um fade de entrada ou em que para um de saída.</p><figure class="shot"><img src="./images/channels.png" alt="Canais" loading="lazy"><figcaption>Canais com M, S, PFL, fader e transporte.</figcaption></figure>
-    </section>
-
-    <section id="fx">
-      <h2><span class="n">7</span>Efeitos e equalizador</h2>
-      <p>No separador <strong>Efeitos</strong> cada canal tem uma cadeia de efeitos: <strong>equalizador</strong>, <strong>reverberação</strong>, <strong>tom</strong> (sem mudar a velocidade) e <strong>velocidade</strong> (sem mudar o tom). O sinal passa por eles de cima para baixo; as setas mudam a ordem. Cada um liga-se à parte e tem um botão para voltar aos valores por omissão.</p><p>O separador <strong>EQ</strong> é um equalizador gráfico de 10 bandas (de 32 Hz a 16 kHz, ±12 dB). Duplo clique numa banda para a pôr a 0.</p><figure class="shot"><img src="./images/effects.png" alt="Efeitos" loading="lazy"><figcaption>A cadeia de efeitos.</figcaption></figure><figure class="shot"><img src="./images/equalizer.png" alt="Equalizador" loading="lazy"><figcaption>O equalizador de 10 bandas.</figcaption></figure>
-    </section>
-
-    <section id="region">
-      <h2><span class="n">8</span>Cortar uma faixa</h2>
-      <p>No separador <strong>Região</strong> escolhe que parte da faixa soa: arraste as marcas sobre a forma de onda ou escreva o início e o fim. <strong>Reproduzir só a região</strong> liga-a ou desliga-a sem perder as marcas.</p><figure class="shot"><img src="./images/spectrum.png" alt="Região" loading="lazy"><figcaption>Início e fim da região.</figcaption></figure>
-    </section>
-
-    <section id="presets">
-      <h2><span class="n">9</span>Presets</h2>
-      <p>Um <strong>preset</strong> é uma fotografia completa da mesa: a faixa de cada canal, níveis, efeitos, saídas… Cada projeto tem <strong>10 presets</strong>, um para cada momento do espetáculo (entrada do público, 1.º ato, 2.º ato…).</p><ul><li>Clique num preset (ou carregue em <kbd>F1</kbd>…<kbd>F10</kbd>) para mudar para ele. Os canais que mantêm a mesma faixa continuam a tocar; os outros mudam com um crossfade curto (Preferências › Projeto).</li><li>Clique direito num preset para mudar o nome ou a cor.</li><li>O Luma lembra-se das alterações que faz em cada preset.</li></ul><figure class="shot"><img src="./images/presets.png" alt="Presets" loading="lazy"><figcaption>Os presets na barra superior.</figcaption></figure>
-    </section>
-
-    <section id="cues">
-      <h2><span class="n">10</span>Cues</h2>
-      <p>A <strong>lista de cues</strong> é o guião do espetáculo. Cada cue faz uma coisa, e o <strong>GO</strong> (o botão grande ou <kbd>Espaço</kbd>) dispara o cue <strong>em espera</strong> (o destacado) e passa ao seguinte.</p><ul><li><strong>+ Cue</strong> adiciona um cue; duplo clique para o editar. Arraste os cues para mudar a ordem.</li><li><strong>Ações</strong>: reproduzir, fade de entrada, fade para um nível, fade de saída, parar, pausa, mudar de preset, lançar um fluxo ou parar tudo. As ações de canal podem atuar sobre vários canais ao mesmo tempo.</li><li><strong>Reproduzir</strong> e <strong>fade de entrada</strong> podem fixar antes o nível: o canal parte do silêncio e chega a esse nível.</li><li><strong>Esperar antes</strong>: segundos entre o GO e a ação. <strong>Depois</strong>: esperar pelo GO, seguir logo para o cue seguinte ou seguir quando este acabar.</li><li><strong>Notas</strong>: uma linha para si (a deixa, o que vigiar). Aparecem por baixo do botão GO.</li><li><strong>‹</strong> (ou <kbd>Shift</kbd> + <kbd>Espaço</kbd>) recua a espera um cue sem o disparar.</li><li>O menu da lista tem <strong>ensaiar a partir do cue em espera</strong> (o Luma prepara o som que estaria a tocar nesse ponto) e <strong>exportar a folha de cues</strong> em PDF ou CSV para a imprimir.</li></ul><figure class="shot"><img src="./images/cues.png" alt="Lista de cues" loading="lazy"><figcaption>A lista de cues com o botão GO.</figcaption></figure><figure class="shot"><img src="./images/cue_edit.png" alt="Editor de cues" loading="lazy"><figcaption>Edição de um cue: fade de entrada de um canal até −6 dB em 3 s.</figcaption></figure>
-    </section>
-
-    <section id="flujos">
-      <h2><span class="n">11</span>Fluxos</h2>
-      <p>Os <strong>fluxos</strong> automatizam uma sequência: cada nó é um canal e cada ligação diz quando começa o seguinte (logo, ao fim de alguns segundos ou alguns segundos antes do fim) e o que acontece ao anterior (nada, fade de saída ou parar).</p><ul><li>No separador <strong>Fluxos</strong>, <strong>+ Fluxo</strong> cria um e abre o editor. Arraste canais para a tela e ligue-os a partir do ponto redondo de saída.</li><li>Clique num nó para decidir como começa o seu canal, e numa ligação para decidir quando dispara.</li><li><strong>Executar</strong> (ou um cue do tipo *fluxo*) põe-no a andar; os canais de um fluxo em curso têm a borda a piscar.</li></ul><figure class="shot"><img src="./images/flow_config.png" alt="Editor de fluxos" loading="lazy"><figcaption>O editor de fluxos.</figcaption></figure>
-    </section>
-
-    <section id="funcion">
-      <h2><span class="n">12</span>Modo espetáculo</h2>
-      <p>Durante o espetáculo, ative o <strong>modo espetáculo</strong> com o cadeado da barra superior ou <kbd>Ctrl</kbd> + <kbd>L</kbd>. Tudo o que é preciso ao vivo continua a funcionar (GO, transporte, faders, silenciar, solo, presets, PÂNICO); tudo o que edita o projeto fica bloqueado, para que nada mude por engano.</p><ul><li>Para o desativar, o Luma pede confirmação.</li><li><strong>Proteção do GO</strong>: um segundo GO que chega cedo demais (um duplo toque, um pedal que ressalta) é ignorado. O tempo define-se em Preferências › Interface.</li><li>Fechar o Luma ou abrir outro projeto durante o espetáculo pergunta antes.</li></ul>
-    </section>
-
-    <section id="salidas">
-      <h2><span class="n">13</span>Saídas de áudio</h2>
-      <p>Em Preferências › <strong>Áudio</strong>:</p><ul><li><strong>Sistema de áudio</strong>: Automático, <strong>JACK / PipeWire</strong> ou ALSA. Com JACK ou PipeWire (através de <code>pipewire-jack</code>), o Luma aparece como «Luma» no qpwgraph, no Carla ou no QjackCtl.</li><li><strong>Dispositivo principal</strong> e um <strong>segundo dispositivo</strong> opcional (outra placa de som ou uns auscultadores).</li><li><strong>Tamanho do bloco</strong>: mais pequeno, menos latência mas mais risco de falhas.</li><li><strong>Saídas</strong>: 8 saídas estéreo, MAIN, AUX e OUT 3…8, cujo nome pode mudar (por exemplo, «In-ear bateria»). Cada uma vai para um par de canais (1-2, 3-4…) do dispositivo principal ou do segundo. Uma saída desligada, ou cujos canais o dispositivo não tem, toca por MAIN: um espetáculo nunca fica em silêncio por faltar uma placa.</li></ul><p>Cada canal escolhe a sua saída no próprio canal ou no separador Canal. O <strong>PFL</strong> e a escuta da biblioteca vão sempre para AUX. As saídas guardam-se com o projeto.</p><figure class="shot"><img src="./images/devices.png" alt="Preferências de áudio" loading="lazy"><figcaption>Sistema de áudio, dispositivos e saídas.</figcaption></figure>
-    </section>
-
-    <section id="control">
-      <h2><span class="n">14</span>Controlo externo</h2>
-      <p>Preferências › <strong>Controlo externo</strong> permite que outros equipamentos comandem o Luma:</p><ul><li><strong>OSC</strong> pela rede: uma mesa de luz, um tablet (TouchOSC, Open Stage Control) ou outro programa podem disparar cues e controlar canais. O Luma também pode devolver o seu estado.</li><li><strong>MIDI</strong>: atribua notas, CC ou mudanças de programa a ações com <strong>aprender</strong>: clique na atribuição e acione o controlo. Os faders apanham primeiro o nível atual antes de atuar.</li><li>Um monitor mostra as últimas mensagens recebidas.</li></ul>
-    </section>
-
-    <section id="mesa">
-      <h2><span class="n">15</span>Mesa de controlo</h2>
-      <p>O Luma funciona com uma <strong>mesa de controlo</strong> USB baseada num Raspberry Pi Pico: 8 canais (ecrã, botão de panorâmica, LED de cor, M/S/PFL, fader, PLAY/STOP) e uma secção geral (ecrã principal, SET−/SET+, FUNÇÃO, PST−/PST+, fader master, PÂNICO com tampa, BACK, GO e pedal).</p><ul><li>Ative-a em Preferências › <strong>Mesa de controlo</strong>. A porta é encontrada automaticamente.</li><li><strong>SET−/SET+</strong> passam os canais da mesa para os canais 9–16, 17–24…</li><li>Os faders e botões <strong>apanham</strong>: depois de mudar de preset ou de grupo, um controlo não faz nada até passar pelo valor atual; o ecrã do canal mostra uma seta ▲▼ que indica para onde o mover. Ligar a mesa nunca muda um nível.</li><li><strong>PST−/PST+</strong> só mudam de preset se forem mantidos (1 s por omissão). <strong>FUNÇÃO</strong> ativa o modo espetáculo com um toque curto e desativa-o com um longo (2 s).</li><li>As preferências também testam os ecrãs e os LEDs, calibram os faders e permitem reatribuir qualquer controlo com <strong>aprender</strong>.</li><li>Se o cabo USB se soltar durante o espetáculo, o áudio continua a tocar.</li></ul><div class="callout">Em Linux a porta série pertence ao grupo <code>dialout</code> (Debian, Ubuntu, Fedora) ou <code>uucp</code> (Arch). Adicione o seu utilizador uma vez e volte a iniciar sessão.</div><figure class="shot"><img src="./images/surface.png" alt="Preferências da mesa de controlo" loading="lazy"><figcaption>Preferências › Mesa de controlo.</figcaption></figure><p><strong>Simulador</strong>: <code>luma-console-sim</code> desenha a mesa inteira no ecrã e fala com o Luma exatamente como a verdadeira, para experimentar tudo sem hardware. Abra-o e ative a mesa de controlo no Luma.</p><figure class="shot"><img src="./images/simulator.png" alt="Simulador da mesa de controlo" loading="lazy"><figcaption>O simulador da mesa de controlo.</figcaption></figure>
-    </section>
-
-    <section id="preferencias">
-      <h2><span class="n">16</span>Preferências</h2>
-      <ul><li><strong>Áudio</strong>: sistema, dispositivos, tamanho do bloco, saídas, cache de áudio e recarregá-la.</li><li><strong>Interface</strong>: tema (escuro ou claro), moldura da janela, idioma, reabrir o último projeto e o tempo mínimo entre dois GO.</li><li><strong>Atalhos</strong>: todos os atalhos de teclado podem ser alterados.</li><li><strong>Projeto</strong>: lei de panorâmica (potência constante ou o balanço do Luma 1.0), número de canais e crossfade entre presets.</li><li><strong>Controlo externo</strong> e <strong>Mesa de controlo</strong> (secções 14 e 15).</li></ul>
-    </section>
-
-    <section id="atajos">
-      <h2><span class="n">17</span>Atalhos de teclado</h2>
-      <p>Valores por omissão (alteram-se em Preferências › Atalhos). Os de uma só tecla atuam sobre o <strong>canal selecionado</strong> e não funcionam enquanto escreve.</p><table><tr><th>Ação</th><th>Atalho</th></tr><tr><td>GO (cue seguinte)</td><td><kbd>Espaço</kbd></td></tr><tr><td>Recuar um cue</td><td><kbd>Shift</kbd> + <kbd>Espaço</kbd></td></tr><tr><td>Escolher o preset 1…10</td><td><kbd>F1</kbd> … <kbd>F10</kbd></td></tr><tr><td>Modo espetáculo</td><td><kbd>Ctrl</kbd> + <kbd>L</kbd></td></tr><tr><td>Pânico</td><td><kbd>Ctrl</kbd> + <kbd>K</kbd></td></tr><tr><td>Master no mínimo</td><td><kbd>Ctrl</kbd> + <kbd>M</kbd></td></tr><tr><td>Guardar projeto</td><td><kbd>Ctrl</kbd> + <kbd>S</kbd></td></tr><tr><td>Anular · Refazer</td><td><kbd>Ctrl</kbd> + <kbd>Z</kbd> · <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td></tr><tr><td>Novo projeto · Abrir projeto</td><td><kbd>Ctrl</kbd> + <kbd>N</kbd> · <kbd>Ctrl</kbd> + <kbd>O</kbd></td></tr><tr><td>Adicionar faixa · Novo fluxo</td><td><kbd>Ctrl</kbd> + <kbd>T</kbd> · <kbd>Ctrl</kbd> + <kbd>F</kbd></td></tr><tr><td>Preferências · Saídas de áudio</td><td><kbd>Ctrl</kbd> + <kbd>P</kbd> · <kbd>Ctrl</kbd> + <kbd>D</kbd></td></tr><tr><td>Canal anterior · seguinte</td><td><kbd>←</kbd> · <kbd>→</kbd></td></tr><tr><td>Reproduzir/pausa · Parar o canal selecionado</td><td><kbd>Enter</kbd> · <kbd>Retrocesso</kbd></td></tr><tr><td>Fade de entrada · de saída do canal selecionado</td><td><kbd>I</kbd> · <kbd>O</kbd></td></tr><tr><td>Silenciar · Solo do canal selecionado</td><td><kbd>M</kbd> · <kbd>S</kbd></td></tr><tr><td>Canal selecionado +1 dB · −1 dB</td><td><kbd>↑</kbd> · <kbd>↓</kbd></td></tr></table>
-    </section>
-
-    <div class="footer">Luma · Manual do utilizador · Licença GPL-3.0-or-later</div>
-
+    <div class="topbar-tools">
+      <details class="langmenu">
+        <summary aria-label="Idioma: Português"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>PT</span><svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <ul class="langmenu-list">
+          <li><a href="index.html" hreflang="en" lang="en"><span class="lang-code">EN</span>English</a></li>
+          <li><a href="index.es.html" hreflang="es" lang="es"><span class="lang-code">ES</span>Español</a></li>
+          <li><a href="index.de.html" hreflang="de" lang="de"><span class="lang-code">DE</span>Deutsch</a></li>
+          <li><a href="index.fr.html" hreflang="fr" lang="fr"><span class="lang-code">FR</span>Français</a></li>
+          <li><a href="index.it.html" hreflang="it" lang="it"><span class="lang-code">IT</span>Italiano</a></li>
+          <li><a href="index.nl.html" hreflang="nl" lang="nl"><span class="lang-code">NL</span>Nederlands</a></li>
+          <li><a href="index.pt.html" hreflang="pt" lang="pt" aria-current="true"><span class="lang-code">PT</span>Português<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></a></li>
+        </ul>
+      </details>
+      <button class="navtoggle" type="button" aria-controls="mainnav" aria-expanded="false" aria-label="Menu"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
   </div>
-  </main>
-</div>
+</header>
+<main id="main">
+<section class="hero">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="container hero-inner">
+    <p class="eyebrow"><span class="dot"></span>Versão 2.0 · Software livre para Linux</p>
+    <h1>O som do seu espetáculo, sob controlo.</h1>
+    <p class="lead">Um misturador de áudio multipista para espetáculos ao vivo em Linux. Reproduza muitas faixas ao mesmo tempo, conduza o espetáculo com uma lista de cues e GO, e controle tudo pelo teclado, por uma mesa de luz ou por uma mesa de controlo.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Descarregar o Luma</a>
+      <a class="btn btn-secondary" href="#manual"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19a2 2 0 0 1 2-2h13"/></svg>Ler o manual</a>
+    </div>
+    <div class="window">
+      <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><em>Luma</em></div>
+      <img src="assets/img/main.png" alt="A janela principal do Luma durante um espetáculo" width="1600" height="873" fetchpriority="high">
+    </div>
+    <div class="facts">
+      <div class="fact"><span class="fact-value">8</span><span class="fact-label">saídas estéreo</span></div>
+      <div class="fact"><span class="fact-value">10</span><span class="fact-label">presets por projeto</span></div>
+      <div class="fact"><span class="fact-value">OSC · MIDI</span><span class="fact-label">controlo externo</span></div>
+      <div class="fact"><span class="fact-value">7</span><span class="fact-label">idiomas</span></div>
+    </div>
+  </div>
+</section>
+<section class="band" id="features">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">Funções</p>
+      <h2>Tudo o que um espetáculo ao vivo precisa, e nada mais</h2>
+      <p class="section-sub">O Luma é uma aplicação nativa pensada para técnicos de som de teatro, eventos e rádio. Arranca depressa, não atrapalha e continua a tocar.</p>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="10" width="4" height="3" rx="1"/></svg></div>
+        <h3>Muitas pistas ao mesmo tempo</h3>
+        <p>WAV, MP3, OGG e FLAC em canais independentes, cada um com o seu volume, panorâmica, ciclo e desvanecimentos temporizados com a curva que escolher.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l5.5-3.5z"/></svg></div>
+        <h3>Lista de cues e GO</h3>
+        <p>Cues de um ou vários canais, notas em cada cue e uma folha de cues para imprimir. Durante o espetáculo só carrega em GO.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></div>
+        <h3>Presets</h3>
+        <p>Até dez cenas por projeto. Mude toda a mistura com um clique, com transição cruzada opcional.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 6h3a3 3 0 0 1 3 3v.5M8.5 18h3a3 3 0 0 0 3-3v-.5"/></svg></div>
+        <h3>Fluxos</h3>
+        <p>Encadeie canais num grafo de nós com disparadores e transições cruzadas para sequências que correm sozinhas.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/></svg></div>
+        <h3>Efeitos e equalizador</h3>
+        <p>Reverberação, tom e velocidade por canal, um equalizador gráfico e um espetro ao vivo para ver o que ouve.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></div>
+        <h3>Oito saídas</h3>
+        <p>Envie cada canal para MAIN, AUX ou outras seis saídas em placas multicanal, com um limitador por saída e JACK e PipeWire nativos.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="1.5"/><path d="M8.5 16.5a5 5 0 0 1 0-7M15.5 9.5a5 5 0 0 1 0 7M5.6 19.4a9 9 0 0 1 0-12.8M18.4 6.6a9 9 0 0 1 0 12.8"/></svg></div>
+        <h3>Controlo externo</h3>
+        <p>Lance cues e mova faders a partir de uma mesa de luz, um tablet ou um controlador MIDI, por OSC e MIDI.</p>
+      </article>
+      <article class="card">
+        <div class="card-icon"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9v6M12 9v6M17 9v6"/><path d="M6 12h2M11 10h2M16 13h2"/></svg></div>
+        <h3>Mesa de controlo</h3>
+        <p>Uma mesa USB baseada num Raspberry Pi Pico, com ecrã e um LED por canal. Experimente-a primeiro com o simulador incluído.</p>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="band band-alt" id="workflow">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">Como funciona</p>
+      <h2>Do primeiro ensaio à última récita</h2>
+    </div>
+    <ol class="steps">
+      <li class="step">
+        <span class="step-num">01</span>
+        <h3>Prepare</h3>
+        <p>Adicione as suas pistas, monte a mistura em presets e escreva o espetáculo como uma lista de cues. As pistas importadas são copiadas para o projeto, por isso nada se perde se os originais mudarem de sítio.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">02</span>
+        <h3>Ensaie</h3>
+        <p>Comece em qualquer cue e ouça exatamente o que estaria a tocar nesse momento. Ajuste níveis e desvanecimentos e guarde à medida que avança.</p>
+      </li>
+      <li class="step">
+        <span class="step-num">03</span>
+        <h3>Atue</h3>
+        <p>O modo espetáculo bloqueia a edição enquanto o transporte, os faders e o GO continuam a funcionar. Um GO duplo é ignorado e uma cópia automática protege o seu trabalho.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+<section class="band" id="install">
+  <div class="container narrow">
+    <div class="section-head">
+      <p class="kicker">Instalar</p>
+      <h2>Obtenha o Luma</h2>
+      <p class="section-sub">O Luma é software livre e funciona em qualquer distribuição Linux recente com ALSA, PulseAudio, PipeWire ou JACK.</p>
+    </div>
+    <div class="installer">
+      <div class="tabs" role="tablist" aria-label="Obtenha o Luma">
+        <button class="tab" type="button" role="tab" id="tab-flathub" aria-controls="panel-flathub" aria-selected="true">Flathub</button>
+        <button class="tab" type="button" role="tab" id="tab-debian" aria-controls="panel-debian" aria-selected="false" tabindex="-1">Debian / Ubuntu</button>
+        <button class="tab" type="button" role="tab" id="tab-fedora" aria-controls="panel-fedora" aria-selected="false" tabindex="-1">Fedora</button>
+        <button class="tab" type="button" role="tab" id="tab-arch" aria-controls="panel-arch" aria-selected="false" tabindex="-1">Arch Linux</button>
+        <button class="tab" type="button" role="tab" id="tab-appimage" aria-controls="panel-appimage" aria-selected="false" tabindex="-1">AppImage</button>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-flathub" aria-labelledby="tab-flathub">
+        <h3 class="tabpanel-title">Flathub</h3>
+        <p>Recomendado. Funciona em qualquer distribuição com Flatpak e atualiza-se sozinho. <a href="https://flathub.org/apps/io.github.dprietob.luma" target="_blank" rel="noopener">flathub.org<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a></p>
+        <div class="code"><pre><code>flatpak install flathub io.github.dprietob.luma</code></pre><button class="copy" type="button" data-copied="Copiado"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copiar</span></button></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-debian" aria-labelledby="tab-debian" hidden>
+        <h3 class="tabpanel-title">Debian / Ubuntu</h3>
+        <p>Descarregue o .deb da versão mais recente. Requer Debian 13 ou Ubuntu 25.04 ou posterior.</p>
+        <div class="code"><pre><code>sudo apt install ./luma_2.0.0-1_amd64.deb</code></pre><button class="copy" type="button" data-copied="Copiado"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copiar</span></button></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-fedora" aria-labelledby="tab-fedora" hidden>
+        <h3 class="tabpanel-title">Fedora</h3>
+        <p>Descarregue da versão mais recente o .rpm que corresponde ao seu Fedora (fc43 ou fc44).</p>
+        <div class="code"><pre><code>sudo dnf install ./luma-2.0.0-1.fc44.x86_64.rpm</code></pre><button class="copy" type="button" data-copied="Copiado"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copiar</span></button></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-arch" aria-labelledby="tab-arch" hidden>
+        <h3 class="tabpanel-title">Arch Linux</h3>
+        <p>Compile e instale a versão etiquetada com o PKGBUILD incluído no repositório.</p>
+        <div class="code"><pre><code>cd packaging/arch &amp;&amp; makepkg -si</code></pre><button class="copy" type="button" data-copied="Copiado"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copiar</span></button></div>
+      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-appimage" aria-labelledby="tab-appimage" hidden>
+        <h3 class="tabpanel-title">AppImage</h3>
+        <p>Um único ficheiro que funciona sem instalação em qualquer distribuição com glibc 2.35 ou posterior.</p>
+        <div class="code"><pre><code>chmod +x Luma-2.0.0-x86_64.AppImage
+./Luma-2.0.0-x86_64.AppImage</code></pre><button class="copy" type="button" data-copied="Copiado"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span>Copiar</span></button></div>
+      </div>
+    </div>
+    <p class="install-links">
+      <a href="https://github.com/dprietob/luma/releases/latest" target="_blank" rel="noopener">Todas as transferências e notas de versão<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+      <a href="https://github.com/dprietob/luma#building-from-source" target="_blank" rel="noopener">Compilar a partir do código<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a>
+    </p>
+  </div>
+</section>
+<section class="band band-manual" id="manual">
+  <div class="container">
+    <div class="section-head">
+      <p class="kicker">Manual do utilizador</p>
+      <h2>Aprenda o Luma passo a passo</h2>
+      <p class="section-sub">Não precisa de conhecimentos técnicos. Comece pelo início ou vá diretamente ao que precisa.</p>
+    </div>
+    <div class="manual">
+      <aside class="toc" aria-label="Índice">
+        <details class="toc-box" open>
+          <summary>Índice<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+          <ul>
+          <li><a href="#intro">O que é o Luma</a></li>
+          <li class="toc-group">Primeiros passos</li>
+          <li><a href="#empezar"><span class="toc-num">1</span>Primeiros passos</a></li>
+          <li><a href="#proyectos"><span class="toc-num">2</span>Projetos</a></li>
+          <li><a href="#ventana"><span class="toc-num">3</span>A janela principal</a></li>
+          <li><a href="#barra"><span class="toc-num">4</span>A barra superior</a></li>
+          <li class="toc-group">Mistura</li>
+          <li><a href="#pistas"><span class="toc-num">5</span>Biblioteca</a></li>
+          <li><a href="#canales"><span class="toc-num">6</span>Canais</a></li>
+          <li><a href="#fx"><span class="toc-num">7</span>Efeitos e equalizador</a></li>
+          <li><a href="#region"><span class="toc-num">8</span>Cortar uma faixa</a></li>
+          <li><a href="#presets"><span class="toc-num">9</span>Presets</a></li>
+          <li class="toc-group">O espetáculo</li>
+          <li><a href="#cues"><span class="toc-num">10</span>Cues</a></li>
+          <li><a href="#flujos"><span class="toc-num">11</span>Fluxos</a></li>
+          <li><a href="#funcion"><span class="toc-num">12</span>Modo espetáculo</a></li>
+          <li class="toc-group">Saídas e controlo</li>
+          <li><a href="#salidas"><span class="toc-num">13</span>Saídas de áudio</a></li>
+          <li><a href="#control"><span class="toc-num">14</span>Controlo externo</a></li>
+          <li><a href="#mesa"><span class="toc-num">15</span>Mesa de controlo</a></li>
+          <li class="toc-group">Referência</li>
+          <li><a href="#preferencias"><span class="toc-num">16</span>Preferências</a></li>
+          <li><a href="#atajos"><span class="toc-num">17</span>Atalhos de teclado</a></li>
+          </ul>
+        </details>
+      </aside>
+      <article class="doc-body">
+      <section class="doc" id="intro">
+        <h2>O que é o Luma<a class="anchor" href="#intro" aria-label="Ligação para esta secção">#</a></h2>
+        <p>O Luma é como uma <strong>mesa de mistura</strong> no seu computador. Cada faixa de áudio (uma canção, um efeito sonoro, uma locução…) fica no seu próprio <strong>canal</strong>, e é você que decide como e quando soa: subir ou baixar o volume, movê-la para a esquerda ou para a direita, juntar efeitos, fazê-la entrar ou sair em fade e enviá-la para umas colunas ou para outras.</p>
+        <p>Foi pensado para teatro, espetáculos ao vivo, rádio e eventos: prepara o espetáculo em <strong>presets</strong> e numa <strong>lista de cues</strong>, e durante a récita só carrega em <strong>GO</strong>. Não precisa de conhecimentos técnicos: este guia acompanha-o passo a passo.</p>
+      </section>
+      <p class="doc-group">Primeiros passos</p>
+      <section class="doc" id="empezar">
+        <h2><span class="doc-num">1</span>Primeiros passos<a class="anchor" href="#empezar" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Ao abrir o Luma verá o <strong>ecrã inicial</strong>:</p>
+        <ul><li><strong>Novo projeto</strong>: cria um projeto vazio. Dê-lhe um nome e escolha onde o guardar.</li><li><strong>Abrir projeto…</strong>: abre um projeto que já tem (um ficheiro <code>.luma</code>) ou um pacote de projeto (<code>.lumapkg</code>, ver <a href="#proyectos">Projetos</a>).</li><li><strong>Abrir um pacote de projeto…</strong>: desempacota um espetáculo que foi empacotado noutro computador.</li><li><strong>Começar com um modelo</strong>: um projeto vazio já preparado com 12, 8 ou 24 canais.</li><li><strong>Projetos recentes</strong>: acesso rápido aos últimos que abriu. O ✕ só o retira da lista.</li></ul>
+        <p>Da próxima vez, o Luma volta a abrir o último projeto em que trabalhava (pode mudar isto nas Preferências).</p>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/welcome.png" alt="Ecrã inicial" width="1600" height="873" style="width:1173px" loading="lazy" decoding="async"></button><figcaption>O ecrã inicial.</figcaption></figure>
+      </section>
+      <section class="doc" id="proyectos">
+        <h2><span class="doc-num">2</span>Projetos<a class="anchor" href="#proyectos" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Um <strong>projeto</strong> guarda todo o seu trabalho: faixas, canais, presets, cues e fluxos. Cada projeto é uma <strong>pasta</strong> com um ficheiro <code>.luma</code> e uma pasta <code>tracklist</code>.</p>
+        <aside class="callout"><span class="callout-bar"></span><div><strong>O mais importante:</strong> ao adicionar uma faixa, o Luma guarda uma <strong>cópia</strong> dentro do projeto. Mesmo que apague ou mova o ficheiro original, o projeto continua a soar igual.</div></aside>
+        <ul><li><strong>Guardar</strong>: o botão de guardar da barra superior (ou <span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></span>). Acende-se quando há alterações por guardar. Além disso, a cada 30 segundos o Luma faz uma cópia de segurança; se o computador se desligar de repente, da próxima vez oferece-se para a recuperar.</li><li><strong>Faixas em falta</strong>: se uma faixa já não está onde estava, o Luma avisa ao abrir o projeto e deixa escolher o ficheiro de novo ou procurar numa pasta inteira.</li><li><strong>Levar um espetáculo para outro computador</strong>: o botão de pacote da barra superior guarda o projeto e empacota-o, com <strong>todas</strong> as suas faixas (também as que estavam fora da pasta do projeto), num só ficheiro <code>.lumapkg</code>. No outro computador, abra-o a partir do ecrã inicial: o Luma pergunta onde o desempacotar e abre-o.</li><li><strong>Projetos do Luma 1.0</strong> abrem tal como estão e mantêm a sua lei de panorâmica para soarem igual. Se algum usava atraso ou distorção (efeitos que a 2.0 já não tem), o Luma indica em que canais.</li></ul>
+      </section>
+      <section class="doc" id="ventana">
+        <h2><span class="doc-num">3</span>A janela principal<a class="anchor" href="#ventana" aria-label="Ligação para esta secção">#</a></h2>
+        <ul><li><strong>Em cima</strong>: a barra superior com o projeto, os presets, o relógio do espetáculo e os botões principais.</li><li><strong>À esquerda</strong>: três separadores, <strong>Biblioteca</strong> (as suas faixas), <strong>Cues</strong> (a lista de cues com o botão GO) e <strong>Fluxos</strong>.</li><li><strong>Ao centro</strong>: os <strong>canais</strong>, onde mistura. O <strong>modo de edição</strong> permite arrastá-los para mudar a ordem.</li><li><strong>À direita</strong>: as definições do canal selecionado (clique num canal para o selecionar).</li><li><strong>Em baixo</strong>: o fader <strong>MASTER</strong> com o seu medidor, a sonoridade de curto prazo (LUFS), o limitador e para onde vão as saídas.</li></ul>
+      </section>
+      <section class="doc" id="barra">
+        <h2><span class="doc-num">4</span>A barra superior<a class="anchor" href="#barra" aria-label="Ligação para esta secção">#</a></h2>
+        <ul><li><strong>Luma</strong> (logótipo): fecha o projeto e volta ao ecrã inicial.</li><li><strong>Presets</strong>: P1…P10 (ver <a href="#presets">Presets</a>).</li><li><strong>Relógio do espetáculo</strong>: começa com o primeiro GO. Clique para o pôr a andar ou a zero.</li><li><strong>Estado do áudio</strong>: dispositivo, frequência de amostragem, latência e falhas. Clique para abrir as preferências de áudio.</li><li><strong>Guardar</strong>, <strong>pacote</strong>, <strong>anular</strong> e <strong>refazer</strong>, <strong>preferências</strong>.</li><li><strong>Cadeado</strong> (modo espetáculo, ver <a href="#funcion">Modo espetáculo</a>).</li><li><strong>PÂNICO</strong>: para <strong>todo</strong> o áudio de imediato.</li></ul>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/toolbar.png" alt="Barra superior" width="1600" height="51" loading="lazy" decoding="async"></button><figcaption>A barra superior.</figcaption></figure>
+      </section>
+      <p class="doc-group">Mistura</p>
+      <section class="doc" id="pistas">
+        <h2><span class="doc-num">5</span>Biblioteca<a class="anchor" href="#pistas" aria-label="Ligação para esta secção">#</a></h2>
+        <p>O separador <strong>Biblioteca</strong> tem o áudio do projeto: WAV, MP3, OGG e FLAC.</p>
+        <ul><li><strong>+</strong>: importa ficheiros (são copiados para o projeto). Também os pode arrastar do gestor de ficheiros.</li><li>De cada faixa: nome, formato, sonoridade (LUFS), em que presets e canais é usada, e duração.</li><li><strong>Pesquise</strong> por nome ou por <strong>etiquetas</strong> (<code>#ato1</code>, <code>#ambiente</code>…) e ordene por nome, duração ou formato.</li><li><strong>Auscultadores</strong>: ouve a faixa pela saída AUX (PFL) sem mexer na mistura.</li><li><strong>Arraste</strong> uma faixa para um canal para a atribuir. O menu (≡) tem etiquetas, <strong>normalizar</strong> (leva todas as faixas normalizadas à mesma sonoridade) e remover.</li></ul>
+        <figure class="shot shot-narrow"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/tracklist.png" alt="Biblioteca" width="300" height="644" style="width:298px" loading="lazy" decoding="async"></button><figcaption>A biblioteca, com etiquetas e os presets em que cada faixa é usada.</figcaption></figure>
+      </section>
+      <section class="doc" id="canales">
+        <h2><span class="doc-num">6</span>Canais<a class="anchor" href="#canales" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Cada <strong>canal</strong> reproduz uma faixa. De cima para baixo:</p>
+        <ul><li><strong>Barra de cor</strong> e <strong>nome</strong> (duplo clique para mudar o nome).</li><li><strong>Saída</strong> (MAIN por omissão; clique para o enviar para outra saída) e <strong>estado</strong> (vazio, a carregar, pronto, a tocar, em pausa).</li><li><strong>Repetir</strong>, <strong>EQ</strong> e <strong>FX</strong>: acendem-se quando estão ativos. Clique para mudar a repetição ou abrir os efeitos.</li><li><strong>Forma de onda</strong>, tempo restante e posição.</li><li><strong>M</strong> (silenciar), <strong>S</strong> (solo: só soam os canais em solo) e <strong>PFL</strong> (pré-escuta pela saída AUX).</li><li><strong>Fader</strong> em dB com o seu medidor. O número à direita é o nível exato.</li><li>Botões de <strong>fade de entrada</strong> e <strong>de saída</strong>, com duração e curva.</li><li><strong>Reproduzir/pausa</strong> e <strong>parar</strong>.</li></ul>
+        <p>O separador <strong>Canal</strong> do painel direito tem a faixa, a saída, a repetição, a panorâmica e os fades: duração, curva (linear, suave, suave à entrada, suave à saída, suave nas duas pontas ou uma curva de Bézier) e o nível a que chega um fade de entrada ou em que para um de saída.</p>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/channels.png" alt="Canais" width="1120" height="824" style="width:870px" loading="lazy" decoding="async"></button><figcaption>Canais com M, S, PFL, fader e transporte.</figcaption></figure>
+      </section>
+      <section class="doc" id="fx">
+        <h2><span class="doc-num">7</span>Efeitos e equalizador<a class="anchor" href="#fx" aria-label="Ligação para esta secção">#</a></h2>
+        <p>No separador <strong>Efeitos</strong> cada canal tem uma cadeia de efeitos: <strong>equalizador</strong>, <strong>reverberação</strong>, <strong>tom</strong> (sem mudar a velocidade) e <strong>velocidade</strong> (sem mudar o tom). O sinal passa por eles de cima para baixo; as setas mudam a ordem. Cada um liga-se à parte e tem um botão para voltar aos valores por omissão.</p>
+        <p>O separador <strong>EQ</strong> é um equalizador gráfico de 10 bandas (de 32 Hz a 16 kHz, ±12 dB). Duplo clique numa banda para a pôr a 0.</p>
+        <div class="shots"><figure class="shot shot-narrow"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/effects.png" alt="Efeitos" width="340" height="844" style="width:258px" loading="lazy" decoding="async"></button><figcaption>A cadeia de efeitos.</figcaption></figure><figure class="shot shot-narrow"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/equalizer.png" alt="Equalizador" width="340" height="444" loading="lazy" decoding="async"></button><figcaption>O equalizador de 10 bandas.</figcaption></figure></div>
+      </section>
+      <section class="doc" id="region">
+        <h2><span class="doc-num">8</span>Cortar uma faixa<a class="anchor" href="#region" aria-label="Ligação para esta secção">#</a></h2>
+        <p>No separador <strong>Região</strong> escolhe que parte da faixa soa: arraste as marcas sobre a forma de onda ou escreva o início e o fim. <strong>Reproduzir só a região</strong> liga-a ou desliga-a sem perder as marcas.</p>
+        <figure class="shot shot-narrow"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/spectrum.png" alt="Região" width="340" height="404" loading="lazy" decoding="async"></button><figcaption>Início e fim da região.</figcaption></figure>
+      </section>
+      <section class="doc" id="presets">
+        <h2><span class="doc-num">9</span>Presets<a class="anchor" href="#presets" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Um <strong>preset</strong> é uma fotografia completa da mesa: a faixa de cada canal, níveis, efeitos, saídas… Cada projeto tem <strong>10 presets</strong>, um para cada momento do espetáculo (entrada do público, 1.º ato, 2.º ato…).</p>
+        <ul><li>Clique num preset (ou carregue em <span class="keys"><kbd>F1</kbd></span>…<span class="keys"><kbd>F10</kbd></span>) para mudar para ele. Os canais que mantêm a mesma faixa continuam a tocar; os outros mudam com um crossfade curto (Preferências › Projeto).</li><li>Clique direito num preset para mudar o nome ou a cor.</li><li>O Luma lembra-se das alterações que faz em cada preset.</li></ul>
+        <figure class="shot shot-narrow"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/presets.png" alt="Presets" width="450" height="56" loading="lazy" decoding="async"></button><figcaption>Os presets na barra superior.</figcaption></figure>
+      </section>
+      <p class="doc-group">O espetáculo</p>
+      <section class="doc" id="cues">
+        <h2><span class="doc-num">10</span>Cues<a class="anchor" href="#cues" aria-label="Ligação para esta secção">#</a></h2>
+        <p>A <strong>lista de cues</strong> é o guião do espetáculo. Cada cue faz uma coisa, e o <strong>GO</strong> (o botão grande ou <span class="keys"><kbd>Espaço</kbd></span>) dispara o cue <strong>em espera</strong> (o destacado) e passa ao seguinte.</p>
+        <ul><li><strong>+ Cue</strong> adiciona um cue; duplo clique para o editar. Arraste os cues para mudar a ordem.</li><li><strong>Ações</strong>: reproduzir, fade de entrada, fade para um nível, fade de saída, parar, pausa, mudar de preset, lançar um fluxo ou parar tudo. As ações de canal podem atuar sobre vários canais ao mesmo tempo.</li><li><strong>Reproduzir</strong> e <strong>fade de entrada</strong> podem fixar antes o nível: o canal parte do silêncio e chega a esse nível.</li><li><strong>Esperar antes</strong>: segundos entre o GO e a ação. <strong>Depois</strong>: esperar pelo GO, seguir logo para o cue seguinte ou seguir quando este acabar.</li><li><strong>Notas</strong>: uma linha para si (a deixa, o que vigiar). Aparecem por baixo do botão GO.</li><li><strong>‹</strong> (ou <span class="keys"><kbd>Shift</kbd><span class="plus">+</span><kbd>Espaço</kbd></span>) recua a espera um cue sem o disparar.</li><li>O menu da lista tem <strong>ensaiar a partir do cue em espera</strong> (o Luma prepara o som que estaria a tocar nesse ponto) e <strong>exportar a folha de cues</strong> em PDF ou CSV para a imprimir.</li></ul>
+        <div class="shots"><figure class="shot shot-narrow"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/cues.png" alt="Lista de cues" width="300" height="844" style="width:227px" loading="lazy" decoding="async"></button><figcaption>A lista de cues com o botão GO.</figcaption></figure><figure class="shot shot-narrow"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/cue_edit.png" alt="Editor de cues" width="520" height="740" style="width:450px" loading="lazy" decoding="async"></button><figcaption>Edição de um cue: fade de entrada de um canal até −6 dB em 3 s.</figcaption></figure></div>
+      </section>
+      <section class="doc" id="flujos">
+        <h2><span class="doc-num">11</span>Fluxos<a class="anchor" href="#flujos" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Os <strong>fluxos</strong> automatizam uma sequência: cada nó é um canal e cada ligação diz quando começa o seguinte (logo, ao fim de alguns segundos ou alguns segundos antes do fim) e o que acontece ao anterior (nada, fade de saída ou parar).</p>
+        <ul><li>No separador <strong>Fluxos</strong>, <strong>+ Fluxo</strong> cria um e abre o editor. Arraste canais para a tela e ligue-os a partir do ponto redondo de saída.</li><li>Clique num nó para decidir como começa o seu canal, e numa ligação para decidir quando dispara.</li><li><strong>Executar</strong> (ou um cue do tipo *fluxo*) põe-no a andar; os canais de um fluxo em curso têm a borda a piscar.</li></ul>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/flow_config.png" alt="Editor de fluxos" width="1600" height="873" style="width:1173px" loading="lazy" decoding="async"></button><figcaption>O editor de fluxos.</figcaption></figure>
+      </section>
+      <section class="doc" id="funcion">
+        <h2><span class="doc-num">12</span>Modo espetáculo<a class="anchor" href="#funcion" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Durante o espetáculo, ative o <strong>modo espetáculo</strong> com o cadeado da barra superior ou <span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>L</kbd></span>. Tudo o que é preciso ao vivo continua a funcionar (GO, transporte, faders, silenciar, solo, presets, PÂNICO); tudo o que edita o projeto fica bloqueado, para que nada mude por engano.</p>
+        <ul><li>Para o desativar, o Luma pede confirmação.</li><li><strong>Proteção do GO</strong>: um segundo GO que chega cedo demais (um duplo toque, um pedal que ressalta) é ignorado. O tempo define-se em Preferências › Interface.</li><li>Fechar o Luma ou abrir outro projeto durante o espetáculo pergunta antes.</li></ul>
+      </section>
+      <p class="doc-group">Saídas e controlo</p>
+      <section class="doc" id="salidas">
+        <h2><span class="doc-num">13</span>Saídas de áudio<a class="anchor" href="#salidas" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Em Preferências › <strong>Áudio</strong>:</p>
+        <ul><li><strong>Sistema de áudio</strong>: Automático, <strong>JACK / PipeWire</strong> ou ALSA. Com JACK ou PipeWire (através de <code>pipewire-jack</code>), o Luma aparece como «Luma» no qpwgraph, no Carla ou no QjackCtl.</li><li><strong>Dispositivo principal</strong> e um <strong>segundo dispositivo</strong> opcional (outra placa de som ou uns auscultadores).</li><li><strong>Tamanho do bloco</strong>: mais pequeno, menos latência mas mais risco de falhas.</li><li><strong>Saídas</strong>: 8 saídas estéreo, MAIN, AUX e OUT 3…8, cujo nome pode mudar (por exemplo, «In-ear bateria»). Cada uma vai para um par de canais (1-2, 3-4…) do dispositivo principal ou do segundo. Uma saída desligada, ou cujos canais o dispositivo não tem, toca por MAIN: um espetáculo nunca fica em silêncio por faltar uma placa.</li></ul>
+        <p>Cada canal escolhe a sua saída no próprio canal ou no separador Canal. O <strong>PFL</strong> e a escuta da biblioteca vão sempre para AUX. As saídas guardam-se com o projeto.</p>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/devices.png" alt="Preferências de áudio" width="720" height="640" loading="lazy" decoding="async"></button><figcaption>Sistema de áudio, dispositivos e saídas.</figcaption></figure>
+      </section>
+      <section class="doc" id="control">
+        <h2><span class="doc-num">14</span>Controlo externo<a class="anchor" href="#control" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Preferências › <strong>Controlo externo</strong> permite que outros equipamentos comandem o Luma:</p>
+        <ul><li><strong>OSC</strong> pela rede: uma mesa de luz, um tablet (TouchOSC, Open Stage Control) ou outro programa podem disparar cues e controlar canais. O Luma também pode devolver o seu estado.</li><li><strong>MIDI</strong>: atribua notas, CC ou mudanças de programa a ações com <strong>aprender</strong>: clique na atribuição e acione o controlo. Os faders apanham primeiro o nível atual antes de atuar.</li><li>Um monitor mostra as últimas mensagens recebidas.</li></ul>
+      </section>
+      <section class="doc" id="mesa">
+        <h2><span class="doc-num">15</span>Mesa de controlo<a class="anchor" href="#mesa" aria-label="Ligação para esta secção">#</a></h2>
+        <p>O Luma funciona com uma <strong>mesa de controlo</strong> USB baseada num Raspberry Pi Pico: 8 canais (ecrã, botão de panorâmica, LED de cor, M/S/PFL, fader, PLAY/STOP) e uma secção geral (ecrã principal, SET−/SET+, FUNÇÃO, PST−/PST+, fader master, PÂNICO com tampa, BACK, GO e pedal).</p>
+        <ul><li>Ative-a em Preferências › <strong>Mesa de controlo</strong>. A porta é encontrada automaticamente.</li><li><strong>SET−/SET+</strong> passam os canais da mesa para os canais 9–16, 17–24…</li><li>Os faders e botões <strong>apanham</strong>: depois de mudar de preset ou de grupo, um controlo não faz nada até passar pelo valor atual; o ecrã do canal mostra uma seta ▲▼ que indica para onde o mover. Ligar a mesa nunca muda um nível.</li><li><strong>PST−/PST+</strong> só mudam de preset se forem mantidos (1 s por omissão). <strong>FUNÇÃO</strong> ativa o modo espetáculo com um toque curto e desativa-o com um longo (2 s).</li><li>As preferências também testam os ecrãs e os LEDs, calibram os faders e permitem reatribuir qualquer controlo com <strong>aprender</strong>.</li><li>Se o cabo USB se soltar durante o espetáculo, o áudio continua a tocar.</li></ul>
+        <aside class="callout"><span class="callout-bar"></span><div>Em Linux a porta série pertence ao grupo <code>dialout</code> (Debian, Ubuntu, Fedora) ou <code>uucp</code> (Arch). Adicione o seu utilizador uma vez e volte a iniciar sessão.</div></aside>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/surface.png" alt="Preferências da mesa de controlo" width="720" height="640" loading="lazy" decoding="async"></button><figcaption>Preferências › Mesa de controlo.</figcaption></figure>
+        <p><strong>Simulador</strong>: <code>luma-console-sim</code> desenha a mesa inteira no ecrã e fala com o Luma exatamente como a verdadeira, para experimentar tudo sem hardware. Abra-o e ative a mesa de controlo no Luma.</p>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/simulator.png" alt="Simulador da mesa de controlo" width="1600" height="402" loading="lazy" decoding="async"></button><figcaption>O simulador da mesa de controlo.</figcaption></figure>
+      </section>
+      <p class="doc-group">Referência</p>
+      <section class="doc" id="preferencias">
+        <h2><span class="doc-num">16</span>Preferências<a class="anchor" href="#preferencias" aria-label="Ligação para esta secção">#</a></h2>
+        <ul><li><strong>Áudio</strong>: sistema, dispositivos, tamanho do bloco, saídas, cache de áudio e recarregá-la.</li><li><strong>Interface</strong>: tema (escuro ou claro), moldura da janela, idioma, reabrir o último projeto e o tempo mínimo entre dois GO.</li><li><strong>Atalhos</strong>: todos os atalhos de teclado podem ser alterados.</li><li><strong>Projeto</strong>: lei de panorâmica (potência constante ou o balanço do Luma 1.0), número de canais e crossfade entre presets.</li><li><strong>Controlo externo</strong> e <strong>Mesa de controlo</strong> (secções 14 e 15).</li></ul>
+        <figure class="shot"><button class="shot-zoom" type="button" title="Clique para ampliar"><img src="assets/img/preferences.png" alt="Janela de Preferências" width="720" height="642" style="width:718px" loading="lazy" decoding="async"></button><figcaption>A janela de Preferências, no separador Interface.</figcaption></figure>
+      </section>
+      <section class="doc" id="atajos">
+        <h2><span class="doc-num">17</span>Atalhos de teclado<a class="anchor" href="#atajos" aria-label="Ligação para esta secção">#</a></h2>
+        <p>Valores por omissão (alteram-se em Preferências › Atalhos). Os de uma só tecla atuam sobre o <strong>canal selecionado</strong> e não funcionam enquanto escreve.</p>
+        <div class="table-wrap"><table><thead><tr><th>Ação</th><th>Atalho</th></tr></thead><tbody><tr><td>GO (cue seguinte)</td><td><span class="keys"><kbd>Espaço</kbd></span></td></tr><tr><td>Recuar um cue</td><td><span class="keys"><kbd>Shift</kbd><span class="plus">+</span><kbd>Espaço</kbd></span></td></tr><tr><td>Escolher o preset 1…10</td><td><span class="keys"><kbd>F1</kbd></span> … <span class="keys"><kbd>F10</kbd></span></td></tr><tr><td>Modo espetáculo</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>L</kbd></span></td></tr><tr><td>Pânico</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>K</kbd></span></td></tr><tr><td>Master no mínimo</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>M</kbd></span></td></tr><tr><td>Guardar projeto</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>S</kbd></span></td></tr><tr><td>Anular · Refazer</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Z</kbd></span> · <span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>Z</kbd></span></td></tr><tr><td>Novo projeto · Abrir projeto</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>N</kbd></span> · <span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>O</kbd></span></td></tr><tr><td>Adicionar faixa · Novo fluxo</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>T</kbd></span> · <span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>F</kbd></span></td></tr><tr><td>Preferências · Saídas de áudio</td><td><span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>P</kbd></span> · <span class="keys"><kbd>Ctrl</kbd><span class="plus">+</span><kbd>D</kbd></span></td></tr><tr><td>Canal anterior · seguinte</td><td><span class="keys"><kbd>←</kbd></span> · <span class="keys"><kbd>→</kbd></span></td></tr><tr><td>Reproduzir/pausa · Parar o canal selecionado</td><td><span class="keys"><kbd>Enter</kbd></span> · <span class="keys"><kbd>Retrocesso</kbd></span></td></tr><tr><td>Fade de entrada · de saída do canal selecionado</td><td><span class="keys"><kbd>I</kbd></span> · <span class="keys"><kbd>O</kbd></span></td></tr><tr><td>Silenciar · Solo do canal selecionado</td><td><span class="keys"><kbd>M</kbd></span> · <span class="keys"><kbd>S</kbd></span></td></tr><tr><td>Canal selecionado +1 dB · −1 dB</td><td><span class="keys"><kbd>↑</kbd></span> · <span class="keys"><kbd>↓</kbd></span></td></tr></tbody></table></div>
+      </section>
+      </article>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <div class="brand"><img src="assets/img/icon.png" alt="" width="30" height="30"><span class="brand-name">Luma</span><span class="brand-ver">2.0.0</span></div>
+      <p>Um misturador de áudio multipista para espetáculos ao vivo em Linux.</p>
+      <p class="muted">Software livre com a licença GPL-3.0-or-later.</p>
+    </div>
+    <div>
+      <h4>Projeto</h4>
+      <ul>
+        <li><a href="https://github.com/dprietob/luma" target="_blank" rel="noopener">Código-fonte</a></li>
+        <li><a href="https://github.com/dprietob/luma/releases" target="_blank" rel="noopener">Versões</a></li>
+        <li><a href="https://github.com/dprietob/luma/blob/master/CHANGELOG.md" target="_blank" rel="noopener">Registo de alterações</a></li>
+        <li><a href="https://github.com/dprietob/luma/issues" target="_blank" rel="noopener">Comunicar um problema</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Menu</h4>
+      <ul>
+        <li><a href="#features">Funções</a></li>
+        <li><a href="#install">Instalar</a></li>
+        <li><a href="#manual">Manual</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Idioma</h4>
+      <p class="footer-langs"><a href="index.html" hreflang="en" lang="en">English</a> <a href="index.es.html" hreflang="es" lang="es">Español</a> <a href="index.de.html" hreflang="de" lang="de">Deutsch</a> <a href="index.fr.html" hreflang="fr" lang="fr">Français</a> <a href="index.it.html" hreflang="it" lang="it">Italiano</a> <a href="index.nl.html" hreflang="nl" lang="nl">Nederlands</a> <a href="index.pt.html" hreflang="pt" lang="pt" aria-current="true">Português</a></p>
+    </div>
+  </div>
+</footer>
+<a class="totop" href="#top" aria-label="Voltar ao topo" title="Voltar ao topo"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
+<div class="lightbox" hidden><button class="lightbox-close" type="button" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><img alt=""></div>
+<script src="assets/js/luma.js?v=2.0.0" defer></script>
 </body>
 </html>

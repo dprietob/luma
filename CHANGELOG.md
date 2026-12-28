@@ -45,7 +45,8 @@ A new audio engine, a new interface and everything needed to run a show.
 - New interface: channel strips, a panel for the selected channel, library with
   tags and preview, presets bar, show clock, light and dark themes.
 - Configurable keyboard shortcuts, including a full show without the mouse.
-- New user manual in seven languages.
+- New website and user manual in seven languages, with installation
+  instructions for every package.
 
 ### Removed
 
